@@ -1,0 +1,223 @@
+<svg width="1600" height="1100" viewBox="0 0 1600 1100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- HAND-DRAWN: Wobbly paths, sketch texture, handwriting fonts, paper background, imperfect shapes -->
+  <defs>
+    <filter id="rough" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <!-- Paper background -->
+  <rect width="1600" height="1100" fill="#FBF7EE"/>
+  <!-- Faint notebook lines -->
+  <line x1="0" y1="100" x2="1600" y2="100" stroke="#EDE6D8" stroke-width="0.5"/>
+  <line x1="0" y1="140" x2="1600" y2="140" stroke="#EDE6D8" stroke-width="0.5"/>
+  <line x1="0" y1="180" x2="1600" y2="180" stroke="#EDE6D8" stroke-width="0.5"/>
+
+  <!-- Title - handwritten -->
+  <text x="80" y="78" fill="#2D3436" font-size="44" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">All My Circles</text>
+  <!-- Squiggly underline -->
+  <path d="M80,90 C130,96 180,84 230,92 C280,100 330,86 380,94" stroke="#E17055" stroke-width="2.5" fill="none"/>
+  <text x="80" y="124" fill="#636E72" font-size="17" font-family="Comic Sans MS, Caveat, cursive">remember everyone you meet!</text>
+
+  <!-- Doodle decorations -->
+  <circle cx="1380" cy="70" r="28" fill="none" stroke="#0984E3" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <circle cx="1400" cy="90" r="18" fill="none" stroke="#E17055" stroke-width="1.5"/>
+  <circle cx="1420" cy="55" r="12" fill="none" stroke="#00B894" stroke-width="1"/>
+  <path d="M1350,100 Q1360,80 1380,95" stroke="#FDCB6E" stroke-width="1.5" fill="none"/>
+
+  <!-- Phone 1: Recent People -->
+  <g filter="url(#rough)">
+    <!-- Wobbly phone outline -->
+    <path d="M92,200 Q88,194 94,190 L354,188 Q362,192 362,200 L364,804 Q362,812 356,814 L96,816 Q88,812 90,806 Z" fill="#FBF7EE" stroke="#2D3436" stroke-width="1.5"/>
+    <!-- Notch sketch -->
+    <path d="M180,194 Q200,208 276,206 Q286,196 286,194" stroke="#2D3436" stroke-width="1" fill="none"/>
+
+    <text x="120" y="258" fill="#2D3436" font-size="22" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Recent People</text>
+    <text x="120" y="282" fill="#B2BEC3" font-size="13" font-family="Comic Sans MS, Caveat, cursive">never lose the context again</text>
+
+    <!-- Search - sketchy box -->
+    <path d="M118,302 Q116,296 122,294 L336,292 Q342,296 340,302 L342,330 Q340,336 334,334 L122,336 Q116,334 118,328 Z" fill="#FFFFFF" stroke="#B2BEC3" stroke-width="1"/>
+    <text x="136" y="320" fill="#B2BEC3" font-size="13" font-family="Comic Sans MS, Caveat, cursive">search events, names...</text>
+
+    <!-- Event card -->
+    <path d="M118,358 Q116,352 122,350 L338,348 Q344,352 342,358 L344,462 Q342,468 336,466 L122,468 Q116,466 118,460 Z" fill="#DCEDC8" stroke="#00B894" stroke-width="1.5"/>
+    <text x="134" y="386" fill="#00B894" font-size="14" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Austin Founder Week</text>
+    <text x="134" y="420" fill="#2D3436" font-size="26" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">24 new contacts!</text>
+    <text x="134" y="450" fill="#636E72" font-size="13" font-family="Comic Sans MS, Caveat, cursive">6 in AI Circle ~ 3 follow-ups</text>
+
+    <!-- Contact 1 -->
+    <path d="M118,488 Q116,482 122,480 L338,478 Q344,482 342,488 L344,544 Q342,550 336,548 L122,550 Q116,548 118,542 Z" fill="#FFFFFF" stroke="#B2BEC3" stroke-width="1"/>
+    <circle cx="148" cy="514" r="14" fill="none" stroke="#0984E3" stroke-width="1.5"/>
+    <text x="134" y="518" fill="#0984E3" font-size="11" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">M</text>
+    <text x="172" y="508" fill="#2D3436" font-size="15" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Maya Chen</text>
+    <text x="172" y="530" fill="#636E72" font-size="12" font-family="Comic Sans MS, Caveat, cursive">Austin ~ AI agents</text>
+    <!-- Sketchy tag -->
+    <path d="M274,488 Q286,486 288,494 L290,502 Q288,508 280,506 L272,508 Q264,506 266,498 Z" fill="#FFEAA7" stroke="#FDCB6E" stroke-width="1"/>
+    <text x="268" y="502" fill="#E17055" font-size="9" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Builder</text>
+
+    <!-- Contact 2 -->
+    <path d="M118,566 Q116,560 122,558 L338,556 Q344,560 342,566 L344,622 Q342,628 336,626 L122,628 Q116,626 118,620 Z" fill="#FFFFFF" stroke="#B2BEC3" stroke-width="1"/>
+    <circle cx="148" cy="592" r="14" fill="none" stroke="#A29BFE" stroke-width="1.5"/>
+    <text x="140" y="596" fill="#A29BFE" font-size="11" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">J</text>
+    <text x="172" y="586" fill="#2D3436" font-size="15" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Jordan Alvarez</text>
+    <text x="172" y="608" fill="#636E72" font-size="12" font-family="Comic Sans MS, Caveat, cursive">Badge scan ~ fintech ~ NYC</text>
+
+    <!-- Free plan doodle -->
+    <path d="M120,740 Q230,744 336,738" stroke="#E17055" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="130" y="768" fill="#E17055" font-size="14" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Free: 18/20 contacts used!</text>
+    <!-- Arrow doodle -->
+    <path d="M312,762 Q322,752 332,764" stroke="#E17055" stroke-width="1.5" fill="none"/>
+    <path d="M328,758 L332,764 L326,764" fill="#E17055"/>
+  </g>
+
+  <!-- Phone 2: Scan Review -->
+  <g filter="url(#rough)">
+    <path d="M424,168 Q420,162 426,158 L714,156 Q722,160 722,168 L724,828 Q722,836 716,838 L428,840 Q420,836 422,830 Z" fill="#FBF7EE" stroke="#2D3436" stroke-width="1.5"/>
+    <path d="M510,164 Q530,178 620,176 Q634,166 634,164" stroke="#2D3436" stroke-width="1" fill="none"/>
+
+    <text x="452" y="226" fill="#2D3436" font-size="22" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Scan Review</text>
+    <text x="452" y="250" fill="#B2BEC3" font-size="13" font-family="Comic Sans MS, Caveat, cursive">check it before saving!</text>
+
+    <!-- Card capture area -->
+    <path d="M452,274 Q450,268 456,266 L694,264 Q702,268 700,274 L702,396 Q700,404 694,402 L456,404 Q450,402 452,396 Z" fill="#DFE6E9" stroke="#0984E3" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="530" y="340" fill="#74B9FF" font-size="15" font-family="Comic Sans MS, Caveat, cursive">business card here</text>
+    <!-- Camera icon doodle -->
+    <path d="M556,358 L580,358 L584,352 L596,352 L600,358 L624,358 L624,382 L556,382 Z" fill="none" stroke="#74B9FF" stroke-width="1"/>
+    <circle cx="590" cy="372" r="6" fill="none" stroke="#74B9FF" stroke-width="1"/>
+
+    <!-- Fields -->
+    <text x="452" y="440" fill="#0984E3" font-size="12" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Name:</text>
+    <text x="452" y="466" fill="#2D3436" font-size="20" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Maya Chen</text>
+    <path d="M452,476 Q560,480 694,474" stroke="#DFE6E9" stroke-width="0.8" fill="none"/>
+
+    <text x="452" y="506" fill="#0984E3" font-size="12" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Company:</text>
+    <text x="452" y="530" fill="#2D3436" font-size="18" font-family="Comic Sans MS, Caveat, cursive">Orbit Labs ~ Founder</text>
+    <path d="M452,540 Q560,544 694,538" stroke="#DFE6E9" stroke-width="0.8" fill="none"/>
+
+    <text x="452" y="570" fill="#0984E3" font-size="12" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Context:</text>
+    <text x="452" y="594" fill="#2D3436" font-size="18" font-family="Comic Sans MS, Caveat, cursive">Met in Austin ~ AI agents</text>
+    <path d="M452,604 Q560,608 694,602" stroke="#DFE6E9" stroke-width="0.8" fill="none"/>
+
+    <!-- Tags - bubbly -->
+    <path d="M452,630 Q448,618 460,616 L536,614 Q548,618 546,630 L544,646 Q542,656 532,654 L462,656 Q450,654 452,644 Z" fill="#DCEDC8" stroke="#00B894" stroke-width="1"/>
+    <text x="470" y="640" fill="#00B894" font-size="12" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">AI Circle</text>
+
+    <path d="M560,630 Q556,618 568,616 L648,614 Q660,618 658,630 L656,646 Q654,656 644,654 L570,656 Q558,654 560,644 Z" fill="#FFEAA7" stroke="#FDCB6E" stroke-width="1"/>
+    <text x="578" y="640" fill="#E17055" font-size="12" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">ATX Week</text>
+
+    <!-- Buttons -->
+    <path d="M452,686 Q450,680 456,678 L560,676 Q566,680 564,686 L566,720 Q564,726 558,724 L456,726 Q450,724 452,718 Z" fill="#FFFFFF" stroke="#2D3436" stroke-width="1.5"/>
+    <text x="490" y="708" fill="#2D3436" font-size="16" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Edit</text>
+
+    <path d="M580,686 Q578,680 584,678 L696,676 Q702,680 700,686 L702,720 Q700,726 694,724 L584,726 Q578,724 580,718 Z" fill="#00B894" stroke="#00A381" stroke-width="1.5"/>
+    <text x="622" y="708" fill="#FFFFFF" font-size="16" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Save!</text>
+  </g>
+
+  <!-- Phone 3: Contact Memory -->
+  <g filter="url(#rough)">
+    <path d="M782,200 Q778,194 784,190 L1050,188 Q1058,192 1058,200 L1060,804 Q1058,812 1052,814 L786,816 Q778,812 780,806 Z" fill="#FBF7EE" stroke="#2D3436" stroke-width="1.5"/>
+    <path d="M870,194 Q890,208 966,206 Q976,196 976,194" stroke="#2D3436" stroke-width="1" fill="none"/>
+
+    <text x="812" y="252" fill="#2D3436" font-size="22" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Contact Memory</text>
+    <path d="M812,258 Q900,264 1020,256" stroke="#2D3436" stroke-width="0.5" fill="none"/>
+
+    <!-- Profile -->
+    <circle cx="844" cy="302" r="22" fill="#DFE6E9" stroke="#0984E3" stroke-width="1.5"/>
+    <text x="836" y="308" fill="#0984E3" font-size="14" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">M</text>
+    <text x="876" y="296" fill="#2D3436" font-size="20" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Maya Chen</text>
+    <text x="876" y="318" fill="#636E72" font-size="13" font-family="Comic Sans MS, Caveat, cursive">Orbit Labs ~ Founder</text>
+
+    <!-- Tags -->
+    <path d="M812,342 Q808,334 818,332 L878,330 Q888,334 886,342 L884,354 Q882,362 874,360 L818,362 Q810,360 812,354 Z" fill="#DCEDC8" stroke="#00B894" stroke-width="1"/>
+    <text x="824" y="352" fill="#00B894" font-size="10" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">AI Circle</text>
+    <path d="M898,342 Q894,334 904,332 L958,330 Q968,334 966,342 L964,354 Q962,362 954,360 L904,362 Q896,360 898,354 Z" fill="#FFEAA7" stroke="#FDCB6E" stroke-width="1"/>
+    <text x="910" y="352" fill="#E17055" font-size="10" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Founder</text>
+
+    <!-- Last encounter -->
+    <path d="M812,388 Q810,382 816,380 L1030,378 Q1036,382 1034,388 L1036,458 Q1034,464 1028,462 L816,464 Q810,462 812,456 Z" fill="#FFFFFF" stroke="#B2BEC3" stroke-width="1"/>
+    <text x="824" y="408" fill="#0984E3" font-size="11" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Last Encounter:</text>
+    <text x="824" y="432" fill="#2D3436" font-size="16" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Austin Founder Week</text>
+    <text x="824" y="452" fill="#636E72" font-size="12" font-family="Comic Sans MS, Caveat, cursive">Talked about AI agents for ops</text>
+
+    <!-- Follow up -->
+    <path d="M812,482 Q810,476 816,474 L1030,472 Q1036,476 1034,482 L1036,536 Q1034,542 1028,540 L816,542 Q810,540 812,534 Z" fill="#FFEAA7" stroke="#FDCB6E" stroke-width="1"/>
+    <text x="824" y="502" fill="#FDCB6E" font-size="11" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Follow up:</text>
+    <text x="824" y="526" fill="#B2BEC3" font-size="14" font-family="Comic Sans MS, Caveat, cursive">locked on free plan :(</text>
+
+    <!-- History -->
+    <path d="M812,562 Q810,556 816,554 L1030,552 Q1036,556 1034,562 L1036,640 Q1034,646 1028,644 L816,646 Q810,644 812,638 Z" fill="#2D3436" stroke="#2D3436" stroke-width="1"/>
+    <text x="824" y="582" fill="#0984E3" font-size="11" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Encounter History:</text>
+    <text x="824" y="608" fill="#FFFFFF" font-size="14" font-family="Comic Sans MS, Caveat, cursive">Austin ~ March 2026</text>
+    <text x="824" y="630" fill="#74B9FF" font-size="12" font-family="Comic Sans MS, Caveat, cursive">Badge scan + notes + circle</text>
+  </g>
+
+  <!-- Web Companion -->
+  <g filter="url(#rough)">
+    <path d="M1098,176 Q1094,170 1100,168 L1518,166 Q1524,170 1522,176 L1524,828 Q1522,834 1516,832 L1100,834 Q1094,832 1096,826 Z" fill="#FBF7EE" stroke="#2D3436" stroke-width="1.5"/>
+
+    <text x="1128" y="216" fill="#2D3436" font-size="26" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Web Companion</text>
+    <path d="M1128,224 Q1260,230 1420,222" stroke="#E17055" stroke-width="2" fill="none"/>
+    <text x="1128" y="250" fill="#B2BEC3" font-size="14" font-family="Comic Sans MS, Caveat, cursive">manage contacts at scale!</text>
+
+    <!-- Search -->
+    <path d="M1128,270 Q1126,264 1132,262 L1494,260 Q1500,264 1498,270 L1500,302 Q1498,308 1492,306 L1132,308 Q1126,306 1128,300 Z" fill="#FFFFFF" stroke="#B2BEC3" stroke-width="1"/>
+    <text x="1148" y="290" fill="#B2BEC3" font-size="14" font-family="Comic Sans MS, Caveat, cursive">search "Austin + AI Circle"</text>
+
+    <!-- Stats boxes -->
+    <path d="M1128,330 Q1126,324 1132,322 L1256,320 Q1262,324 1260,330 L1262,408 Q1260,414 1254,412 L1132,414 Q1126,412 1128,406 Z" fill="#DCEDC8" stroke="#00B894" stroke-width="1.5"/>
+    <text x="1148" y="358" fill="#00B894" font-size="13" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Contacts</text>
+    <text x="1148" y="398" fill="#2D3436" font-size="30" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">148</text>
+
+    <path d="M1278,330 Q1276,324 1282,322 L1380,320 Q1386,324 1384,330 L1386,408 Q1384,414 1378,412 L1282,414 Q1276,412 1278,406 Z" fill="#FFEAA7" stroke="#FDCB6E" stroke-width="1.5"/>
+    <text x="1296" y="358" fill="#E17055" font-size="13" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Circles</text>
+    <text x="1310" y="398" fill="#2D3436" font-size="30" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">9</text>
+
+    <path d="M1402,330 Q1400,324 1406,322 L1494,320 Q1500,324 1498,330 L1500,408 Q1498,414 1492,412 L1406,414 Q1400,412 1402,406 Z" fill="#DFE6E9" stroke="#0984E3" stroke-width="1.5"/>
+    <text x="1420" y="358" fill="#0984E3" font-size="13" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Alerts</text>
+    <text x="1434" y="398" fill="#2D3436" font-size="30" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">2</text>
+
+    <!-- Table -->
+    <text x="1128" y="452" fill="#2D3436" font-size="16" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Contacts</text>
+    <path d="M1128,460 Q1310,466 1494,458" stroke="#2D3436" stroke-width="0.8" fill="none"/>
+
+    <text x="1128" y="490" fill="#2D3436" font-size="15" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Maya Chen</text>
+    <text x="1296" y="490" fill="#636E72" font-size="14" font-family="Comic Sans MS, Caveat, cursive">Austin FW</text>
+    <text x="1420" y="490" fill="#00B894" font-size="14" font-family="Comic Sans MS, Caveat, cursive">AI Circle</text>
+    <path d="M1128,500 Q1310,504 1494,498" stroke="#EDE6D8" stroke-width="0.5" fill="none"/>
+
+    <text x="1128" y="528" fill="#2D3436" font-size="15" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Jordan Alvarez</text>
+    <text x="1296" y="528" fill="#636E72" font-size="14" font-family="Comic Sans MS, Caveat, cursive">NYC Mixer</text>
+    <text x="1420" y="528" fill="#E17055" font-size="14" font-family="Comic Sans MS, Caveat, cursive">Fintech</text>
+    <path d="M1128,538 Q1310,542 1494,536" stroke="#EDE6D8" stroke-width="0.5" fill="none"/>
+
+    <text x="1128" y="566" fill="#2D3436" font-size="15" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Priya Sharma</text>
+    <text x="1296" y="566" fill="#636E72" font-size="14" font-family="Comic Sans MS, Caveat, cursive">Denver</text>
+    <text x="1420" y="566" fill="#A29BFE" font-size="14" font-family="Comic Sans MS, Caveat, cursive">Climate</text>
+    <path d="M1128,576 Q1310,580 1494,574" stroke="#EDE6D8" stroke-width="0.5" fill="none"/>
+
+    <!-- Bottom sections -->
+    <path d="M1128,604 Q1126,598 1132,596 L1302,594 Q1308,598 1306,604 L1308,686 Q1306,692 1300,690 L1132,692 Q1126,690 1128,684 Z" fill="#FFFFFF" stroke="#B2BEC3" stroke-width="1"/>
+    <text x="1148" y="628" fill="#2D3436" font-size="15" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Smart Circles</text>
+    <text x="1148" y="650" fill="#636E72" font-size="12" font-family="Comic Sans MS, Caveat, cursive">AI Circle</text>
+    <text x="1148" y="670" fill="#636E72" font-size="12" font-family="Comic Sans MS, Caveat, cursive">Founders met in Austin</text>
+
+    <path d="M1322,604 Q1320,598 1326,596 L1496,594 Q1502,598 1500,604 L1502,686 Q1500,692 1494,690 L1326,692 Q1320,690 1322,684 Z" fill="#FAD2D2" stroke="#E17055" stroke-width="1"/>
+    <text x="1342" y="628" fill="#E17055" font-size="15" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Sync Alerts!</text>
+    <text x="1342" y="652" fill="#636E72" font-size="12" font-family="Comic Sans MS, Caveat, cursive">2 HubSpot conflicts</text>
+    <!-- Sketchy resolve button -->
+    <path d="M1342,670 Q1340,664 1346,662 L1442,660 Q1448,664 1446,670 L1448,688 Q1446,694 1440,692 L1346,694 Q1340,692 1342,686 Z" fill="#2D3436" stroke="#2D3436" stroke-width="1"/>
+    <text x="1370" y="682" fill="#FFFFFF" font-size="12" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Resolve</text>
+  </g>
+
+  <!-- Footer -->
+  <path d="M80,870 Q800,878 1520,868" stroke="#2D3436" stroke-width="1" fill="none" stroke-dasharray="6 4"/>
+  <text x="96" y="912" fill="#2D3436" font-size="22" font-family="Comic Sans MS, Caveat, cursive" font-weight="700">Concept Direction</text>
+  <path d="M96,920 Q200,926 380,918" stroke="#E17055" stroke-width="1.5" fill="none"/>
+  <text x="96" y="948" fill="#636E72" font-size="15" font-family="Comic Sans MS, Caveat, cursive">Mobile-first capture, review before save, circles as identity, web companion for scale!</text>
+  <text x="96" y="974" fill="#636E72" font-size="15" font-family="Comic Sans MS, Caveat, cursive">Free: circles, scanning, offline ~ Paid: unlimited, HubSpot sync, reminders, search</text>
+
+  <!-- Corner doodles -->
+  <path d="M1460,910 Q1480,900 1500,910 Q1510,920 1500,930 Q1490,940 1470,930 Q1460,920 1460,910" stroke="#00B894" stroke-width="1.5" fill="none"/>
+  <circle cx="1520" cy="940" r="8" fill="none" stroke="#0984E3" stroke-width="1"/>
+</svg>

@@ -1,0 +1,59 @@
+<svg width="1440" height="1800" viewBox="0 0 1440 1800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1440" y2="1800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6F3EC"/>
+      <stop offset="1" stop-color="#EEE7DB"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="1800" fill="url(#bg)"/>
+  <rect x="88" y="54" width="1264" height="1692" rx="78" fill="#FFFCF8" stroke="#DDD4C8" stroke-width="4"/>
+  <rect x="606" y="84" width="228" height="12" rx="6" fill="#E6DED2"/>
+
+  <text x="132" y="166" fill="#121513" font-size="46" font-family="Helvetica, Arial, sans-serif" font-weight="700">Search + Circles</text>
+  <text x="132" y="212" fill="#66706B" font-size="24" font-family="Helvetica, Arial, sans-serif">Circles are a core identity layer, not disposable metadata</text>
+
+  <rect x="132" y="268" width="1176" height="84" rx="42" fill="#F4EFE8" stroke="#E1D9CE" stroke-width="2"/>
+  <text x="184" y="320" fill="#8A938E" font-size="24" font-family="Helvetica, Arial, sans-serif">Austin + AI Circle + Founder</text>
+
+  <rect x="132" y="398" width="374" height="292" rx="38" fill="#E0EDE7" stroke="#D1E1DA" stroke-width="2"/>
+  <text x="180" y="466" fill="#1E6A57" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="700">SMART CIRCLE</text>
+  <text x="180" y="534" fill="#121513" font-size="42" font-family="Helvetica, Arial, sans-serif" font-weight="700">AI Circle</text>
+  <text x="180" y="590" fill="#4F635B" font-size="28" font-family="Helvetica, Arial, sans-serif">People interested in AI who you met in real life.</text>
+  <text x="180" y="646" fill="#1E6A57" font-size="30" font-family="Helvetica, Arial, sans-serif" font-weight="700">34 contacts</text>
+
+  <rect x="532" y="398" width="374" height="292" rx="38" fill="#F3E7D3" stroke="#E6D5B7" stroke-width="2"/>
+  <text x="580" y="466" fill="#A9782D" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="700">EVENT CIRCLE</text>
+  <text x="580" y="534" fill="#121513" font-size="42" font-family="Helvetica, Arial, sans-serif" font-weight="700">Austin Founder Week</text>
+  <text x="580" y="590" fill="#756448" font-size="28" font-family="Helvetica, Arial, sans-serif">Contacts grouped by event, notes, and follow-up relevance.</text>
+  <text x="580" y="646" fill="#A9782D" font-size="30" font-family="Helvetica, Arial, sans-serif" font-weight="700">24 contacts</text>
+
+  <rect x="932" y="398" width="376" height="292" rx="38" fill="#FFFCF8" stroke="#E1D9CE" stroke-width="2"/>
+  <text x="980" y="466" fill="#8A938E" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="700">MANUAL CIRCLE</text>
+  <text x="980" y="534" fill="#121513" font-size="42" font-family="Helvetica, Arial, sans-serif" font-weight="700">Builders I trust</text>
+  <text x="980" y="590" fill="#66706B" font-size="28" font-family="Helvetica, Arial, sans-serif">User-curated group for people that matter across events.</text>
+  <text x="980" y="646" fill="#121513" font-size="30" font-family="Helvetica, Arial, sans-serif" font-weight="700">11 contacts</text>
+
+  <rect x="132" y="746" width="1176" height="640" rx="38" fill="#FFFCF8" stroke="#E1D9CE" stroke-width="2"/>
+  <text x="184" y="814" fill="#121513" font-size="36" font-family="Helvetica, Arial, sans-serif" font-weight="700">Search results</text>
+
+  <rect x="184" y="864" width="1072" height="126" rx="28" fill="#F8F4ED" stroke="#E5DDD1" stroke-width="2"/>
+  <text x="224" y="920" fill="#121513" font-size="32" font-family="Helvetica, Arial, sans-serif" font-weight="700">Maya Chen</text>
+  <text x="224" y="964" fill="#66706B" font-size="24" font-family="Helvetica, Arial, sans-serif">Austin Founder Week · AI agents · founder</text>
+  <rect x="1042" y="892" width="164" height="42" rx="21" fill="#E0EDE7"/>
+  <text x="1084" y="920" fill="#1E6A57" font-size="20" font-family="Helvetica, Arial, sans-serif" font-weight="700">AI Circle</text>
+
+  <rect x="184" y="1014" width="1072" height="126" rx="28" fill="#F8F4ED" stroke="#E5DDD1" stroke-width="2"/>
+  <text x="224" y="1070" fill="#121513" font-size="32" font-family="Helvetica, Arial, sans-serif" font-weight="700">Alex Kim</text>
+  <text x="224" y="1114" fill="#66706B" font-size="24" font-family="Helvetica, Arial, sans-serif">Austin Founder Week · infrastructure · referral source</text>
+  <rect x="1042" y="1042" width="164" height="42" rx="21" fill="#F3E7D3"/>
+  <text x="1074" y="1070" fill="#A9782D" font-size="20" font-family="Helvetica, Arial, sans-serif" font-weight="700">Founder</text>
+
+  <rect x="184" y="1164" width="1072" height="126" rx="28" fill="#F8F4ED" stroke="#E5DDD1" stroke-width="2"/>
+  <text x="224" y="1220" fill="#121513" font-size="32" font-family="Helvetica, Arial, sans-serif" font-weight="700">Sam Torres</text>
+  <text x="224" y="1264" fill="#66706B" font-size="24" font-family="Helvetica, Arial, sans-serif">Austin Founder Week · product systems · met at afterparty</text>
+  <rect x="1042" y="1192" width="164" height="42" rx="21" fill="#E0EDE7"/>
+  <text x="1084" y="1220" fill="#1E6A57" font-size="20" font-family="Helvetica, Arial, sans-serif" font-weight="700">AI Circle</text>
+
+  <text x="132" y="1710" fill="#8A938E" font-size="22" font-family="Helvetica, Arial, sans-serif">Screen 4 of 5 · Search + Circles</text>
+</svg>

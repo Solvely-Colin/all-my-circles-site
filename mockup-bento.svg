@@ -1,0 +1,319 @@
+<svg width="1600" height="1100" viewBox="0 0 1600 1100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- BENTO: Grid boxes with varied sizes, generous rounded corners, clean modern aesthetic, subtle depth -->
+  <defs>
+    <linearGradient id="bento-bg" x1="0" y1="0" x2="1600" y2="1100">
+      <stop stop-color="#0F0F0F"/>
+      <stop offset="1" stop-color="#1A1A1A"/>
+    </linearGradient>
+    <linearGradient id="card-dark" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#252525"/>
+      <stop offset="1" stop-color="#1E1E1E"/>
+    </linearGradient>
+    <linearGradient id="accent-green" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#34D399"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="accent-warm" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="accent-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Dark background -->
+  <rect width="1600" height="1100" fill="url(#bento-bg)"/>
+
+  <!-- Title area - top left bento cell -->
+  <rect x="40" y="40" width="480" height="100" rx="24" fill="url(#card-dark)"/>
+  <text x="72" y="82" fill="#FFFFFF" font-size="32" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700" letter-spacing="-0.5">All My Circles</text>
+  <text x="72" y="112" fill="#6B7280" font-size="14" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="400">Relationship memory for real-world connections</text>
+  <!-- Small accent pill -->
+  <rect x="390" y="70" width="110" height="28" rx="14" fill="url(#accent-green)" fill-opacity="0.15"/>
+  <text x="412" y="89" fill="#34D399" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">iOS + Web</text>
+
+  <!-- ===== ROW 1: Title + Stats ===== -->
+
+  <!-- Stat: Contacts -->
+  <rect x="536" y="40" width="160" height="100" rx="24" fill="url(#accent-green)"/>
+  <text x="564" y="76" fill="#FFFFFF" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1" opacity="0.8">CONTACTS</text>
+  <text x="564" y="118" fill="#FFFFFF" font-size="40" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">148</text>
+
+  <!-- Stat: Circles -->
+  <rect x="712" y="40" width="120" height="100" rx="24" fill="url(#card-dark)"/>
+  <text x="740" y="76" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">CIRCLES</text>
+  <text x="754" y="118" fill="#FFFFFF" font-size="40" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">9</text>
+
+  <!-- Stat: Events -->
+  <rect x="848" y="40" width="120" height="100" rx="24" fill="url(#card-dark)"/>
+  <text x="876" y="76" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">EVENTS</text>
+  <text x="886" y="118" fill="#FFFFFF" font-size="40" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">12</text>
+
+  <!-- Stat: Alerts -->
+  <rect x="984" y="40" width="120" height="100" rx="24" fill="url(#accent-warm)" fill-opacity="0.15"/>
+  <rect x="984" y="40" width="120" height="100" rx="24" fill="none" stroke="#F59E0B" stroke-width="1" stroke-opacity="0.3"/>
+  <text x="1012" y="76" fill="#F59E0B" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">ALERTS</text>
+  <text x="1032" y="118" fill="#F59E0B" font-size="40" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">2</text>
+
+  <!-- Free plan pill -->
+  <rect x="1120" y="40" width="440" height="100" rx="24" fill="url(#card-dark)"/>
+  <text x="1152" y="76" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">PLAN</text>
+  <text x="1152" y="104" fill="#FFFFFF" font-size="18" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="600">Free · 18 / 20 contacts</text>
+  <!-- Progress bar -->
+  <rect x="1152" y="118" width="376" height="6" rx="3" fill="#333333"/>
+  <rect x="1152" y="118" width="339" height="6" rx="3" fill="url(#accent-green)"/>
+
+  <!-- ===== PHONE: Recent People ===== -->
+  <g>
+    <rect x="40" y="156" width="300" height="640" rx="24" fill="url(#card-dark)"/>
+
+    <!-- Phone mockup inside -->
+    <rect x="64" y="176" width="252" height="500" rx="32" fill="#0F0F0F" stroke="#333333" stroke-width="1"/>
+    <rect x="148" y="184" width="84" height="6" rx="3" fill="#333333"/>
+
+    <text x="90" y="232" fill="#FFFFFF" font-size="18" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">Recent People</text>
+
+    <!-- Search -->
+    <rect x="90" y="248" width="200" height="32" rx="16" fill="#252525"/>
+    <text x="110" y="269" fill="#4B5563" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Search</text>
+
+    <!-- Event card -->
+    <rect x="90" y="296" width="200" height="80" rx="16" fill="url(#accent-green)" fill-opacity="0.12"/>
+    <rect x="90" y="296" width="200" height="80" rx="16" fill="none" stroke="#34D399" stroke-width="0.5" stroke-opacity="0.3"/>
+    <text x="106" y="320" fill="#34D399" font-size="10" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">AUSTIN FOUNDER WEEK</text>
+    <text x="106" y="344" fill="#FFFFFF" font-size="18" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">24 contacts</text>
+    <text x="106" y="364" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">6 AI Circle · 3 follow-ups</text>
+
+    <!-- Contact 1 -->
+    <rect x="90" y="392" width="200" height="52" rx="14" fill="#252525"/>
+    <circle cx="116" cy="418" r="14" fill="#1E3A2F"/>
+    <text x="108" y="422" fill="#34D399" font-size="10" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="700">MC</text>
+    <text x="140" y="412" fill="#FFFFFF" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Maya Chen</text>
+    <text x="140" y="428" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Austin · AI agents</text>
+
+    <!-- Contact 2 -->
+    <rect x="90" y="456" width="200" height="52" rx="14" fill="#252525"/>
+    <circle cx="116" cy="482" r="14" fill="#1E2A3A"/>
+    <text x="110" y="486" fill="#60A5FA" font-size="10" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="700">JA</text>
+    <text x="140" y="476" fill="#FFFFFF" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Jordan Alvarez</text>
+    <text x="140" y="492" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Badge · fintech · NYC</text>
+
+    <!-- Contact 3 -->
+    <rect x="90" y="520" width="200" height="52" rx="14" fill="#252525"/>
+    <circle cx="116" cy="546" r="14" fill="#2D1F3A"/>
+    <text x="109" y="550" fill="#A78BFA" font-size="10" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="700">PS</text>
+    <text x="140" y="540" fill="#FFFFFF" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Priya Sharma</text>
+    <text x="140" y="556" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Denver · climate tech</text>
+
+    <!-- Tab bar -->
+    <rect x="90" y="606" width="200" height="44" rx="14" fill="#1A1A1A"/>
+    <circle cx="132" cy="628" r="10" fill="#252525"/>
+    <circle cx="190" cy="628" r="12" fill="url(#accent-green)" fill-opacity="0.2"/>
+    <circle cx="190" cy="628" r="4" fill="#34D399"/>
+    <circle cx="248" cy="628" r="10" fill="#252525"/>
+
+    <!-- Label below phone -->
+    <text x="64" y="710" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">01 — RECENT PEOPLE</text>
+    <text x="64" y="732" fill="#4B5563" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Browse contacts by event,</text>
+    <text x="64" y="750" fill="#4B5563" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">circle, or context</text>
+  </g>
+
+  <!-- ===== PHONE: Scan Review ===== -->
+  <g>
+    <rect x="356" y="156" width="340" height="640" rx="24" fill="url(#card-dark)"/>
+
+    <rect x="386" y="176" width="280" height="520" rx="32" fill="#0F0F0F" stroke="#333333" stroke-width="1"/>
+    <rect x="478" y="184" width="96" height="6" rx="3" fill="#333333"/>
+
+    <text x="414" y="232" fill="#FFFFFF" font-size="18" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">Scan Review</text>
+    <text x="414" y="252" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Confirm before saving</text>
+
+    <!-- Scan area -->
+    <rect x="414" y="272" width="224" height="100" rx="16" fill="#1E1E1E" stroke="#333333" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="482" y="328" fill="#4B5563" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Card capture</text>
+
+    <!-- Fields -->
+    <rect x="414" y="390" width="224" height="44" rx="12" fill="#1E1E1E"/>
+    <text x="430" y="408" fill="#4B5563" font-size="9" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">NAME</text>
+    <text x="430" y="426" fill="#FFFFFF" font-size="14" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Maya Chen</text>
+
+    <rect x="414" y="442" width="224" height="44" rx="12" fill="#1E1E1E"/>
+    <text x="430" y="460" fill="#4B5563" font-size="9" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">COMPANY</text>
+    <text x="430" y="478" fill="#FFFFFF" font-size="14" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Orbit Labs · Founder</text>
+
+    <rect x="414" y="494" width="224" height="44" rx="12" fill="#1E1E1E"/>
+    <text x="430" y="512" fill="#4B5563" font-size="9" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">CONTEXT</text>
+    <text x="430" y="530" fill="#FFFFFF" font-size="14" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Austin · AI agents</text>
+
+    <!-- Tags -->
+    <rect x="414" y="552" width="84" height="26" rx="13" fill="#1E3A2F"/>
+    <text x="432" y="570" fill="#34D399" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">AI Circle</text>
+    <rect x="506" y="552" width="92" height="26" rx="13" fill="#3A2F1E"/>
+    <text x="522" y="570" fill="#F59E0B" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">ATX Week</text>
+
+    <!-- Buttons -->
+    <rect x="414" y="596" width="104" height="40" rx="12" fill="#252525"/>
+    <text x="448" y="621" fill="#9CA3AF" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Edit</text>
+    <rect x="526" y="596" width="112" height="40" rx="12" fill="url(#accent-green)"/>
+    <text x="566" y="621" fill="#FFFFFF" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="700">Save</text>
+
+    <!-- Label -->
+    <text x="386" y="726" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">02 — SCAN REVIEW</text>
+    <text x="386" y="748" fill="#4B5563" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">OCR extracts fields from cards</text>
+    <text x="386" y="766" fill="#4B5563" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">and badges. Confirm, then save.</text>
+  </g>
+
+  <!-- ===== PHONE: Contact Memory ===== -->
+  <g>
+    <rect x="712" y="156" width="300" height="640" rx="24" fill="url(#card-dark)"/>
+
+    <rect x="736" y="176" width="252" height="500" rx="32" fill="#0F0F0F" stroke="#333333" stroke-width="1"/>
+    <rect x="824" y="184" width="76" height="6" rx="3" fill="#333333"/>
+
+    <!-- Profile header -->
+    <circle cx="790" cy="240" r="20" fill="#1E3A2F"/>
+    <text x="782" y="246" fill="#34D399" font-size="14" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="700">M</text>
+    <text x="820" y="236" fill="#FFFFFF" font-size="16" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">Maya Chen</text>
+    <text x="820" y="254" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Orbit Labs · Founder</text>
+
+    <!-- Tags -->
+    <rect x="764" y="274" width="70" height="22" rx="11" fill="#1E3A2F"/>
+    <text x="778" y="289" fill="#34D399" font-size="10" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">AI Circle</text>
+    <rect x="842" y="274" width="62" height="22" rx="11" fill="#3A2F1E"/>
+    <text x="854" y="289" fill="#F59E0B" font-size="10" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Founder</text>
+
+    <!-- Last encounter -->
+    <rect x="764" y="312" width="196" height="76" rx="14" fill="#1E1E1E"/>
+    <text x="780" y="332" fill="#4B5563" font-size="9" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">LAST ENCOUNTER</text>
+    <text x="780" y="354" fill="#FFFFFF" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Austin Founder Week</text>
+    <text x="780" y="374" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">AI agents for internal ops</text>
+
+    <!-- Follow up -->
+    <rect x="764" y="400" width="196" height="52" rx="14" fill="#1E1E1E"/>
+    <text x="780" y="420" fill="#4B5563" font-size="9" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">FOLLOW UP</text>
+    <text x="780" y="440" fill="#4B5563" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Locked · Free plan</text>
+
+    <!-- Encounter history -->
+    <rect x="764" y="468" width="196" height="86" rx="14" fill="url(#accent-green)" fill-opacity="0.08"/>
+    <rect x="764" y="468" width="196" height="86" rx="14" fill="none" stroke="#34D399" stroke-width="0.5" stroke-opacity="0.2"/>
+    <text x="780" y="488" fill="#34D399" font-size="9" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">ENCOUNTER HISTORY</text>
+
+    <!-- Timeline dots -->
+    <circle cx="786" cy="512" r="3" fill="#34D399"/>
+    <line x1="786" y1="518" x2="786" y2="536" stroke="#333333" stroke-width="1"/>
+    <text x="798" y="516" fill="#FFFFFF" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Austin · Mar 2026</text>
+
+    <circle cx="786" cy="540" r="2" fill="#4B5563"/>
+    <text x="798" y="544" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Badge + notes + circle</text>
+
+    <!-- Label -->
+    <text x="736" y="710" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">03 — CONTACT MEMORY</text>
+    <text x="736" y="732" fill="#4B5563" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Full context stays attached</text>
+    <text x="736" y="750" fill="#4B5563" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">to the person forever</text>
+  </g>
+
+  <!-- ===== WEB: Companion (2x2 bento grid) ===== -->
+
+  <!-- Search bar - spans full width -->
+  <rect x="1028" y="156" width="532" height="60" rx="20" fill="url(#card-dark)"/>
+  <rect x="1056" y="172" width="200" height="28" rx="14" fill="#252525"/>
+  <text x="1074" y="191" fill="#4B5563" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Austin + AI Circle + Founder</text>
+  <text x="1460" y="192" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">WEB COMPANION</text>
+
+  <!-- Contact table -->
+  <rect x="1028" y="232" width="348" height="300" rx="20" fill="url(#card-dark)"/>
+  <text x="1056" y="266" fill="#FFFFFF" font-size="16" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">Contacts</text>
+
+  <!-- Table header -->
+  <text x="1056" y="298" fill="#4B5563" font-size="10" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">NAME</text>
+  <text x="1208" y="298" fill="#4B5563" font-size="10" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">EVENT</text>
+  <text x="1320" y="298" fill="#4B5563" font-size="10" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">CIRCLE</text>
+  <line x1="1056" y1="308" x2="1348" y2="308" stroke="#333333" stroke-width="0.5"/>
+
+  <!-- Rows -->
+  <rect x="1044" y="316" width="320" height="36" rx="8" fill="#252525"/>
+  <text x="1056" y="340" fill="#FFFFFF" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Maya Chen</text>
+  <text x="1208" y="340" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Austin FW</text>
+  <text x="1320" y="340" fill="#34D399" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">AI</text>
+
+  <text x="1056" y="378" fill="#FFFFFF" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Jordan Alvarez</text>
+  <text x="1208" y="378" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">NYC Mixer</text>
+  <text x="1320" y="378" fill="#60A5FA" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Fintech</text>
+  <line x1="1056" y1="390" x2="1348" y2="390" stroke="#252525" stroke-width="0.5"/>
+
+  <text x="1056" y="416" fill="#FFFFFF" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Priya Sharma</text>
+  <text x="1208" y="416" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Denver</text>
+  <text x="1320" y="416" fill="#A78BFA" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Climate</text>
+  <line x1="1056" y1="428" x2="1348" y2="428" stroke="#252525" stroke-width="0.5"/>
+
+  <text x="1056" y="454" fill="#FFFFFF" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Alex Kim</text>
+  <text x="1208" y="454" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Austin FW</text>
+  <text x="1320" y="454" fill="#34D399" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">AI</text>
+  <line x1="1056" y1="466" x2="1348" y2="466" stroke="#252525" stroke-width="0.5"/>
+
+  <text x="1056" y="492" fill="#FFFFFF" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Sam Torres</text>
+  <text x="1208" y="492" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Austin FW</text>
+  <text x="1320" y="492" fill="#F59E0B" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Builder</text>
+
+  <!-- Smart Circles box -->
+  <rect x="1392" y="232" width="168" height="144" rx="20" fill="url(#card-dark)"/>
+  <text x="1416" y="268" fill="#FFFFFF" font-size="14" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">Smart Circles</text>
+  <rect x="1416" y="284" width="120" height="24" rx="12" fill="#1E3A2F"/>
+  <text x="1438" y="300" fill="#34D399" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">AI Circle · 6</text>
+  <rect x="1416" y="316" width="120" height="24" rx="12" fill="#3A2F1E"/>
+  <text x="1434" y="332" fill="#F59E0B" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Builders · 4</text>
+  <rect x="1416" y="348" width="120" height="24" rx="12" fill="#1E2A3A"/>
+  <text x="1436" y="364" fill="#60A5FA" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Fintech · 3</text>
+
+  <!-- Sync Alerts box -->
+  <rect x="1392" y="392" width="168" height="140" rx="20" fill="url(#accent-warm)" fill-opacity="0.08"/>
+  <rect x="1392" y="392" width="168" height="140" rx="20" fill="none" stroke="#F59E0B" stroke-width="0.5" stroke-opacity="0.3"/>
+  <text x="1416" y="426" fill="#F59E0B" font-size="14" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">Sync Alerts</text>
+  <text x="1416" y="450" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">2 HubSpot conflicts</text>
+  <text x="1416" y="470" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Review field ownership</text>
+  <rect x="1416" y="490" width="100" height="30" rx="15" fill="url(#accent-warm)"/>
+  <text x="1440" y="510" fill="#FFFFFF" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="700">Resolve</text>
+
+  <!-- ===== BOTTOM ROW: Feature bento boxes ===== -->
+
+  <!-- Scan feature -->
+  <rect x="1028" y="548" width="256" height="248" rx="20" fill="url(#card-dark)"/>
+  <rect x="1056" y="576" width="200" height="100" rx="14" fill="#1E1E1E" stroke="#333333" stroke-width="0.5" stroke-dasharray="4 4"/>
+  <text x="1112" y="632" fill="#4B5563" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Card / badge scan</text>
+  <text x="1056" y="710" fill="#FFFFFF" font-size="14" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">VisionKit OCR</text>
+  <text x="1056" y="732" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">On-device text extraction</text>
+  <text x="1056" y="750" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">with AI field parsing</text>
+  <text x="1056" y="774" fill="#34D399" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">Privacy-first · No cloud needed</text>
+
+  <!-- Events feature -->
+  <rect x="1300" y="548" width="130" height="248" rx="20" fill="url(#accent-green)" fill-opacity="0.08"/>
+  <rect x="1300" y="548" width="130" height="248" rx="20" fill="none" stroke="#34D399" stroke-width="0.5" stroke-opacity="0.2"/>
+  <text x="1324" y="586" fill="#34D399" font-size="14" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">Events</text>
+  <text x="1324" y="612" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Austin FW</text>
+  <text x="1324" y="632" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">NYC Mixer</text>
+  <text x="1324" y="652" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Denver Tech</text>
+  <text x="1324" y="672" fill="#6B7280" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">SF Launch</text>
+  <text x="1324" y="716" fill="#34D399" font-size="28" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">12</text>
+  <text x="1324" y="740" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">events</text>
+  <text x="1324" y="756" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">tracked</text>
+
+  <!-- Stack feature -->
+  <rect x="1446" y="548" width="114" height="248" rx="20" fill="url(#card-dark)"/>
+  <text x="1464" y="586" fill="#FFFFFF" font-size="13" font-family="SF Pro Display, Helvetica Neue, Arial, sans-serif" font-weight="700">Stack</text>
+  <text x="1464" y="618" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">SwiftUI</text>
+  <text x="1464" y="640" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">SwiftData</text>
+  <text x="1464" y="662" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Supabase</text>
+  <text x="1464" y="684" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">VisionKit</text>
+  <text x="1464" y="706" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Firebase</text>
+  <text x="1464" y="726" fill="#4B5563" font-size="10" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">(analytics)</text>
+
+  <!-- Bottom concept bar -->
+  <rect x="40" y="820" width="972" height="76" rx="20" fill="url(#card-dark)"/>
+  <text x="72" y="852" fill="#6B7280" font-size="11" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600" letter-spacing="1">CONCEPT DIRECTION</text>
+  <text x="72" y="876" fill="#4B5563" font-size="13" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif">Mobile-first capture · Review before save · Circles as identity · Web companion for scale + sync</text>
+
+  <rect x="40" y="912" width="972" height="44" rx="14" fill="url(#accent-green)" fill-opacity="0.08"/>
+  <text x="72" y="940" fill="#34D399" font-size="12" font-family="SF Pro Text, Helvetica Neue, Arial, sans-serif" font-weight="600">FREE: circles, scanning, offline · PAID: unlimited contacts, HubSpot sync, reminders, advanced search</text>
+</svg>

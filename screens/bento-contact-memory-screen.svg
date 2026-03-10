@@ -1,0 +1,51 @@
+<svg width="1440" height="1800" viewBox="0 0 1440 1800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1440" y2="1800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6F3EC"/>
+      <stop offset="1" stop-color="#EEE7DB"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="1800" fill="url(#bg)"/>
+  <rect x="88" y="54" width="1264" height="1692" rx="78" fill="#FFFCF8" stroke="#DDD4C8" stroke-width="4"/>
+  <rect x="606" y="84" width="228" height="12" rx="6" fill="#E6DED2"/>
+
+  <circle cx="190" cy="198" r="56" fill="#DDEAE4"/>
+  <text x="162" y="216" fill="#1E6A57" font-size="36" font-family="Helvetica, Arial, sans-serif" font-weight="700">MC</text>
+  <text x="272" y="182" fill="#121513" font-size="48" font-family="Helvetica, Arial, sans-serif" font-weight="700">Maya Chen</text>
+  <text x="272" y="228" fill="#66706B" font-size="24" font-family="Helvetica, Arial, sans-serif">Orbit Labs · Founder</text>
+
+  <rect x="272" y="254" width="192" height="50" rx="25" fill="#E0EDE7"/>
+  <text x="332" y="287" fill="#1E6A57" font-size="21" font-family="Helvetica, Arial, sans-serif" font-weight="700">AI Circle</text>
+  <rect x="482" y="254" width="176" height="50" rx="25" fill="#F3E7D3"/>
+  <text x="540" y="287" fill="#A9782D" font-size="21" font-family="Helvetica, Arial, sans-serif" font-weight="700">Founder</text>
+
+  <rect x="132" y="360" width="1176" height="236" rx="38" fill="#FFFCF8" stroke="#E1D9CE" stroke-width="2"/>
+  <text x="184" y="424" fill="#8A938E" font-size="18" font-family="Helvetica, Arial, sans-serif">LAST ENCOUNTER</text>
+  <text x="184" y="486" fill="#121513" font-size="44" font-family="Helvetica, Arial, sans-serif" font-weight="700">Austin Founder Week</text>
+  <text x="184" y="538" fill="#66706B" font-size="28" font-family="Helvetica, Arial, sans-serif">Talked about AI agents for internal operations, founder tools, and travel networking.</text>
+
+  <rect x="132" y="646" width="564" height="258" rx="34" fill="#FFFCF8" stroke="#E1D9CE" stroke-width="2"/>
+  <text x="184" y="710" fill="#8A938E" font-size="18" font-family="Helvetica, Arial, sans-serif">WHAT MAKES THIS DIFFERENT</text>
+  <text x="184" y="766" fill="#121513" font-size="36" font-family="Helvetica, Arial, sans-serif" font-weight="700">Context stays with the person</text>
+  <text x="184" y="818" fill="#66706B" font-size="26" font-family="Helvetica, Arial, sans-serif">The system preserves location, notes, event, and circle identity instead of flattening the person into a generic CRM row.</text>
+
+  <rect x="744" y="646" width="564" height="258" rx="34" fill="#FFF8F0" stroke="#E3D2B8" stroke-width="2"/>
+  <text x="796" y="710" fill="#A9782D" font-size="18" font-family="Helvetica, Arial, sans-serif">PAID FEATURE</text>
+  <text x="796" y="766" fill="#121513" font-size="36" font-family="Helvetica, Arial, sans-serif" font-weight="700">Follow-up reminders</text>
+  <text x="796" y="818" fill="#7A6A50" font-size="26" font-family="Helvetica, Arial, sans-serif">Free users can capture and recall. Paid users can operationalize the relationship.</text>
+
+  <rect x="132" y="950" width="1176" height="476" rx="38" fill="#FFFCF8" stroke="#E1D9CE" stroke-width="2"/>
+  <text x="184" y="1018" fill="#121513" font-size="36" font-family="Helvetica, Arial, sans-serif" font-weight="700">Encounter history</text>
+
+  <circle cx="224" cy="1112" r="9" fill="#1E6A57"/>
+  <line x1="224" y1="1121" x2="224" y2="1312" stroke="#D9D0C4" stroke-width="4"/>
+  <text x="266" y="1104" fill="#121513" font-size="30" font-family="Helvetica, Arial, sans-serif" font-weight="700">Austin · March 2026</text>
+  <text x="266" y="1148" fill="#66706B" font-size="24" font-family="Helvetica, Arial, sans-serif">Badge scan, AI Circle suggestion, founder tag, note added after the event.</text>
+
+  <circle cx="224" cy="1260" r="9" fill="#BFC8C3"/>
+  <text x="266" y="1252" fill="#121513" font-size="30" font-family="Helvetica, Arial, sans-serif" font-weight="700">Future encounter placeholder</text>
+  <text x="266" y="1296" fill="#66706B" font-size="24" font-family="Helvetica, Arial, sans-serif">The same person can accumulate meetings without becoming duplicate contacts.</text>
+
+  <text x="132" y="1710" fill="#8A938E" font-size="22" font-family="Helvetica, Arial, sans-serif">Screen 3 of 5 · Contact Memory</text>
+</svg>

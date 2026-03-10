@@ -1,0 +1,206 @@
+<svg width="1600" height="1100" viewBox="0 0 1600 1100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- BRUTALISM / NEOBRUTALISM: Thick borders, bold shadows, raw colors, chunky elements -->
+  <rect width="1600" height="1100" fill="#F5F0E8"/>
+
+  <!-- Header -->
+  <rect x="60" y="40" width="520" height="70" fill="#FF5733" stroke="#111111" stroke-width="4"/>
+  <text x="80" y="88" fill="#111111" font-size="48" font-family="Courier New, monospace" font-weight="900">ALL MY CIRCLES</text>
+  <text x="600" y="88" fill="#111111" font-size="18" font-family="Courier New, monospace" font-weight="700">Relationship memory for IRL connections</text>
+
+  <!-- Phone 1: Recent People -->
+  <g>
+    <!-- Phone body with heavy shadow -->
+    <rect x="100" y="216" width="280" height="610" rx="30" fill="#111111" stroke="#111111" stroke-width="4"/>
+    <rect x="86" y="200" width="280" height="610" rx="30" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+    <!-- Notch -->
+    <rect x="178" y="214" width="96" height="12" rx="6" fill="#111111"/>
+
+    <text x="118" y="272" fill="#111111" font-size="24" font-family="Courier New, monospace" font-weight="900">RECENT</text>
+    <text x="118" y="294" fill="#111111" font-size="24" font-family="Courier New, monospace" font-weight="900">PEOPLE</text>
+
+    <!-- Search bar -->
+    <rect x="118" y="316" width="216" height="44" rx="0" fill="#FFED4A" stroke="#111111" stroke-width="3"/>
+    <text x="134" y="344" fill="#111111" font-size="14" font-family="Courier New, monospace" font-weight="700">SEARCH...</text>
+
+    <!-- Event card -->
+    <rect x="132" y="382" width="216" height="116" rx="0" fill="#FF5733" stroke="#111111" stroke-width="3"/>
+    <rect x="118" y="374" width="216" height="116" rx="0" fill="#111111"/>
+    <rect x="118" y="370" width="216" height="116" rx="0" fill="#FF5733" stroke="#111111" stroke-width="3"/>
+    <text x="132" y="400" fill="#FFFFFF" font-size="11" font-family="Courier New, monospace" font-weight="700">AUSTIN FOUNDER WEEK</text>
+    <text x="132" y="434" fill="#FFFFFF" font-size="28" font-family="Courier New, monospace" font-weight="900">24</text>
+    <text x="170" y="434" fill="#FFED4A" font-size="14" font-family="Courier New, monospace" font-weight="700">new contacts</text>
+    <text x="132" y="464" fill="#FFD4C9" font-size="12" font-family="Courier New, monospace">6 in AI · 3 follow-ups</text>
+
+    <!-- Contact 1 -->
+    <rect x="132" y="510" width="216" height="62" rx="0" fill="#C9F0DD" stroke="#111111" stroke-width="3"/>
+    <rect x="118" y="506" width="216" height="62" rx="0" fill="#C9F0DD" stroke="#111111" stroke-width="3"/>
+    <rect x="130" y="518" width="30" height="30" rx="0" fill="#111111"/>
+    <text x="172" y="534" fill="#111111" font-size="15" font-family="Courier New, monospace" font-weight="900">Maya Chen</text>
+    <text x="172" y="554" fill="#444444" font-size="11" font-family="Courier New, monospace">Austin · AI agents</text>
+
+    <!-- Contact 2 -->
+    <rect x="132" y="588" width="216" height="62" rx="0" fill="#D4DCFF" stroke="#111111" stroke-width="3"/>
+    <rect x="118" y="584" width="216" height="62" rx="0" fill="#D4DCFF" stroke="#111111" stroke-width="3"/>
+    <rect x="130" y="596" width="30" height="30" rx="0" fill="#111111"/>
+    <text x="172" y="612" fill="#111111" font-size="15" font-family="Courier New, monospace" font-weight="900">Jordan Alvarez</text>
+    <text x="172" y="632" fill="#444444" font-size="11" font-family="Courier New, monospace">Badge · fintech · NYC</text>
+
+    <!-- Free plan -->
+    <rect x="118" y="668" width="216" height="44" rx="0" fill="#FFED4A" stroke="#111111" stroke-width="3"/>
+    <text x="130" y="696" fill="#111111" font-size="13" font-family="Courier New, monospace" font-weight="900">FREE: 18/20 CONTACTS</text>
+
+    <!-- Progress bar -->
+    <rect x="118" y="724" width="216" height="16" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+    <rect x="120" y="726" width="194" height="12" rx="0" fill="#FF5733"/>
+  </g>
+
+  <!-- Phone 2: Scan Review -->
+  <g>
+    <rect x="434" y="186" width="300" height="670" rx="30" fill="#111111" stroke="#111111" stroke-width="4"/>
+    <rect x="420" y="170" width="300" height="670" rx="30" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+    <rect x="522" y="184" width="96" height="12" rx="6" fill="#111111"/>
+
+    <text x="454" y="246" fill="#111111" font-size="24" font-family="Courier New, monospace" font-weight="900">SCAN</text>
+    <text x="454" y="270" fill="#111111" font-size="24" font-family="Courier New, monospace" font-weight="900">REVIEW</text>
+    <text x="454" y="290" fill="#666666" font-size="12" font-family="Courier New, monospace">Draft → Confirm → Save</text>
+
+    <!-- Scan area -->
+    <rect x="468" y="310" width="224" height="130" rx="0" fill="#111111" stroke="#111111" stroke-width="3"/>
+    <rect x="454" y="304" width="224" height="130" rx="0" fill="#E8E8E8" stroke="#111111" stroke-width="3"/>
+    <text x="470" y="345" fill="#111111" font-size="42" font-family="Courier New, monospace" font-weight="900">[  ]</text>
+    <text x="508" y="406" fill="#666666" font-size="12" font-family="Courier New, monospace">CARD CAPTURE</text>
+
+    <!-- Fields with heavy borders -->
+    <rect x="454" y="454" width="224" height="50" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+    <text x="466" y="474" fill="#999999" font-size="10" font-family="Courier New, monospace" font-weight="700">NAME</text>
+    <text x="466" y="494" fill="#111111" font-size="16" font-family="Courier New, monospace" font-weight="900">Maya Chen</text>
+
+    <rect x="454" y="512" width="224" height="50" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+    <text x="466" y="532" fill="#999999" font-size="10" font-family="Courier New, monospace" font-weight="700">COMPANY / TITLE</text>
+    <text x="466" y="552" fill="#111111" font-size="14" font-family="Courier New, monospace" font-weight="900">Orbit Labs · Founder</text>
+
+    <rect x="454" y="570" width="224" height="50" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+    <text x="466" y="590" fill="#999999" font-size="10" font-family="Courier New, monospace" font-weight="700">CONTEXT</text>
+    <text x="466" y="610" fill="#111111" font-size="14" font-family="Courier New, monospace" font-weight="700">Austin · AI agents</text>
+
+    <!-- Tags -->
+    <rect x="454" y="636" width="104" height="30" rx="0" fill="#C9F0DD" stroke="#111111" stroke-width="3"/>
+    <text x="470" y="656" fill="#111111" font-size="11" font-family="Courier New, monospace" font-weight="900">AI CIRCLE</text>
+    <rect x="566" y="636" width="112" height="30" rx="0" fill="#FFED4A" stroke="#111111" stroke-width="3"/>
+    <text x="578" y="656" fill="#111111" font-size="11" font-family="Courier New, monospace" font-weight="900">ATX WEEK</text>
+
+    <!-- Buttons -->
+    <rect x="454" y="688" width="104" height="44" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+    <text x="486" y="716" fill="#111111" font-size="14" font-family="Courier New, monospace" font-weight="900">EDIT</text>
+    <rect x="574" y="694" width="112" height="44" rx="0" fill="#111111"/>
+    <rect x="566" y="688" width="112" height="44" rx="0" fill="#111111" stroke="#111111" stroke-width="3"/>
+    <text x="598" y="716" fill="#FFFFFF" font-size="14" font-family="Courier New, monospace" font-weight="900">SAVE</text>
+  </g>
+
+  <!-- Phone 3: Contact Memory -->
+  <g>
+    <rect x="790" y="216" width="280" height="610" rx="30" fill="#111111" stroke="#111111" stroke-width="4"/>
+    <rect x="776" y="200" width="280" height="610" rx="30" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+    <rect x="868" y="214" width="76" height="12" rx="6" fill="#111111"/>
+
+    <text x="810" y="272" fill="#111111" font-size="24" font-family="Courier New, monospace" font-weight="900">CONTACT</text>
+    <text x="810" y="296" fill="#111111" font-size="24" font-family="Courier New, monospace" font-weight="900">MEMORY</text>
+
+    <!-- Avatar -->
+    <rect x="810" y="320" width="50" height="50" rx="0" fill="#C9F0DD" stroke="#111111" stroke-width="3"/>
+    <text x="870" y="344" fill="#111111" font-size="20" font-family="Courier New, monospace" font-weight="900">Maya Chen</text>
+    <text x="870" y="366" fill="#666666" font-size="12" font-family="Courier New, monospace">Orbit Labs · Founder</text>
+
+    <!-- Tags -->
+    <rect x="810" y="392" width="78" height="24" rx="0" fill="#C9F0DD" stroke="#111111" stroke-width="2"/>
+    <text x="822" y="409" fill="#111111" font-size="10" font-family="Courier New, monospace" font-weight="700">AI CIRCLE</text>
+    <rect x="896" y="392" width="74" height="24" rx="0" fill="#FFED4A" stroke="#111111" stroke-width="2"/>
+    <text x="908" y="409" fill="#111111" font-size="10" font-family="Courier New, monospace" font-weight="700">FOUNDER</text>
+
+    <!-- Last encounter -->
+    <rect x="810" y="436" width="214" height="90" rx="0" fill="#FF5733" stroke="#111111" stroke-width="3"/>
+    <text x="824" y="460" fill="#FFFFFF" font-size="10" font-family="Courier New, monospace" font-weight="700">LAST ENCOUNTER</text>
+    <text x="824" y="486" fill="#FFFFFF" font-size="14" font-family="Courier New, monospace" font-weight="900">Austin Founder Wk</text>
+    <text x="824" y="510" fill="#FFD4C9" font-size="11" font-family="Courier New, monospace">AI agents for ops</text>
+
+    <!-- Follow up -->
+    <rect x="810" y="540" width="214" height="60" rx="0" fill="#E8E8E8" stroke="#111111" stroke-width="3"/>
+    <text x="824" y="564" fill="#111111" font-size="10" font-family="Courier New, monospace" font-weight="700">FOLLOW UP</text>
+    <text x="824" y="586" fill="#666666" font-size="13" font-family="Courier New, monospace" font-weight="700">LOCKED [FREE]</text>
+
+    <!-- History -->
+    <rect x="810" y="616" width="214" height="96" rx="0" fill="#111111" stroke="#111111" stroke-width="3"/>
+    <text x="824" y="642" fill="#FFED4A" font-size="10" font-family="Courier New, monospace" font-weight="700">ENCOUNTER HISTORY</text>
+    <text x="824" y="668" fill="#FFFFFF" font-size="13" font-family="Courier New, monospace" font-weight="700">Austin · Mar 2026</text>
+    <text x="824" y="692" fill="#999999" font-size="11" font-family="Courier New, monospace">Badge + notes + circle</text>
+  </g>
+
+  <!-- Web Companion -->
+  <g>
+    <rect x="1114" y="202" width="420" height="664" rx="0" fill="#111111" stroke="#111111" stroke-width="4"/>
+    <rect x="1100" y="186" width="420" height="664" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+
+    <text x="1130" y="236" fill="#111111" font-size="30" font-family="Courier New, monospace" font-weight="900">WEB</text>
+    <text x="1130" y="264" fill="#111111" font-size="30" font-family="Courier New, monospace" font-weight="900">COMPANION</text>
+    <text x="1130" y="288" fill="#666666" font-size="12" font-family="Courier New, monospace">Manage at scale · deep search</text>
+
+    <!-- Search -->
+    <rect x="1130" y="308" width="358" height="44" rx="0" fill="#FFED4A" stroke="#111111" stroke-width="3"/>
+    <text x="1148" y="336" fill="#111111" font-size="13" font-family="Courier New, monospace" font-weight="700">Austin + AI Circle + Founder</text>
+
+    <!-- Stats -->
+    <rect x="1130" y="372" width="114" height="90" rx="0" fill="#FF5733" stroke="#111111" stroke-width="3"/>
+    <text x="1148" y="400" fill="#FFFFFF" font-size="10" font-family="Courier New, monospace" font-weight="700">CONTACTS</text>
+    <text x="1148" y="440" fill="#FFFFFF" font-size="32" font-family="Courier New, monospace" font-weight="900">148</text>
+
+    <rect x="1256" y="372" width="114" height="90" rx="0" fill="#C9F0DD" stroke="#111111" stroke-width="3"/>
+    <text x="1274" y="400" fill="#111111" font-size="10" font-family="Courier New, monospace" font-weight="700">CIRCLES</text>
+    <text x="1290" y="440" fill="#111111" font-size="32" font-family="Courier New, monospace" font-weight="900">9</text>
+
+    <rect x="1382" y="372" width="106" height="90" rx="0" fill="#D4DCFF" stroke="#111111" stroke-width="3"/>
+    <text x="1400" y="400" fill="#111111" font-size="10" font-family="Courier New, monospace" font-weight="700">SYNC</text>
+    <text x="1420" y="440" fill="#111111" font-size="32" font-family="Courier New, monospace" font-weight="900">2</text>
+
+    <!-- Table -->
+    <rect x="1130" y="482" width="358" height="180" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+    <rect x="1130" y="482" width="358" height="32" rx="0" fill="#111111"/>
+    <text x="1148" y="504" fill="#FFED4A" font-size="12" font-family="Courier New, monospace" font-weight="900">NAME</text>
+    <text x="1298" y="504" fill="#FFED4A" font-size="12" font-family="Courier New, monospace" font-weight="900">EVENT</text>
+    <text x="1420" y="504" fill="#FFED4A" font-size="12" font-family="Courier New, monospace" font-weight="900">CIRCLE</text>
+
+    <text x="1148" y="536" fill="#111111" font-size="13" font-family="Courier New, monospace" font-weight="700">Maya Chen</text>
+    <text x="1298" y="536" fill="#666666" font-size="13" font-family="Courier New, monospace">Austin</text>
+    <text x="1420" y="536" fill="#666666" font-size="13" font-family="Courier New, monospace">AI</text>
+    <line x1="1140" y1="548" x2="1478" y2="548" stroke="#E8E8E8" stroke-width="2"/>
+
+    <text x="1148" y="574" fill="#111111" font-size="13" font-family="Courier New, monospace" font-weight="700">Jordan Alvarez</text>
+    <text x="1298" y="574" fill="#666666" font-size="13" font-family="Courier New, monospace">NYC</text>
+    <text x="1420" y="574" fill="#666666" font-size="13" font-family="Courier New, monospace">Fintech</text>
+    <line x1="1140" y1="586" x2="1478" y2="586" stroke="#E8E8E8" stroke-width="2"/>
+
+    <text x="1148" y="612" fill="#111111" font-size="13" font-family="Courier New, monospace" font-weight="700">Priya Sharma</text>
+    <text x="1298" y="612" fill="#666666" font-size="13" font-family="Courier New, monospace">Denver</text>
+    <text x="1420" y="612" fill="#666666" font-size="13" font-family="Courier New, monospace">Climate</text>
+    <line x1="1140" y1="624" x2="1478" y2="624" stroke="#E8E8E8" stroke-width="2"/>
+
+    <text x="1148" y="650" fill="#111111" font-size="13" font-family="Courier New, monospace" font-weight="700">Alex Kim</text>
+    <text x="1298" y="650" fill="#666666" font-size="13" font-family="Courier New, monospace">Austin</text>
+    <text x="1420" y="650" fill="#666666" font-size="13" font-family="Courier New, monospace">AI</text>
+
+    <!-- Bottom cards -->
+    <rect x="1130" y="686" width="170" height="72" rx="0" fill="#C9F0DD" stroke="#111111" stroke-width="3"/>
+    <text x="1148" y="712" fill="#111111" font-size="14" font-family="Courier New, monospace" font-weight="900">Smart Circles</text>
+    <text x="1148" y="734" fill="#444444" font-size="11" font-family="Courier New, monospace">AI auto-grouping</text>
+
+    <rect x="1318" y="686" width="170" height="72" rx="0" fill="#FFED4A" stroke="#111111" stroke-width="3"/>
+    <text x="1336" y="712" fill="#111111" font-size="14" font-family="Courier New, monospace" font-weight="900">Sync Alerts</text>
+    <text x="1336" y="734" fill="#444444" font-size="11" font-family="Courier New, monospace">2 conflicts</text>
+  </g>
+
+  <!-- Bottom bar -->
+  <rect x="74" y="896" width="1452" height="120" rx="0" fill="#111111" stroke="#111111" stroke-width="4"/>
+  <rect x="60" y="884" width="1452" height="120" rx="0" fill="#FFED4A" stroke="#111111" stroke-width="4"/>
+  <text x="96" y="928" fill="#111111" font-size="24" font-family="Courier New, monospace" font-weight="900">CONCEPT DIRECTION</text>
+  <text x="96" y="960" fill="#111111" font-size="14" font-family="Courier New, monospace">Mobile-first capture. Review before save. Circles = identity layer. Web companion for scale + sync.</text>
+  <text x="96" y="984" fill="#444444" font-size="14" font-family="Courier New, monospace">FREE: circles, scanning, offline. PAID: unlimited, HubSpot sync, search, reminders.</text>
+</svg>

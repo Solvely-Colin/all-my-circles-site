@@ -1,0 +1,232 @@
+<svg width="1600" height="1100" viewBox="0 0 1600 1100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- SWISS STYLE: Strict grid, Helvetica, asymmetric layout, clean typography hierarchy, limited color -->
+  <rect width="1600" height="1100" fill="#FFFFFF"/>
+
+  <!-- Grid lines (subtle) -->
+  <line x1="80" y1="0" x2="80" y2="1100" stroke="#F0F0F0" stroke-width="0.5"/>
+  <line x1="400" y1="0" x2="400" y2="1100" stroke="#F0F0F0" stroke-width="0.5"/>
+  <line x1="760" y1="0" x2="760" y2="1100" stroke="#F0F0F0" stroke-width="0.5"/>
+  <line x1="1080" y1="0" x2="1080" y2="1100" stroke="#F0F0F0" stroke-width="0.5"/>
+  <line x1="1520" y1="0" x2="1520" y2="1100" stroke="#F0F0F0" stroke-width="0.5"/>
+
+  <!-- Top red accent bar -->
+  <rect x="80" y="40" width="8" height="60" fill="#E63426"/>
+
+  <!-- Header - strict Helvetica hierarchy -->
+  <text x="100" y="68" fill="#1A1A1A" font-size="14" font-family="Helvetica, Arial, sans-serif" font-weight="400" letter-spacing="3">PRODUCT CONCEPT</text>
+  <text x="100" y="92" fill="#1A1A1A" font-size="48" font-family="Helvetica, Arial, sans-serif" font-weight="700">All My Circles</text>
+  <text x="520" y="92" fill="#888888" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400">Mobile-first relationship memory</text>
+  <text x="520" y="114" fill="#888888" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400">for real-world connections</text>
+
+  <!-- Horizontal rule -->
+  <line x1="80" y1="134" x2="1520" y2="134" stroke="#1A1A1A" stroke-width="2"/>
+  <line x1="80" y1="138" x2="1520" y2="138" stroke="#1A1A1A" stroke-width="0.5"/>
+
+  <!-- Column headers -->
+  <text x="80" y="170" fill="#E63426" font-size="11" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="2">01 RECENT</text>
+  <text x="400" y="170" fill="#E63426" font-size="11" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="2">02 SCAN REVIEW</text>
+  <text x="760" y="170" fill="#E63426" font-size="11" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="2">03 CONTACT MEMORY</text>
+  <text x="1080" y="170" fill="#E63426" font-size="11" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="2">04 WEB COMPANION</text>
+
+  <!-- Phone 1: Recent People -->
+  <g>
+    <rect x="80" y="196" width="280" height="610" rx="34" fill="#1A1A1A"/>
+    <rect x="88" y="204" width="264" height="594" rx="30" fill="#FFFFFF"/>
+    <rect x="182" y="212" width="76" height="6" rx="3" fill="#E8E8E8"/>
+
+    <text x="112" y="262" fill="#1A1A1A" font-size="20" font-family="Helvetica, Arial, sans-serif" font-weight="700">Recent People</text>
+
+    <!-- Search -->
+    <rect x="112" y="280" width="216" height="36" rx="4" fill="#F5F5F5"/>
+    <text x="128" y="303" fill="#AAAAAA" font-size="12" font-family="Helvetica, Arial, sans-serif">Search event, city, note</text>
+
+    <!-- Event card - clean block -->
+    <rect x="112" y="334" width="216" height="100" rx="4" fill="#1A1A1A"/>
+    <text x="128" y="358" fill="#E63426" font-size="10" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1.5">LATEST EVENT</text>
+    <text x="128" y="384" fill="#FFFFFF" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="700">Austin Founder Week</text>
+    <text x="128" y="408" fill="#888888" font-size="12" font-family="Helvetica, Arial, sans-serif">24 contacts · 6 in AI Circle</text>
+    <text x="128" y="426" fill="#666666" font-size="11" font-family="Helvetica, Arial, sans-serif">3 follow-ups due</text>
+
+    <!-- Contact rows - grid aligned -->
+    <line x1="112" y1="454" x2="328" y2="454" stroke="#E8E8E8" stroke-width="0.5"/>
+
+    <rect x="112" y="466" width="28" height="28" rx="14" fill="#F5F5F5"/>
+    <text x="150" y="478" fill="#1A1A1A" font-size="14" font-family="Helvetica, Arial, sans-serif" font-weight="700">Maya Chen</text>
+    <text x="150" y="494" fill="#888888" font-size="11" font-family="Helvetica, Arial, sans-serif">Austin · AI agents</text>
+    <rect x="282" y="472" width="44" height="18" rx="2" fill="#F5F5F5"/>
+    <text x="290" y="485" fill="#E63426" font-size="9" font-family="Helvetica, Arial, sans-serif" font-weight="700">Builder</text>
+
+    <line x1="112" y1="510" x2="328" y2="510" stroke="#F0F0F0" stroke-width="0.5"/>
+
+    <rect x="112" y="522" width="28" height="28" rx="14" fill="#F5F5F5"/>
+    <text x="150" y="534" fill="#1A1A1A" font-size="14" font-family="Helvetica, Arial, sans-serif" font-weight="700">Jordan Alvarez</text>
+    <text x="150" y="550" fill="#888888" font-size="11" font-family="Helvetica, Arial, sans-serif">Badge scan · fintech · NYC</text>
+    <rect x="282" y="528" width="44" height="18" rx="2" fill="#F5F5F5"/>
+    <text x="292" y="541" fill="#1A1A1A" font-size="9" font-family="Helvetica, Arial, sans-serif" font-weight="700">Circle</text>
+
+    <line x1="112" y1="566" x2="328" y2="566" stroke="#F0F0F0" stroke-width="0.5"/>
+
+    <rect x="112" y="578" width="28" height="28" rx="14" fill="#F5F5F5"/>
+    <text x="150" y="590" fill="#1A1A1A" font-size="14" font-family="Helvetica, Arial, sans-serif" font-weight="700">Priya Sharma</text>
+    <text x="150" y="606" fill="#888888" font-size="11" font-family="Helvetica, Arial, sans-serif">Denver · climate tech</text>
+
+    <line x1="112" y1="622" x2="328" y2="622" stroke="#F0F0F0" stroke-width="0.5"/>
+
+    <!-- Free plan -->
+    <rect x="112" y="724" width="216" height="36" rx="4" fill="#F5F5F5"/>
+    <rect x="112" y="724" width="194" height="36" rx="4" fill="#E63426" fill-opacity="0.08"/>
+    <text x="128" y="747" fill="#1A1A1A" font-size="12" font-family="Helvetica, Arial, sans-serif" font-weight="700">18 / 20 contacts used</text>
+  </g>
+
+  <!-- Phone 2: Scan Review -->
+  <g>
+    <rect x="400" y="196" width="320" height="640" rx="34" fill="#1A1A1A"/>
+    <rect x="408" y="204" width="304" height="624" rx="30" fill="#FFFFFF"/>
+    <rect x="512" y="212" width="96" height="6" rx="3" fill="#E8E8E8"/>
+
+    <text x="436" y="262" fill="#1A1A1A" font-size="20" font-family="Helvetica, Arial, sans-serif" font-weight="700">Scan Review</text>
+    <text x="436" y="280" fill="#888888" font-size="12" font-family="Helvetica, Arial, sans-serif">Draft contact before final save</text>
+
+    <!-- Scan area -->
+    <rect x="436" y="300" width="248" height="130" rx="4" fill="#F5F5F5"/>
+    <rect x="436" y="300" width="248" height="4" fill="#E63426"/>
+    <text x="518" y="372" fill="#AAAAAA" font-size="13" font-family="Helvetica, Arial, sans-serif">Card / badge capture</text>
+
+    <!-- Fields - clean labels -->
+    <text x="436" y="464" fill="#E63426" font-size="9" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1.5">NAME</text>
+    <text x="436" y="486" fill="#1A1A1A" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="700">Maya Chen</text>
+    <line x1="436" y1="496" x2="684" y2="496" stroke="#E8E8E8" stroke-width="0.5"/>
+
+    <text x="436" y="522" fill="#E63426" font-size="9" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1.5">COMPANY / TITLE</text>
+    <text x="436" y="544" fill="#1A1A1A" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="700">Orbit Labs · Founder</text>
+    <line x1="436" y1="554" x2="684" y2="554" stroke="#E8E8E8" stroke-width="0.5"/>
+
+    <text x="436" y="580" fill="#E63426" font-size="9" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1.5">CONTEXT</text>
+    <text x="436" y="602" fill="#1A1A1A" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="700">Met in Austin · AI agents</text>
+    <line x1="436" y1="612" x2="684" y2="612" stroke="#E8E8E8" stroke-width="0.5"/>
+
+    <!-- Suggestions -->
+    <rect x="436" y="630" width="94" height="26" rx="4" fill="#F5F5F5"/>
+    <text x="452" y="648" fill="#1A1A1A" font-size="11" font-family="Helvetica, Arial, sans-serif" font-weight="700">AI Circle</text>
+    <rect x="538" y="630" width="98" height="26" rx="4" fill="#F5F5F5"/>
+    <text x="554" y="648" fill="#1A1A1A" font-size="11" font-family="Helvetica, Arial, sans-serif" font-weight="700">ATX Week</text>
+
+    <!-- Buttons -->
+    <rect x="436" y="676" width="116" height="42" rx="4" fill="#F5F5F5"/>
+    <text x="476" y="702" fill="#1A1A1A" font-size="14" font-family="Helvetica, Arial, sans-serif" font-weight="700">Edit</text>
+    <rect x="560" y="676" width="124" height="42" rx="4" fill="#1A1A1A"/>
+    <text x="604" y="702" fill="#FFFFFF" font-size="14" font-family="Helvetica, Arial, sans-serif" font-weight="700">Save</text>
+  </g>
+
+  <!-- Phone 3: Contact Memory -->
+  <g>
+    <rect x="760" y="196" width="280" height="610" rx="34" fill="#1A1A1A"/>
+    <rect x="768" y="204" width="264" height="594" rx="30" fill="#FFFFFF"/>
+    <rect x="862" y="212" width="76" height="6" rx="3" fill="#E8E8E8"/>
+
+    <text x="792" y="262" fill="#1A1A1A" font-size="20" font-family="Helvetica, Arial, sans-serif" font-weight="700">Contact Memory</text>
+
+    <!-- Profile -->
+    <rect x="792" y="282" width="40" height="40" rx="20" fill="#F5F5F5"/>
+    <text x="842" y="300" fill="#1A1A1A" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="700">Maya Chen</text>
+    <text x="842" y="318" fill="#888888" font-size="12" font-family="Helvetica, Arial, sans-serif">Orbit Labs · Founder</text>
+
+    <!-- Tags -->
+    <rect x="792" y="340" width="68" height="22" rx="4" fill="#F5F5F5"/>
+    <text x="804" y="355" fill="#1A1A1A" font-size="10" font-family="Helvetica, Arial, sans-serif" font-weight="700">AI Circle</text>
+    <rect x="866" y="340" width="64" height="22" rx="4" fill="#F5F5F5"/>
+    <text x="878" y="355" fill="#1A1A1A" font-size="10" font-family="Helvetica, Arial, sans-serif" font-weight="700">Founder</text>
+
+    <!-- Sections -->
+    <text x="792" y="398" fill="#E63426" font-size="9" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1.5">LAST ENCOUNTER</text>
+    <rect x="792" y="410" width="216" height="76" rx="4" fill="#F5F5F5"/>
+    <text x="808" y="434" fill="#1A1A1A" font-size="14" font-family="Helvetica, Arial, sans-serif" font-weight="700">Austin Founder Week</text>
+    <text x="808" y="454" fill="#888888" font-size="12" font-family="Helvetica, Arial, sans-serif">Talked about AI agents</text>
+    <text x="808" y="474" fill="#888888" font-size="12" font-family="Helvetica, Arial, sans-serif">for internal ops</text>
+
+    <text x="792" y="518" fill="#E63426" font-size="9" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1.5">FOLLOW UP</text>
+    <rect x="792" y="530" width="216" height="46" rx="4" fill="#F5F5F5"/>
+    <text x="808" y="558" fill="#AAAAAA" font-size="13" font-family="Helvetica, Arial, sans-serif">Reminder locked on free plan</text>
+
+    <text x="792" y="606" fill="#E63426" font-size="9" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1.5">ENCOUNTER HISTORY</text>
+    <rect x="792" y="618" width="216" height="80" rx="4" fill="#1A1A1A"/>
+    <text x="808" y="644" fill="#FFFFFF" font-size="13" font-family="Helvetica, Arial, sans-serif" font-weight="700">Austin · March 2026</text>
+    <text x="808" y="664" fill="#888888" font-size="12" font-family="Helvetica, Arial, sans-serif">Badge scan + notes</text>
+    <text x="808" y="682" fill="#888888" font-size="12" font-family="Helvetica, Arial, sans-serif">+ circle match</text>
+  </g>
+
+  <!-- Web Companion -->
+  <g>
+    <rect x="1080" y="196" width="440" height="640" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1"/>
+    <rect x="1080" y="196" width="440" height="4" fill="#E63426"/>
+
+    <text x="1112" y="244" fill="#1A1A1A" font-size="24" font-family="Helvetica, Arial, sans-serif" font-weight="700">Web Companion</text>
+    <text x="1112" y="268" fill="#888888" font-size="13" font-family="Helvetica, Arial, sans-serif">Manage contacts at scale, deep search, sync</text>
+
+    <!-- Search -->
+    <rect x="1112" y="290" width="376" height="36" rx="4" fill="#F5F5F5"/>
+    <text x="1128" y="313" fill="#AAAAAA" font-size="12" font-family="Helvetica, Arial, sans-serif">Austin + AI Circle + Founder</text>
+
+    <!-- Stats - strict grid -->
+    <rect x="1112" y="346" width="120" height="72" rx="4" fill="#1A1A1A"/>
+    <text x="1128" y="370" fill="#E63426" font-size="9" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1">CONTACTS</text>
+    <text x="1128" y="404" fill="#FFFFFF" font-size="28" font-family="Helvetica, Arial, sans-serif" font-weight="700">148</text>
+
+    <rect x="1244" y="346" width="120" height="72" rx="4" fill="#F5F5F5"/>
+    <text x="1260" y="370" fill="#E63426" font-size="9" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1">CIRCLES</text>
+    <text x="1260" y="404" fill="#1A1A1A" font-size="28" font-family="Helvetica, Arial, sans-serif" font-weight="700">9</text>
+
+    <rect x="1376" y="346" width="112" height="72" rx="4" fill="#F5F5F5"/>
+    <text x="1392" y="370" fill="#E63426" font-size="9" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1">EVENTS</text>
+    <text x="1392" y="404" fill="#1A1A1A" font-size="28" font-family="Helvetica, Arial, sans-serif" font-weight="700">12</text>
+
+    <!-- Table header -->
+    <line x1="1112" y1="440" x2="1488" y2="440" stroke="#1A1A1A" stroke-width="1"/>
+    <text x="1112" y="464" fill="#1A1A1A" font-size="10" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1">NAME</text>
+    <text x="1280" y="464" fill="#1A1A1A" font-size="10" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1">EVENT</text>
+    <text x="1420" y="464" fill="#1A1A1A" font-size="10" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1">CIRCLE</text>
+    <line x1="1112" y1="474" x2="1488" y2="474" stroke="#E8E8E8" stroke-width="0.5"/>
+
+    <text x="1112" y="498" fill="#1A1A1A" font-size="13" font-family="Helvetica, Arial, sans-serif" font-weight="700">Maya Chen</text>
+    <text x="1280" y="498" fill="#888888" font-size="13" font-family="Helvetica, Arial, sans-serif">Austin FW</text>
+    <text x="1420" y="498" fill="#888888" font-size="13" font-family="Helvetica, Arial, sans-serif">AI</text>
+    <line x1="1112" y1="510" x2="1488" y2="510" stroke="#F0F0F0" stroke-width="0.5"/>
+
+    <text x="1112" y="534" fill="#1A1A1A" font-size="13" font-family="Helvetica, Arial, sans-serif" font-weight="700">Jordan Alvarez</text>
+    <text x="1280" y="534" fill="#888888" font-size="13" font-family="Helvetica, Arial, sans-serif">NYC Mixer</text>
+    <text x="1420" y="534" fill="#888888" font-size="13" font-family="Helvetica, Arial, sans-serif">Fintech</text>
+    <line x1="1112" y1="546" x2="1488" y2="546" stroke="#F0F0F0" stroke-width="0.5"/>
+
+    <text x="1112" y="570" fill="#1A1A1A" font-size="13" font-family="Helvetica, Arial, sans-serif" font-weight="700">Priya Sharma</text>
+    <text x="1280" y="570" fill="#888888" font-size="13" font-family="Helvetica, Arial, sans-serif">Denver</text>
+    <text x="1420" y="570" fill="#888888" font-size="13" font-family="Helvetica, Arial, sans-serif">Climate</text>
+    <line x1="1112" y1="582" x2="1488" y2="582" stroke="#F0F0F0" stroke-width="0.5"/>
+
+    <text x="1112" y="606" fill="#1A1A1A" font-size="13" font-family="Helvetica, Arial, sans-serif" font-weight="700">Alex Kim</text>
+    <text x="1280" y="606" fill="#888888" font-size="13" font-family="Helvetica, Arial, sans-serif">Austin FW</text>
+    <text x="1420" y="606" fill="#888888" font-size="13" font-family="Helvetica, Arial, sans-serif">AI</text>
+
+    <!-- Bottom modules -->
+    <line x1="1112" y1="630" x2="1488" y2="630" stroke="#E8E8E8" stroke-width="0.5"/>
+
+    <rect x="1112" y="650" width="180" height="72" rx="4" fill="#F5F5F5"/>
+    <text x="1128" y="674" fill="#1A1A1A" font-size="14" font-family="Helvetica, Arial, sans-serif" font-weight="700">Smart Circles</text>
+    <text x="1128" y="698" fill="#888888" font-size="12" font-family="Helvetica, Arial, sans-serif">AI auto-grouping</text>
+
+    <rect x="1308" y="650" width="180" height="72" rx="4" fill="#FFFFFF" stroke="#E63426" stroke-width="1"/>
+    <text x="1324" y="674" fill="#1A1A1A" font-size="14" font-family="Helvetica, Arial, sans-serif" font-weight="700">Sync Alerts</text>
+    <text x="1324" y="698" fill="#888888" font-size="12" font-family="Helvetica, Arial, sans-serif">2 HubSpot conflicts</text>
+
+    <rect x="1112" y="740" width="376" height="44" rx="4" fill="#1A1A1A"/>
+    <text x="1128" y="768" fill="#E63426" font-size="11" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1">FREE 20 · PAID UNLIMITED · HUBSPOT SYNC · REMINDERS</text>
+  </g>
+
+  <!-- Bottom -->
+  <line x1="80" y1="870" x2="1520" y2="870" stroke="#1A1A1A" stroke-width="2"/>
+  <text x="80" y="900" fill="#E63426" font-size="11" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="2">CONCEPT DIRECTION</text>
+  <text x="80" y="930" fill="#1A1A1A" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400">Mobile-first capture, review before save, circles as a first-class identity layer,</text>
+  <text x="80" y="952" fill="#1A1A1A" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400">and a web companion built for scale and sync.</text>
+
+  <!-- Page number -->
+  <text x="1488" y="900" fill="#AAAAAA" font-size="48" font-family="Helvetica, Arial, sans-serif" font-weight="700">04</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg width="1440" height="1800" viewBox="0 0 1440 1800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1440" y2="1800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6F3EC"/>
+      <stop offset="1" stop-color="#EEE7DB"/>
+    </linearGradient>
+    <linearGradient id="hero" x1="0" y1="0" x2="900" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2C4A41"/>
+      <stop offset="1" stop-color="#19342D"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="1800" fill="url(#bg)"/>
+  <rect x="88" y="54" width="1264" height="1692" rx="78" fill="#FFFCF8" stroke="#DDD4C8" stroke-width="4"/>
+  <rect x="606" y="84" width="228" height="12" rx="6" fill="#E6DED2"/>
+
+  <text x="132" y="154" fill="#121513" font-size="24" font-family="Helvetica, Arial, sans-serif" font-weight="700">All My Circles</text>
+
+  <rect x="132" y="214" width="1176" height="860" rx="48" fill="url(#hero)"/>
+  <circle cx="1086" cy="360" r="132" fill="#36584E"/>
+  <circle cx="980" cy="542" r="62" fill="#4F756B"/>
+  <circle cx="1138" cy="646" r="92" fill="#28443B"/>
+
+  <text x="196" y="370" fill="#D2E3DD" font-size="20" font-family="Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="1.2">RELATIONSHIP MEMORY</text>
+  <text x="196" y="492" fill="#FFFFFF" font-size="88" font-family="Helvetica, Arial, sans-serif" font-weight="700">Never lose</text>
+  <text x="196" y="584" fill="#FFFFFF" font-size="88" font-family="Helvetica, Arial, sans-serif" font-weight="700">a valuable</text>
+  <text x="196" y="676" fill="#FFFFFF" font-size="88" font-family="Helvetica, Arial, sans-serif" font-weight="700">connection.</text>
+  <text x="196" y="770" fill="#C7D9D3" font-size="30" font-family="Helvetica, Arial, sans-serif">Capture people from cards, badges, and real life.</text>
+  <text x="196" y="820" fill="#C7D9D3" font-size="30" font-family="Helvetica, Arial, sans-serif">Keep the place, the note, the moment, and the circle.</text>
+
+  <rect x="132" y="1118" width="372" height="228" rx="32" fill="#FFFCF8" stroke="#E1D9CE" stroke-width="2"/>
+  <text x="178" y="1180" fill="#8A938E" font-size="18" font-family="Helvetica, Arial, sans-serif">01</text>
+  <text x="178" y="1232" fill="#121513" font-size="34" font-family="Helvetica, Arial, sans-serif" font-weight="700">Capture fast</text>
+  <text x="178" y="1280" fill="#66706B" font-size="24" font-family="Helvetica, Arial, sans-serif">Scan cards and badges or quick add someone in a few seconds.</text>
+
+  <rect x="534" y="1118" width="372" height="228" rx="32" fill="#FFFCF8" stroke="#E1D9CE" stroke-width="2"/>
+  <text x="580" y="1180" fill="#8A938E" font-size="18" font-family="Helvetica, Arial, sans-serif">02</text>
+  <text x="580" y="1232" fill="#121513" font-size="34" font-family="Helvetica, Arial, sans-serif" font-weight="700">Keep context</text>
+  <text x="580" y="1280" fill="#66706B" font-size="24" font-family="Helvetica, Arial, sans-serif">Location, event, notes, and circles stay attached to the person.</text>
+
+  <rect x="936" y="1118" width="372" height="228" rx="32" fill="#FFFCF8" stroke="#E1D9CE" stroke-width="2"/>
+  <text x="982" y="1180" fill="#8A938E" font-size="18" font-family="Helvetica, Arial, sans-serif">03</text>
+  <text x="982" y="1232" fill="#121513" font-size="34" font-family="Helvetica, Arial, sans-serif" font-weight="700">Find people later</text>
+  <text x="982" y="1280" fill="#66706B" font-size="24" font-family="Helvetica, Arial, sans-serif">Search by city, event, interest, or circle when it matters.</text>
+
+  <rect x="132" y="1400" width="358" height="112" rx="32" fill="#F4EFE8" stroke="#E1D9CE" stroke-width="2"/>
+  <text x="250" y="1472" fill="#66706B" font-size="28" font-family="Helvetica, Arial, sans-serif" font-weight="700">Maybe later</text>
+
+  <rect x="518" y="1400" width="790" height="112" rx="32" fill="#24473C"/>
+  <text x="844" y="1472" fill="#FFFFFF" font-size="30" font-family="Helvetica, Arial, sans-serif" font-weight="700">Get started</text>
+
+  <rect x="564" y="1590" width="312" height="10" rx="5" fill="#DDD4C8"/>
+  <rect x="564" y="1590" width="104" height="10" rx="5" fill="#1E6A57"/>
+
+  <text x="132" y="1710" fill="#8A938E" font-size="22" font-family="Helvetica, Arial, sans-serif">Screen 0 of 6 · Onboarding</text>
+</svg>

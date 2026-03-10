@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>All My Circles | Relationship Memory, Rebuilt</title>
+    <meta
+      name="description"
+      content="All My Circles is the high-context relationship memory system for founders, operators, and travelers who meet valuable people in real life."
+    />
+    <style>
+      :root {
+        --bg: #050709;
+        --bg-elevated: rgba(15, 19, 24, 0.84);
+        --bg-panel: rgba(18, 23, 29, 0.92);
+        --bg-subtle: rgba(255, 255, 255, 0.04);
+        --line: rgba(255, 255, 255, 0.1);
+        --line-strong: rgba(255, 255, 255, 0.16);
+        --text: #f4f7fb;
+        --text-muted: #93a1b1;
+        --text-faint: #687586;
+        --accent: #66c1ab;
+        --accent-strong: #83d9bf;
+        --accent-deep: #12362e;
+        --warm: #d9ad64;
+        --warm-soft: rgba(217, 173, 100, 0.12);
+        --shadow: 0 40px 90px rgba(0, 0, 0, 0.46);
+        --radius-xl: 34px;
+        --radius-lg: 24px;
+        --radius-md: 18px;
+        --radius-sm: 14px;
+        --max-width: 1240px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "SF Pro Text", "Avenir Next", "Segoe UI Variable Text", "Helvetica Neue", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 15% 15%, rgba(102, 193, 171, 0.17), transparent 24%),
+          radial-gradient(circle at 85% 12%, rgba(217, 173, 100, 0.1), transparent 22%),
+          radial-gradient(circle at 50% 0%, rgba(91, 126, 221, 0.08), transparent 38%),
+          linear-gradient(180deg, #06080b 0%, #050709 28%, #070b10 64%, #050709 100%);
+      }
+
+      body::before,
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      body::before {
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 120px 120px;
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.48), transparent 90%);
+      }
+
+      body::after {
+        background:
+          radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06), transparent 36%),
+          radial-gradient(circle at 10% 100%, rgba(102, 193, 171, 0.06), transparent 28%);
+        opacity: 0.7;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .progress {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 50;
+        height: 2px;
+        transform-origin: left center;
+        transform: scaleX(0);
+        background: linear-gradient(90deg, rgba(102, 193, 171, 0.88), rgba(217, 173, 100, 0.72));
+      }
+
+      .shell {
+        position: relative;
+        overflow: clip;
+      }
+
+      .shell::before,
+      .shell::after {
+        content: "";
+        position: absolute;
+        width: 38rem;
+        height: 38rem;
+        border-radius: 999px;
+        filter: blur(80px);
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .shell::before {
+        top: -12rem;
+        right: -12rem;
+        background: rgba(102, 193, 171, 0.18);
+      }
+
+      .shell::after {
+        top: 40rem;
+        left: -18rem;
+        background: rgba(123, 145, 210, 0.12);
+      }
+
+      .container {
+        position: relative;
+        z-index: 1;
+        width: min(calc(100% - 40px), var(--max-width));
+        margin: 0 auto;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        backdrop-filter: blur(18px);
+        background: linear-gradient(180deg, rgba(5, 7, 9, 0.84), rgba(5, 7, 9, 0.3));
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .nav-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 18px 0;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-mark {
+        position: relative;
+        width: 42px;
+        height: 42px;
+        border-radius: 16px;
+        background:
+          radial-gradient(circle at 30% 30%, rgba(131, 217, 191, 0.76), transparent 30%),
+          linear-gradient(145deg, rgba(24, 39, 42, 0.94), rgba(11, 15, 18, 0.94));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 20px 35px rgba(0, 0, 0, 0.34);
+      }
+
+      .brand-mark::before,
+      .brand-mark::after {
+        content: "";
+        position: absolute;
+        border-radius: 999px;
+        inset: 8px;
+        border: 1px solid rgba(131, 217, 191, 0.28);
+      }
+
+      .brand-mark::after {
+        inset: 14px;
+        border-color: rgba(217, 173, 100, 0.28);
+      }
+
+      .brand-copy strong {
+        display: block;
+        font-family: "SF Pro Display", "Avenir Next", "Segoe UI Variable Display", sans-serif;
+        font-size: 14px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .brand-copy span {
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        color: var(--text-muted);
+        font-size: 14px;
+      }
+
+      .nav-links a {
+        transition: color 180ms ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--text);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 0 22px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.04);
+        transition:
+          transform 180ms ease,
+          border-color 180ms ease,
+          background 180ms ease,
+          box-shadow 180ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        border-color: rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.07);
+      }
+
+      .button.primary {
+        background: linear-gradient(135deg, rgba(102, 193, 171, 0.18), rgba(26, 41, 40, 0.98));
+        border-color: rgba(131, 217, 191, 0.3);
+        box-shadow: 0 18px 45px rgba(12, 32, 28, 0.5);
+      }
+
+      .button.primary:hover {
+        background: linear-gradient(135deg, rgba(102, 193, 171, 0.24), rgba(29, 47, 45, 0.98));
+        box-shadow: 0 22px 55px rgba(12, 32, 28, 0.6);
+      }
+
+      .hero {
+        padding: 72px 0 56px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(420px, 0.95fr);
+        gap: 48px;
+        align-items: center;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, var(--accent), rgba(131, 217, 191, 0.5));
+        box-shadow: 0 0 18px rgba(131, 217, 191, 0.45);
+      }
+
+      .hero-copy h1,
+      .section-heading h2,
+      .cta-panel h2 {
+        margin: 20px 0 0;
+        font-family: "SF Pro Display", "Avenir Next", "Segoe UI Variable Display", sans-serif;
+        font-weight: 650;
+        letter-spacing: -0.05em;
+      }
+
+      .hero-copy h1 {
+        max-width: 11ch;
+        font-size: clamp(3.5rem, 8vw, 6.3rem);
+        line-height: 0.96;
+      }
+
+      .hero-copy p {
+        max-width: 40rem;
+        margin: 22px 0 0;
+        font-size: clamp(1.05rem, 2vw, 1.25rem);
+        line-height: 1.65;
+        color: var(--text-muted);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 34px;
+      }
+
+      .hero-points {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 40px;
+      }
+
+      .point-card,
+      .metric,
+      .feature-card,
+      .story-card,
+      .pricing-card {
+        position: relative;
+        background: linear-gradient(180deg, rgba(17, 22, 28, 0.9), rgba(11, 15, 20, 0.96));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--radius-lg);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+
+      .point-card {
+        padding: 18px 18px 20px;
+      }
+
+      .point-card strong,
+      .metric strong {
+        display: block;
+        font-size: 14px;
+        letter-spacing: 0.02em;
+      }
+
+      .point-card span,
+      .metric span,
+      .feature-card p,
+      .story-card p,
+      .pricing-card p,
+      .section-heading p,
+      .comparison-card p,
+      .timeline-step p,
+      .bullet-list li,
+      .cta-panel p {
+        color: var(--text-muted);
+        line-height: 1.65;
+      }
+
+      .hero-visual {
+        position: relative;
+        min-height: 720px;
+      }
+
+      .hero-device {
+        position: relative;
+        width: min(100%, 610px);
+        margin-left: auto;
+        padding: 18px;
+        border-radius: 38px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02)),
+          rgba(7, 10, 13, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero-device::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(115deg, rgba(131, 217, 191, 0.1), transparent 28%),
+          linear-gradient(0deg, rgba(255, 255, 255, 0.02), transparent 40%);
+        pointer-events: none;
+      }
+
+      .device-chrome {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 4px 8px 14px;
+      }
+
+      .device-chrome span {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      .device-image {
+        position: relative;
+        overflow: hidden;
+        border-radius: 26px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .device-image img {
+        width: 100%;
+        height: auto;
+      }
+
+      .float-panel {
+        position: absolute;
+        padding: 18px 20px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(16, 21, 27, 0.92), rgba(11, 14, 18, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 30px 55px rgba(0, 0, 0, 0.38);
+        backdrop-filter: blur(14px);
+      }
+
+      .float-panel strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      .float-panel span {
+        display: block;
+        color: var(--text-muted);
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .float-panel small {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 14px;
+        color: var(--accent-strong);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .float-panel small::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 14px rgba(131, 217, 191, 0.45);
+      }
+
+      .panel-a {
+        top: 9%;
+        left: -6%;
+        width: 250px;
+        animation: drift-a 8s ease-in-out infinite;
+      }
+
+      .panel-b {
+        top: 18%;
+        right: -9%;
+        width: 220px;
+        animation: drift-b 10s ease-in-out infinite;
+      }
+
+      .panel-c {
+        bottom: 12%;
+        left: -2%;
+        width: 230px;
+        animation: drift-c 9s ease-in-out infinite;
+      }
+
+      .hero-orbit {
+        position: absolute;
+        inset: 8% -8% auto auto;
+        width: 520px;
+        height: 520px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        opacity: 0.5;
+        animation: spin 28s linear infinite;
+      }
+
+      .hero-orbit::before,
+      .hero-orbit::after {
+        content: "";
+        position: absolute;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .hero-orbit::before {
+        inset: 12%;
+      }
+
+      .hero-orbit::after {
+        inset: 24%;
+      }
+
+      .hero-orbit span {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, rgba(217, 173, 100, 0.92), rgba(217, 173, 100, 0.18));
+        box-shadow: 0 0 18px rgba(217, 173, 100, 0.4);
+      }
+
+      .hero-orbit span:nth-child(1) {
+        top: 12%;
+        left: 50%;
+      }
+
+      .hero-orbit span:nth-child(2) {
+        top: 58%;
+        left: 4%;
+      }
+
+      .hero-orbit span:nth-child(3) {
+        bottom: 8%;
+        right: 18%;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 28px;
+      }
+
+      .metric {
+        padding: 18px;
+      }
+
+      .metric strong {
+        font-size: 1.5rem;
+        margin-bottom: 8px;
+      }
+
+      section {
+        padding: 52px 0;
+      }
+
+      .section-heading {
+        max-width: 740px;
+        margin-bottom: 30px;
+      }
+
+      .section-heading h2,
+      .cta-panel h2 {
+        font-size: clamp(2.35rem, 5vw, 4rem);
+        line-height: 1.02;
+      }
+
+      .section-heading p,
+      .cta-panel p {
+        margin-top: 16px;
+        font-size: 1.02rem;
+      }
+
+      .marquee-shell {
+        overflow: hidden;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .marquee {
+        display: flex;
+        gap: 18px;
+        min-width: max-content;
+        padding: 16px 0;
+        animation: marquee 26s linear infinite;
+      }
+
+      .marquee span {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 20px;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .marquee span::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(131, 217, 191, 0.9);
+      }
+
+      .comparison-grid,
+      .feature-grid,
+      .story-grid,
+      .pricing-grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .comparison-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .comparison-card {
+        padding: 24px;
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background:
+          linear-gradient(180deg, rgba(16, 20, 25, 0.88), rgba(10, 14, 18, 0.98)),
+          rgba(255, 255, 255, 0.02);
+      }
+
+      .comparison-card strong,
+      .feature-card h3,
+      .story-card h3,
+      .pricing-card h3,
+      .timeline-step strong {
+        display: block;
+        font-size: 1.1rem;
+        letter-spacing: -0.02em;
+      }
+
+      .comparison-card em {
+        display: inline-block;
+        margin-top: 18px;
+        color: var(--accent-strong);
+        font-style: normal;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .feature-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      .feature-card {
+        overflow: hidden;
+      }
+
+      .feature-copy {
+        padding: 26px 26px 0;
+      }
+
+      .feature-copy h3 {
+        margin: 10px 0 0;
+      }
+
+      .feature-copy p {
+        margin: 14px 0 0;
+      }
+
+      .feature-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--accent-strong);
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .feature-tag::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+
+      .feature-image {
+        position: relative;
+        margin: 26px;
+        margin-top: 20px;
+        overflow: hidden;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .feature-image::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 28%);
+        pointer-events: none;
+      }
+
+      .feature-image img {
+        width: 100%;
+        height: auto;
+      }
+
+      .feature-card.large {
+        grid-column: span 7;
+      }
+
+      .feature-card.small {
+        grid-column: span 5;
+      }
+
+      .story-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+
+      .story-card {
+        padding: 28px;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 18px;
+      }
+
+      .timeline-step {
+        position: relative;
+        padding: 22px 22px 22px 76px;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .timeline-step::before {
+        content: attr(data-step);
+        position: absolute;
+        left: 22px;
+        top: 22px;
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        color: var(--accent-strong);
+        background: rgba(102, 193, 171, 0.08);
+        border: 1px solid rgba(131, 217, 191, 0.14);
+        font-size: 13px;
+        letter-spacing: 0.12em;
+      }
+
+      .bullet-list {
+        display: grid;
+        gap: 14px;
+        padding: 0;
+        margin: 18px 0 0;
+        list-style: none;
+      }
+
+      .bullet-list li {
+        position: relative;
+        padding-left: 22px;
+      }
+
+      .bullet-list li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.68em;
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, var(--accent), rgba(102, 193, 171, 0.25));
+      }
+
+      .pricing-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .pricing-card {
+        padding: 26px;
+      }
+
+      .price {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin: 18px 0;
+      }
+
+      .price strong {
+        font-size: 2.6rem;
+        letter-spacing: -0.05em;
+      }
+
+      .cta-panel {
+        position: relative;
+        padding: 34px;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background:
+          linear-gradient(135deg, rgba(13, 24, 24, 0.94), rgba(8, 10, 13, 0.98) 60%),
+          rgba(255, 255, 255, 0.04);
+      }
+
+      .cta-panel::before {
+        content: "";
+        position: absolute;
+        inset: auto -8% -45% auto;
+        width: 28rem;
+        height: 28rem;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(102, 193, 171, 0.24), transparent 58%);
+        filter: blur(20px);
+      }
+
+      .cta-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 26px;
+      }
+
+      footer {
+        padding: 40px 0 70px;
+      }
+
+      .footer-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding-top: 28px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--text-faint);
+        font-size: 14px;
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+          opacity 700ms ease,
+          transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .parallax {
+        transform-style: preserve-3d;
+        transition: transform 180ms ease;
+        will-change: transform;
+      }
+
+      @keyframes drift-a {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0);
+        }
+        50% {
+          transform: translate3d(0, -14px, 0);
+        }
+      }
+
+      @keyframes drift-b {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0);
+        }
+        50% {
+          transform: translate3d(0, 16px, 0);
+        }
+      }
+
+      @keyframes drift-c {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0);
+        }
+        50% {
+          transform: translate3d(0, -12px, 0);
+        }
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes marquee {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      @media (max-width: 1120px) {
+        .hero-grid,
+        .story-grid,
+        .comparison-grid,
+        .pricing-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .feature-card.large,
+        .feature-card.small {
+          grid-column: span 12;
+        }
+
+        .hero-visual {
+          min-height: auto;
+        }
+
+        .hero-device {
+          margin: 0 auto;
+        }
+
+        .panel-a,
+        .panel-b,
+        .panel-c {
+          position: relative;
+          top: auto;
+          right: auto;
+          bottom: auto;
+          left: auto;
+          width: auto;
+          margin-top: 14px;
+          animation: none;
+        }
+
+        .hero-orbit {
+          display: none;
+        }
+
+        .hero-points,
+        .metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
+        .container {
+          width: min(calc(100% - 28px), var(--max-width));
+        }
+
+        .site-header {
+          position: static;
+        }
+
+        .nav-bar,
+        .nav-links,
+        .nav-actions,
+        .hero-actions,
+        .cta-actions,
+        .footer-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .nav-links {
+          gap: 10px;
+        }
+
+        .hero {
+          padding-top: 44px;
+        }
+
+        .hero-copy h1 {
+          max-width: none;
+          font-size: clamp(3rem, 15vw, 4.3rem);
+        }
+
+        .hero-points,
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+
+        .button {
+          width: 100%;
+        }
+
+        .feature-copy,
+        .feature-image,
+        .story-card,
+        .pricing-card,
+        .cta-panel {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+
+        .feature-image {
+          margin-left: 20px;
+          margin-right: 20px;
+        }
+
+        .timeline-step {
+          padding-left: 22px;
+          padding-top: 72px;
+        }
+
+        .timeline-step::before {
+          top: 20px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition-duration: 0.01ms !important;
+          transition-delay: 0ms !important;
+        }
+
+        .reveal,
+        .reveal.visible {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" id="progress"></div>
+    <div class="shell">
+      <header class="site-header">
+        <div class="container nav-bar">
+          <a class="brand" href="#top" aria-label="All My Circles home">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-copy">
+              <strong>All My Circles</strong>
+              <span>Relationship memory, not another CRM</span>
+            </span>
+          </a>
+
+          <nav class="nav-links" aria-label="Primary">
+            <a href="#value">Value</a>
+            <a href="#product">Product</a>
+            <a href="#system">System</a>
+            <a href="#pricing">Pricing</a>
+          </nav>
+
+          <div class="nav-actions">
+            <a class="button" href="#product">See The Flow</a>
+            <a class="button primary" href="#pricing">Start With 20 Free</a>
+          </div>
+        </div>
+      </header>
+
+      <main id="top">
+        <section class="hero">
+          <div class="container hero-grid">
+            <div class="hero-copy reveal">
+              <span class="eyebrow">High-context relationship memory</span>
+              <h1>The definitive record for the people you meet.</h1>
+              <p>
+                Go beyond standard contact apps. All My Circles preserves where you met, what you discussed, and why it mattered,
+                so valuable relationships never collapse into dead contact rows.
+              </p>
+
+              <div class="hero-actions">
+                <a class="button primary" href="#product">Explore Product Flow</a>
+                <a class="button" href="#value">See Why It Converts Better</a>
+              </div>
+
+              <div class="hero-points">
+                <article class="point-card reveal">
+                  <strong>Offline-first capture</strong>
+                  <span>Store draft contacts, source assets, and circle changes with zero connectivity.</span>
+                </article>
+                <article class="point-card reveal">
+                  <strong>Circles as structure</strong>
+                  <span>Use circles as a primary identity layer for events, interests, and repeat momentum.</span>
+                </article>
+                <article class="point-card reveal">
+                  <strong>HubSpot when needed</strong>
+                  <span>Resolve sync conflicts manually and keep All My Circles as the system of record.</span>
+                </article>
+              </div>
+            </div>
+
+            <div class="hero-visual reveal">
+              <div class="hero-orbit" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+
+              <div class="hero-device parallax">
+                <div class="device-chrome" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <div class="device-image">
+                  <img src="../screens/bento-home-screen.svg" alt="All My Circles mobile home screen" />
+                </div>
+              </div>
+
+              <article class="float-panel panel-a parallax">
+                <strong>Context survives the room.</strong>
+                <span>You keep the why behind the connection, not just the name and email.</span>
+                <small>Encounter memory</small>
+              </article>
+
+              <article class="float-panel panel-b parallax">
+                <strong>SXSW AI Founders</strong>
+                <span>Circle auto-built from event, notes, and repeat encounters.</span>
+                <small>Smart grouping</small>
+              </article>
+
+              <article class="float-panel panel-c parallax">
+                <strong>Draft from badge scan</strong>
+                <span>Review fields, merge repeat encounters, then commit the contact cleanly.</span>
+                <small>Fast ingestion</small>
+              </article>
+            </div>
+          </div>
+
+          <div class="container metrics">
+            <article class="metric reveal">
+              <strong>3 core jobs</strong>
+              <span>Capture. Recall. Organize.</span>
+            </article>
+            <article class="metric reveal">
+              <strong>20 free contacts</strong>
+              <span>Enough to feel the system before a paid workflow is justified.</span>
+            </article>
+            <article class="metric reveal">
+              <strong>1 source of truth</strong>
+              <span>All My Circles owns the relationship layer. CRM sync stays secondary.</span>
+            </article>
+            <article class="metric reveal">
+              <strong>Built for travel</strong>
+              <span>Founders, conference operators, and nomads move faster than rigid CRMs.</span>
+            </article>
+          </div>
+        </section>
+
+        <section>
+          <div class="container marquee-shell reveal" aria-label="Key product themes">
+            <div class="marquee">
+              <span>Business card capture</span>
+              <span>Badge ingestion</span>
+              <span>Encounter history</span>
+              <span>Circle intelligence</span>
+              <span>Advanced search</span>
+              <span>Follow-up memory</span>
+              <span>Offline drafts</span>
+              <span>HubSpot sync</span>
+              <span>Business card capture</span>
+              <span>Badge ingestion</span>
+              <span>Encounter history</span>
+              <span>Circle intelligence</span>
+              <span>Advanced search</span>
+              <span>Follow-up memory</span>
+              <span>Offline drafts</span>
+              <span>HubSpot sync</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="value">
+          <div class="container">
+            <div class="section-heading reveal">
+              <h2>Capture the connection. Preserve the context.</h2>
+              <p>
+                The value is sharper than a standard address book and calmer than an AI startup landing page. The product treats
+                encounters, circles, and source capture as first-class data, then lets advanced search and desktop workflows extend
+                that core system only when they matter.
+              </p>
+            </div>
+
+            <div class="comparison-grid">
+              <article class="comparison-card reveal">
+                <strong>Before</strong>
+                <p>
+                  You meet someone at a conference, save their card, and lose the event, the conversation, the timing, and the
+                  follow-up value inside a week.
+                </p>
+                <em>Dead contact storage</em>
+              </article>
+              <article class="comparison-card reveal">
+                <strong>With All My Circles</strong>
+                <p>
+                  One person becomes a living record with encounter history, circle membership, event context, and a search layer
+                  built for contextual recall instead of rigid field matching.
+                </p>
+                <em>Relationship memory</em>
+              </article>
+              <article class="comparison-card reveal">
+                <strong>Why users pay</strong>
+                <p>
+                  Unlimited contacts, advanced search, reminders, and CRM sync extend a system that already works offline instead of
+                  rescuing a broken one.
+                </p>
+                <em>Utility, not gimmicks</em>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="product">
+          <div class="container">
+            <div class="section-heading reveal">
+              <h2>A product story told through source capture, encounters, and circles.</h2>
+              <p>
+                The site now sells the product the way Tesla, Linear, and Notion tend to: fewer claims, cleaner surfaces, tighter
+                motion, and screens that do the proof.
+              </p>
+            </div>
+
+            <div class="feature-grid">
+              <article class="feature-card large reveal">
+                <div class="feature-copy">
+                  <span class="feature-tag">Source capture</span>
+                  <h3>Digitize real-world inputs instantly.</h3>
+                  <p>
+                    Capture fast, enrich later. Business cards, badges, quick manual entries, and messy real-life data all land as
+                    drafts first, so the user gets speed immediately and control before save.
+                  </p>
+                </div>
+                <div class="feature-image parallax">
+                  <img src="../screens/bento-scan-review-screen.svg" alt="Scan review flow showing draft contact creation" />
+                </div>
+              </article>
+
+              <article class="feature-card small reveal">
+                <div class="feature-copy">
+                  <span class="feature-tag">Advanced search</span>
+                  <h3>Recall by context, not just by name.</h3>
+                  <p>
+                    Find everyone from SXSW, everyone you met in Austin, or everyone interested in AI without reconstructing the
+                    exact metadata first.
+                  </p>
+                </div>
+                <div class="feature-image parallax">
+                  <img src="../screens/bento-search-circles-screen.svg" alt="Search and circles interface" />
+                </div>
+              </article>
+
+              <article class="feature-card small reveal">
+                <div class="feature-copy">
+                  <span class="feature-tag">Circles</span>
+                  <h3>Organize organically by shared interests.</h3>
+                  <p>
+                    Circles turn shared interests, events, tags, and repeat encounters into a first-class structure with actual
+                    identity, not buried metadata.
+                  </p>
+                </div>
+                <div class="feature-image parallax">
+                  <img src="../screens/bento-contact-memory-screen.svg" alt="Contact memory view with circles and history" />
+                </div>
+              </article>
+
+              <article class="feature-card large reveal">
+                <div class="feature-copy">
+                  <span class="feature-tag">Integration</span>
+                  <h3>Controlled, bidirectional HubSpot sync when the workflow calls for it.</h3>
+                  <p>
+                    The desktop layer is there when users need scale, exports, or HubSpot sync visibility. It extends the mobile
+                    memory system instead of replacing it.
+                  </p>
+                </div>
+                <div class="feature-image parallax">
+                  <img src="../screens/bento-web-dashboard-screen.svg" alt="Web dashboard for desktop management" />
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="system">
+          <div class="container story-grid">
+            <article class="story-card reveal">
+              <div class="section-heading" style="margin-bottom: 0;">
+                <h2>The system feels advanced because the structure is precise.</h2>
+                <p>
+                  Contact. Encounter. Circle. Event. Source capture. The product gets stronger because the structure matches how
+                  people meet, remember, and reconnect in the real world.
+                </p>
+              </div>
+
+              <ul class="bullet-list">
+                <li>The mobile app captures quickly and works offline by default.</li>
+                <li>Every repeat meeting becomes another encounter on the same person, not another duplicate contact.</li>
+                <li>Circles create a clean mental map for events, shared interests, and momentum.</li>
+                <li>HubSpot sync stays optional and paid, so the product never collapses into CRM plumbing.</li>
+              </ul>
+            </article>
+
+            <div class="timeline">
+              <article class="timeline-step reveal" data-step="01">
+                <strong>Capture now</strong>
+                <p>Scan the card, paste the signature, or add the person manually before the context disappears.</p>
+              </article>
+              <article class="timeline-step reveal" data-step="02">
+                <strong>Review the draft</strong>
+                <p>Fix confidence gaps, merge repeat encounters when obvious, and preserve the original source capture.</p>
+              </article>
+              <article class="timeline-step reveal" data-step="03">
+                <strong>Recall with context</strong>
+                <p>Search by event, city, note, interest, or circle when the follow-up moment shows up later.</p>
+              </article>
+              <article class="timeline-step reveal" data-step="04">
+                <strong>Expand when needed</strong>
+                <p>Move into reminders, desktop management, and HubSpot sync only when the user has earned that complexity.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="pricing">
+          <div class="container">
+            <div class="section-heading reveal">
+              <h2>Simple packaging. Serious operational value.</h2>
+              <p>
+                The free plan proves the habit. The paid plan unlocks the workflows where the memory layer becomes a genuine
+                operating advantage.
+              </p>
+            </div>
+
+            <div class="pricing-grid">
+              <article class="pricing-card reveal">
+                <h3>Free</h3>
+                <div class="price">
+                  <strong>$0</strong>
+                  <span>/ forever</span>
+                </div>
+                <p>Up to 20 contacts, circles, scan capture, and offline use for people who need the habit first.</p>
+                <ul class="bullet-list">
+                  <li>20 contacts included</li>
+                  <li>Mobile capture and drafts</li>
+                  <li>Circles and contextual search foundations</li>
+                </ul>
+              </article>
+
+              <article class="pricing-card reveal">
+                <h3>Pro</h3>
+                <div class="price">
+                  <strong>$19</strong>
+                  <span>/ month</span>
+                </div>
+                <p>Unlimited relationship memory plus the workflows that make it indispensable.</p>
+                <ul class="bullet-list">
+                  <li>Unlimited contacts</li>
+                  <li>Advanced search and reminders</li>
+                  <li>HubSpot sync and conflict visibility</li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="cta-panel reveal" style="margin-top: 24px;">
+              <h2>Built for founders, operators, and everyone who still meets people in real life.</h2>
+              <p>
+                The new site direction is darker, sharper, and more product-led because the promise is concrete: never lose a
+                valuable connection, and never lose the context that made it valuable.
+              </p>
+              <div class="cta-actions">
+                <a class="button primary" href="#top">Revisit Hero</a>
+                <a class="button" href="#product">Review Screens</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div class="container footer-row">
+          <span>All My Circles</span>
+          <span>Capture. Recall. Organize.</span>
+          <span>Prototype marketing direction</span>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const progress = document.getElementById("progress");
+      const revealItems = document.querySelectorAll(".reveal");
+      const parallaxItems = document.querySelectorAll(".parallax");
+
+      function updateProgress() {
+        const total = document.documentElement.scrollHeight - window.innerHeight;
+        const value = total > 0 ? window.scrollY / total : 0;
+        progress.style.transform = `scaleX(${Math.min(Math.max(value, 0), 1)})`;
+      }
+
+      updateProgress();
+      window.addEventListener("scroll", updateProgress, { passive: true });
+
+      if (!reduceMotion) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.2 }
+        );
+
+        revealItems.forEach((item) => observer.observe(item));
+
+        parallaxItems.forEach((item) => {
+          item.addEventListener("pointermove", (event) => {
+            const rect = item.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - 0.5;
+            const y = (event.clientY - rect.top) / rect.height - 0.5;
+            item.style.transform = `perspective(1000px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateZ(0)`;
+          });
+
+          item.addEventListener("pointerleave", () => {
+            item.style.transform = "";
+          });
+        });
+      } else {
+        revealItems.forEach((item) => item.classList.add("visible"));
+      }
+    </script>
+  </body>
+</html>

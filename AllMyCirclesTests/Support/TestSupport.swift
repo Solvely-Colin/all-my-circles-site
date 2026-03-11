@@ -6,13 +6,21 @@ enum TestSupport {
     static func makeLaunchConfiguration(
         resetPersistentStores: Bool = true,
         useFixtureCaptureData: Bool = true,
-        uiTestMode: Bool = false
+        uiTestMode: Bool = false,
+        syncRuntimeMode: AppLaunchConfiguration.SyncRuntimeMode = .fake,
+        hostedSyncBaseURL: String? = nil,
+        hostedSyncUserID: String? = nil,
+        hostedSyncBearerToken: String? = nil
     ) -> AppLaunchConfiguration {
         AppLaunchConfiguration(
             resetPersistentStores: resetPersistentStores,
             useFixtureCaptureData: useFixtureCaptureData,
             uiTestMode: uiTestMode,
-            uiTestSeedScenario: nil
+            uiTestSeedScenario: nil,
+            syncRuntimeMode: syncRuntimeMode,
+            hostedSyncBaseURL: hostedSyncBaseURL,
+            hostedSyncUserID: hostedSyncUserID,
+            hostedSyncBearerToken: hostedSyncBearerToken
         )
     }
 

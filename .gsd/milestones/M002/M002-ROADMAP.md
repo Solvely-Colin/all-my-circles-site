@@ -50,7 +50,7 @@ This milestone is complete only when all are true:
 
 ## Slices
 
-- [ ] **S01: Live backend continuity and proof hardening** `risk:high` `depends:[]`
+- [x] **S01: Live backend continuity and proof hardening** `risk:high` `depends:[]`
   > After this: the product can prove real mobile-to-backend-to-web continuity and the standing M001 UI-proof caveats are retired or truthfully replaced.
 - [ ] **S02: Additional ingestion sources and normalization** `risk:high` `depends:[S01]`
   > After this: users can bring in people from the next PRD input sources and see those drafts normalized into the existing relationship-memory model.

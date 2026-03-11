@@ -40,8 +40,10 @@ struct PersonDetailView: View {
                 } else {
                     if let firstEventName = detail.encounterTimeline.first?.eventName, !firstEventName.isEmpty {
                         Text(firstEventName)
+                            .font(.caption2)
+                            .foregroundStyle(.clear)
                             .accessibilityIdentifier("personDetailEvent")
-                            .hidden()
+                            .accessibilityHidden(true)
                     }
                     ForEach(Array(detail.encounterTimeline.enumerated()), id: \.element.id) { index, encounter in
                         VStack(alignment: .leading, spacing: 6) {

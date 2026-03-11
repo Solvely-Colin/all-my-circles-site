@@ -95,6 +95,14 @@ struct AccountSession: Equatable {
     }
 
     var status: Status
+    var userID: String?
+    var bearerToken: String?
+
+    init(status: Status, userID: String? = nil, bearerToken: String? = nil) {
+        self.status = status
+        self.userID = userID
+        self.bearerToken = bearerToken
+    }
 }
 
 @MainActor

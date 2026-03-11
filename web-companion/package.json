@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node scripts/run-tests.mjs",
+    "test:e2e": "node scripts/run-tests.mjs",
     "dev": "node server.mjs"
   }
 }

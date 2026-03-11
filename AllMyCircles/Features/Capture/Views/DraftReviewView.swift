@@ -67,6 +67,7 @@ struct DraftReviewView: View {
             HStack(spacing: 12) {
                 Text("State: \(draft.processingState.rawValue)")
                     .accessibilityIdentifier("draftReviewProcessingState")
+                    .accessibilityLabel("State: \(draft.processingState.rawValue)")
                 if let confidence = draft.confidenceScore {
                     Text("Confidence: \(confidence.formatted(.percent.precision(.fractionLength(0))))")
                         .accessibilityIdentifier("draftReviewOverallConfidence")

@@ -16,6 +16,7 @@ struct ScanImportView: View {
                     defer { isLoading = false }
                     do {
                         try await viewModel.startScanImport(entryPoint: entryPoint)
+                        try? viewModel.refreshState()
                         errorMessage = nil
                         shouldNavigateToReview = true
                     } catch {
@@ -31,6 +32,9 @@ struct ScanImportView: View {
 
             NavigationLink(isActive: $shouldNavigateToReview) {
                 DraftReviewView(viewModel: viewModel)
+                    .onAppear {
+                        try? viewModel.refreshState()
+                    }
             } label: {
                 EmptyView()
             }

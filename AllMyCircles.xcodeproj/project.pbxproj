@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		01D93248DB0A8F075962FD51 /* ConfidenceFieldRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E3B27DA4A6FBFEC8B4CE88 /* ConfidenceFieldRow.swift */; };
+		80C1LIVE4DF7900000A0DDF7 /* LiveSyncBackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80C1LIVE3DF7900000A0DDF7 /* LiveSyncBackendClient.swift */; };
+		80C1LIVEBDF7900000A0DDF7 /* LiveSyncBackendClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80C1LIVE2DF7900000A0DDF7 /* LiveSyncBackendClientTests.swift */; };
 		06645D8761A7D8DD4FF1EEB4 /* CaptureFlowViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 677DC77E4AEF6F1361901919 /* CaptureFlowViewModelTests.swift */; };
 		0BB2DECD1FF3B443E0E8B226 /* DraftPersistenceRecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1219EFB887120A6A903FE19A /* DraftPersistenceRecoveryTests.swift */; };
 		0CAC1D395AF4EDB05C689EA9 /* PeopleOrganizationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73CC5BADD4240D9D7A8E316E /* PeopleOrganizationViewModel.swift */; };
@@ -111,6 +113,8 @@
 		77043A5EA49B1B16A4D4136B /* RelationshipMemoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryStore.swift; sourceTree = "<group>"; };
 		8480D15A36C85529BDA70ECC /* SourceAssetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceAssetStore.swift; sourceTree = "<group>"; };
 		85A7B0CDAFAE41FBE88E0C43 /* SyncStatusViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStatusViewModelTests.swift; sourceTree = "<group>"; };
+		80C1LIVE2DF7900000A0DDF7 /* LiveSyncBackendClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSyncBackendClientTests.swift; sourceTree = "<group>"; };
+		80C1LIVE3DF7900000A0DDF7 /* LiveSyncBackendClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSyncBackendClient.swift; sourceTree = "<group>"; };
 		875F9DFDDF9E12F4E4AE188C /* ValidationStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValidationStatusCard.swift; sourceTree = "<group>"; };
 		8E55A2930FE462E73077FCDC /* DraftReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftReviewView.swift; sourceTree = "<group>"; };
 		94421D2314EDA4AAF8EE227C /* CaptureFlowViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureFlowViewModel.swift; sourceTree = "<group>"; };
@@ -215,6 +219,7 @@
 		4902A0B932A684207DE56E4C /* Sync */ = {
 			isa = PBXGroup;
 			children = (
+				80C1LIVE2DF7900000A0DDF7 /* LiveSyncBackendClientTests.swift */,
 				9936AB216E6589499B2C0E49 /* SyncCoordinatorTests.swift */,
 				E0A0AB9DEE34B52A1A8B16A6 /* SyncMetadataAndQueueTests.swift */,
 				85A7B0CDAFAE41FBE88E0C43 /* SyncStatusViewModelTests.swift */,
@@ -395,6 +400,7 @@
 			children = (
 				A629DCE8B70423E137A40FDA /* AuthSessionClient.swift */,
 				09F678054FFD2BB2CB912089 /* SyncCoordinator.swift */,
+				80C1LIVE3DF7900000A0DDF7 /* LiveSyncBackendClient.swift */,
 				26B994525B3189FEE0D4AD06 /* SyncModels.swift */,
 			);
 			path = Services;
@@ -618,6 +624,7 @@
 				89F43C49E45B0CE839ECB982 /* SourceCapture.swift in Sources */,
 				8E01D2BDC0E6209F06E1BBE3 /* SourceCaptureDraft.swift in Sources */,
 				3A6B0E1B5207AEE4C3E25C71 /* SyncCoordinator.swift in Sources */,
+				80C1LIVE4DF7900000A0DDF7 /* LiveSyncBackendClient.swift in Sources */,
 				A4A31CC570F4DD8F6D756653 /* SyncModels.swift in Sources */,
 				F93F7C4372885DDFC21C8C39 /* SyncStatusViewModel.swift in Sources */,
 				3C4E3D5311E54A42A1C4E001 /* SyncStatusView.swift in Sources */,
@@ -632,6 +639,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				06645D8761A7D8DD4FF1EEB4 /* CaptureFlowViewModelTests.swift in Sources */,
+				80C1LIVEBDF7900000A0DDF7 /* LiveSyncBackendClientTests.swift in Sources */, 
 				AEDA6606D4E5097D4AEE2A3A /* DraftFinalizeValidatorTests.swift in Sources */,
 				0BB2DECD1FF3B443E0E8B226 /* DraftPersistenceRecoveryTests.swift in Sources */,
 				31E3F14288DE086033AB3032 /* PeopleOrganizationViewModelTests.swift in Sources */,

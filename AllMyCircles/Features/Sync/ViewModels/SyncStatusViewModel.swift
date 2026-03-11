@@ -16,6 +16,8 @@ struct SyncStatusSnapshot: Equatable {
     var lastSuccessfulSyncAt: Date?
     var lastFailureCode: String?
     var lastFailurePhaseLabel: String?
+    var lastAttemptedAt: Date?
+    var retryCount: Int
 }
 
 @Observable
@@ -32,7 +34,9 @@ final class SyncStatusViewModel {
         accountLabel: nil,
         lastSuccessfulSyncAt: nil,
         lastFailureCode: nil,
-        lastFailurePhaseLabel: nil
+        lastFailurePhaseLabel: nil,
+        lastAttemptedAt: nil,
+        retryCount: 0
     )
 
     init(session: AccountSessionClient, store: RelationshipMemoryStore, coordinator: SyncCoordinator) {
@@ -93,6 +97,12 @@ final class SyncStatusViewModel {
         if let code = status.lastFailureCode {
             parts.append("Code: \(code)")
         }
+        if status.retryCount > 0 {
+            parts.append("Retries: \(status.retryCount)")
+        }
+        if let attemptedAt = status.lastAttemptedAt {
+            parts.append("Last attempt: \(Self.lastSyncedFormatter.string(from: attemptedAt))")
+        }
         if status.pendingCount > 0 {
             parts.append("Pending items: \(status.pendingCount)")
         }
@@ -129,7 +139,10 @@ final class SyncStatusViewModel {
             let pending = try store.pendingSyncRecords()
             let failures = try store.failedSyncRecords()
             let latestSuccess = try store.latestSuccessfulSyncAt()
-            let latestFailure = failures.compactMap(\.metadata.lastFailure).sorted { $0.failedAt > $1.failedAt }.first
+            let latestFailureRecord = failures.sorted {
+                ($0.metadata.lastAttemptedAt ?? .distantPast) > ($1.metadata.lastAttemptedAt ?? .distantPast)
+            }.first
+            let latestFailure = latestFailureRecord?.metadata.lastFailure
 
             let accountLabel: String?
             switch session.session.status {
@@ -162,7 +175,9 @@ final class SyncStatusViewModel {
                 accountLabel: accountLabel,
                 lastSuccessfulSyncAt: latestSuccess,
                 lastFailureCode: latestFailure?.code,
-                lastFailurePhaseLabel: latestFailure?.phase.label
+                lastFailurePhaseLabel: latestFailure?.phase.label,
+                lastAttemptedAt: latestFailureRecord?.metadata.lastAttemptedAt,
+                retryCount: latestFailureRecord?.metadata.retryCount ?? 0
             )
         } catch {
             status = SyncStatusSnapshot(
@@ -172,7 +187,9 @@ final class SyncStatusViewModel {
                 accountLabel: nil,
                 lastSuccessfulSyncAt: nil,
                 lastFailureCode: "sync.status.load_failed",
-                lastFailurePhaseLabel: nil
+                lastFailurePhaseLabel: nil,
+                lastAttemptedAt: Date(),
+                retryCount: 0
             )
         }
     }

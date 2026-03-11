@@ -1,6 +1,8 @@
 export type WebSession = {
   userId: string
   email: string
+  continuityUserId?: string
+  continuityBearerToken?: string
 }
 
 export type SyncBadgeState = 'Local only' | 'Syncing' | 'Up to date' | 'Needs attention'
@@ -73,6 +75,8 @@ export type CompanionSnapshot = {
   peopleById: Record<string, PersonDetail>
   syncPanel: SyncPanel
 }
+
+import { getLiveCompanionSnapshot, searchLivePeople } from './live-people'
 
 const seeds: Record<string, CompanionSnapshot> = {
   'synchronized-success-and-failure': {
@@ -213,6 +217,17 @@ function requireSeed(seed: string): CompanionSnapshot {
   return snapshot
 }
 
+function shouldUseLiveRuntime(seed: string) {
+  return seed === 'live-continuity' || process.env.AMC_WEB_CONTINUITY_RUNTIME === 'live'
+}
+
+async function getCompanionSnapshot(input: { session: WebSession; seed: string }) {
+  if (shouldUseLiveRuntime(input.seed)) {
+    return getLiveCompanionSnapshot({ session: input.session })
+  }
+  return getCompanionSnapshotForSeed(input)
+}
+
 export async function getCompanionSnapshotForSeed(input: { session: WebSession; seed: string }) {
   const snapshot = requireSeed(input.seed)
   if (snapshot.session.userId !== input.session.userId) {
@@ -222,18 +237,21 @@ export async function getCompanionSnapshotForSeed(input: { session: WebSession; 
 }
 
 export async function getRecentPeople(input: { session: WebSession; seed: string }) {
-  return (await getCompanionSnapshotForSeed(input)).recentPeople
+  return (await getCompanionSnapshot(input)).recentPeople
 }
 
 export async function getCircles(input: { session: WebSession; seed: string }) {
-  return (await getCompanionSnapshotForSeed(input)).circles
+  return (await getCompanionSnapshot(input)).circles
 }
 
 export async function searchPeople(input: { session: WebSession; seed: string; query: string }) {
   const normalized = input.query.trim().toLowerCase()
-  const snapshot = await getCompanionSnapshotForSeed(input)
+  const snapshot = await getCompanionSnapshot(input)
   if (!normalized) {
     return []
+  }
+  if (shouldUseLiveRuntime(input.seed)) {
+    return searchLivePeople(snapshot, input.query)
   }
   return snapshot.searchResults.filter((person) => {
     const detail = snapshot.peopleById[person.id]
@@ -250,7 +268,7 @@ export async function searchPeople(input: { session: WebSession; seed: string; q
 }
 
 export async function getPersonDetail(input: { session: WebSession; seed: string; id: string }) {
-  const snapshot = await getCompanionSnapshotForSeed(input)
+  const snapshot = await getCompanionSnapshot(input)
   const person = snapshot.peopleById[input.id]
   if (!person) {
     throw new Error(`Person '${input.id}' not found for seed '${input.seed}'`)
@@ -259,5 +277,5 @@ export async function getPersonDetail(input: { session: WebSession; seed: string
 }
 
 export async function getSyncPanel(input: { session: WebSession; seed: string }) {
-  return (await getCompanionSnapshotForSeed(input)).syncPanel
+  return (await getCompanionSnapshot(input)).syncPanel
 }

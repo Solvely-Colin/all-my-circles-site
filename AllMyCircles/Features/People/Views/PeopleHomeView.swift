@@ -50,6 +50,7 @@ struct PeopleHomeView: View {
                 }
             }
             .accessibilityIdentifier("recoveredDraftRow")
+            .accessibilityLabel("Resume unfinished \(draft.captureEntryPoint.rawValue) draft")
         }
     }
 

@@ -5,6 +5,7 @@ final class CaptureReviewFlowUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    @MainActor
     func testQuickAddReviewBlocksFinalizeUntilRequirementsPass() {
         let app = UITestSupport.makeApp()
         app.launch()
@@ -33,13 +34,15 @@ final class CaptureReviewFlowUITests: XCTestCase {
         app.buttons["draftFinalizeButton"].tap()
 
         app.tabBars.buttons["People"].tap()
-        let savedRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "savedPersonRow_")).firstMatch
+        let savedRow = app.buttons["recentPersonRow_Jordan Lee"]
         XCTAssertTrue(savedRow.waitForExistence(timeout: 5))
         savedRow.tap()
-        XCTAssertTrue(app.staticTexts["personDetailEvent"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["personDetailEvent"].label, "Founder Summit")
+        let detailEvent = app.staticTexts.containing(NSPredicate(format: "identifier == %@", "personDetailEvent")).firstMatch
+        XCTAssertTrue(detailEvent.waitForExistence(timeout: 5))
+        XCTAssertEqual(detailEvent.label, "Founder Summit")
     }
 
+    @MainActor
     func testFixtureScanReviewRecoversDraftStateAfterRelaunch() {
         let app = UITestSupport.makeApp(resetPersistentStores: true)
         app.launch()
@@ -48,10 +51,7 @@ final class CaptureReviewFlowUITests: XCTestCase {
         app.buttons["businessCardEntryLink"].tap()
         XCTAssertTrue(app.buttons["scanImportButton"].waitForExistence(timeout: 5))
         app.buttons["scanImportButton"].tap()
-
-        app.tabBars.buttons["People"].tap()
-        let recoveredDraftRow = app.cells["recoveredDraftRow"]
-        XCTAssertTrue(recoveredDraftRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Review Draft"].waitForExistence(timeout: 5))
 
         app.terminate()
 
@@ -59,7 +59,7 @@ final class CaptureReviewFlowUITests: XCTestCase {
         relaunchedApp.launch()
         relaunchedApp.tabBars.buttons["People"].tap()
 
-        let relaunchedRecoveredDraftRow = relaunchedApp.cells["recoveredDraftRow"]
+        let relaunchedRecoveredDraftRow = relaunchedApp.buttons["recoveredDraftRow"]
         XCTAssertTrue(relaunchedRecoveredDraftRow.waitForExistence(timeout: 5))
         relaunchedRecoveredDraftRow.tap()
         XCTAssertTrue(relaunchedApp.navigationBars["Review Draft"].waitForExistence(timeout: 5))

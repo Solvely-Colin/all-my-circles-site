@@ -30,8 +30,8 @@ struct AllMyCirclesApp: App {
         )
         _viewModel = State(initialValue: viewModel)
 
-        let sessionClient = AuthSessionClient(session: Self.makeSession(for: launchConfiguration.uiTestSeedScenario))
-        let syncBackend = SyncBackendClientFake()
+        let sessionClient = AuthSessionClient(session: Self.makeSession(for: launchConfiguration))
+        let syncBackend = Self.makeSyncBackend(for: launchConfiguration, sessionClient: sessionClient)
         let syncCoordinator = SyncCoordinator(store: store, backend: syncBackend)
         let syncStatusViewModel = SyncStatusViewModel(session: sessionClient, store: store, coordinator: syncCoordinator)
         _sessionClient = State(initialValue: sessionClient)
@@ -58,13 +58,39 @@ struct AllMyCirclesApp: App {
     }
 
     @MainActor
-    private static func makeSession(for scenario: AppLaunchConfiguration.UITestSeedScenario?) -> AccountSession {
-        switch scenario {
+    private static func makeSession(for launchConfiguration: AppLaunchConfiguration) -> AccountSession {
+        if launchConfiguration.syncRuntimeMode == .live {
+            let email = launchConfiguration.hostedSyncUserID.map { "\($0)@live-sync.local" } ?? "live@example.com"
+            return AccountSession(
+                status: .signedIn(email: email),
+                userID: launchConfiguration.hostedSyncUserID,
+                bearerToken: launchConfiguration.hostedSyncBearerToken
+            )
+        }
+
+        switch launchConfiguration.uiTestSeedScenario {
         case .syncHealthy, .syncNeedsAttention:
-            return AccountSession(status: .signedIn(email: "morgan@example.com"))
+            return AccountSession(status: .signedIn(email: "morgan@example.com"), userID: "seed-user")
         case .circlesAndHistory, .contextualRecall, .syncLocalOnly, nil:
             return AccountSession(status: .signedOut)
         }
+    }
+
+    static func makeSyncBackend(for launchConfiguration: AppLaunchConfiguration, sessionClient: AuthSessionClient) -> SyncBackendClient {
+        guard launchConfiguration.syncRuntimeMode == .live,
+              let baseURLString = launchConfiguration.hostedSyncBaseURL,
+              let baseURL = URL(string: baseURLString.trimmingCharacters(in: .whitespacesAndNewlines)),
+              let userID = sessionClient.session.userID else {
+            return SyncBackendClientFake()
+        }
+
+        return LiveSyncBackendClient(
+            configuration: HostedSyncRuntimeConfiguration(
+                baseURL: baseURL,
+                userID: userID,
+                bearerToken: sessionClient.session.bearerToken
+            )
+        )
     }
 
     @MainActor

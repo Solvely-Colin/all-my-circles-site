@@ -3,6 +3,8 @@ import type { WebSession } from '../data/people'
 export type SessionLike = {
   userId?: string
   email?: string
+  continuityUserId?: string
+  continuityBearerToken?: string
 }
 
 export function requireSession(session: SessionLike | null | undefined): WebSession {
@@ -15,7 +17,9 @@ export function requireSession(session: SessionLike | null | undefined): WebSess
 
   return {
     userId: session.userId,
-    email: session.email
+    email: session.email,
+    continuityUserId: session.continuityUserId ?? session.userId,
+    continuityBearerToken: session.continuityBearerToken
   }
 }
 

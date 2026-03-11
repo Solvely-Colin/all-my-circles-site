@@ -1,3 +1,5 @@
+import { getLiveCompanionSnapshot, searchLivePeople } from './live-people.js'
+
 export const seeds = {
   'synchronized-success-and-failure': {
     session: { userId: 'user-123', email: 'morgan@example.com' },
@@ -61,6 +63,17 @@ function requireSeed(seed) {
   return snapshot
 }
 
+function shouldUseLiveRuntime(seed) {
+  return seed === 'live-continuity' || process.env.AMC_WEB_CONTINUITY_RUNTIME === 'live'
+}
+
+async function getCompanionSnapshot(input) {
+  if (shouldUseLiveRuntime(input.seed)) {
+    return getLiveCompanionSnapshot({ session: input.session })
+  }
+  return getCompanionSnapshotForSeed(input)
+}
+
 export async function getCompanionSnapshotForSeed(input) {
   const snapshot = requireSeed(input.seed)
   if (snapshot.session.userId !== input.session.userId) {
@@ -69,19 +82,22 @@ export async function getCompanionSnapshotForSeed(input) {
   return snapshot
 }
 
-export async function getRecentPeople(input) { return (await getCompanionSnapshotForSeed(input)).recentPeople }
-export async function getCircles(input) { return (await getCompanionSnapshotForSeed(input)).circles }
-export async function getSyncPanel(input) { return (await getCompanionSnapshotForSeed(input)).syncPanel }
+export async function getRecentPeople(input) { return (await getCompanionSnapshot(input)).recentPeople }
+export async function getCircles(input) { return (await getCompanionSnapshot(input)).circles }
+export async function getSyncPanel(input) { return (await getCompanionSnapshot(input)).syncPanel }
 export async function getPersonDetail(input) {
-  const snapshot = await getCompanionSnapshotForSeed(input)
+  const snapshot = await getCompanionSnapshot(input)
   const person = snapshot.peopleById[input.id]
   if (!person) throw new Error(`Person '${input.id}' not found for seed '${input.seed}'`)
   return person
 }
 export async function searchPeople(input) {
   const normalized = input.query.trim().toLowerCase()
-  const snapshot = await getCompanionSnapshotForSeed(input)
+  const snapshot = await getCompanionSnapshot(input)
   if (!normalized) return []
+  if (shouldUseLiveRuntime(input.seed)) {
+    return searchLivePeople(snapshot, input.query)
+  }
   return snapshot.searchResults.filter((person) => {
     const detail = snapshot.peopleById[person.id]
     const haystack = [

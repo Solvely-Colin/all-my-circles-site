@@ -46,6 +46,9 @@ final class SyncStatusViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.status.state, .needsAttention)
         XCTAssertEqual(viewModel.status.lastFailureCode, "sync.record.validation")
         XCTAssertEqual(viewModel.status.lastFailurePhaseLabel, "Record upload")
+        XCTAssertEqual(viewModel.status.retryCount, 1)
+        XCTAssertEqual(viewModel.status.lastAttemptedAt, Date(timeIntervalSince1970: 1_701_600_000))
+        XCTAssertTrue(viewModel.failureSummary?.contains("Retries: 1") == true)
     }
 }
 

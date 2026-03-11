@@ -5,7 +5,12 @@ export function requireSession(session) {
     error.status = 401
     throw error
   }
-  return { userId: session.userId, email: session.email }
+  return {
+    userId: session.userId,
+    email: session.email,
+    continuityUserId: session.continuityUserId ?? session.userId,
+    continuityBearerToken: session.continuityBearerToken
+  }
 }
 
 export function protectAppRoute(session) {

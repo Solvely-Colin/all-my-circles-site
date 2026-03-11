@@ -22,6 +22,8 @@ final class Contact {
     @Relationship(deleteRule: .cascade, inverse: \SourceCapture.contact)
     var sourceCaptures: [SourceCapture]
 
+    var circleIDsData: Data = Data("[]".utf8)
+
     init(
         id: UUID = UUID(),
         createdAt: Date = .now,
@@ -36,7 +38,8 @@ final class Contact {
         linkedInURL: String = "",
         notes: String = "",
         encounters: [Encounter] = [],
-        sourceCaptures: [SourceCapture] = []
+        sourceCaptures: [SourceCapture] = [],
+        circleIDs: [UUID] = []
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -52,5 +55,27 @@ final class Contact {
         self.notes = notes
         self.encounters = encounters
         self.sourceCaptures = sourceCaptures
+        self.circleIDsData = Self.encodeCircleIDs(circleIDs)
+    }
+
+    var mostRecentEncounterAt: Date? {
+        encounters.compactMap(\.occurredAt).max()
+    }
+
+    var circleIDs: [UUID] {
+        get { Self.decodeCircleIDs(from: circleIDsData) }
+        set { circleIDsData = Self.encodeCircleIDs(newValue) }
+    }
+
+    var circles: [Circle] {
+        circleIDs.map { Circle(id: $0, name: "") }
+    }
+
+    private static func encodeCircleIDs(_ ids: [UUID]) -> Data {
+        (try? JSONEncoder().encode(ids)) ?? Data("[]".utf8)
+    }
+
+    private static func decodeCircleIDs(from data: Data) -> [UUID] {
+        (try? JSONDecoder().decode([UUID].self, from: data)) ?? []
     }
 }

@@ -28,7 +28,7 @@ struct CaptureFlowDiagnostics: Equatable {
 @Observable
 @MainActor
 final class CaptureFlowViewModel {
-    private let store: RelationshipMemoryStore
+    let store: RelationshipMemoryStore
     private let sourceAssetStore: SourceAssetStoring
     private let textExtractionService: TextExtractionServicing
 
@@ -54,7 +54,7 @@ final class CaptureFlowViewModel {
     }
 
     func refreshState() throws {
-        savedContacts = try store.fetchContacts().sorted { $0.createdAt > $1.createdAt }
+        savedContacts = try store.fetchRecentContacts(limit: 50)
         currentDraft = try store.loadUnfinishedDrafts().first
         if let currentDraft {
             syncDiagnosticsFromDraft(currentDraft)
@@ -218,7 +218,7 @@ final class CaptureFlowViewModel {
         do {
             let contact = try store.finalizeDraft(id: currentDraft.id)
             finalizedContact = contact
-            savedContacts = try store.fetchContacts().sorted { $0.createdAt > $1.createdAt }
+            savedContacts = try store.fetchRecentContacts(limit: 50)
             self.currentDraft = nil
             diagnostics.phases.append("finalized")
             diagnostics.validationFailures = []
@@ -234,7 +234,7 @@ final class CaptureFlowViewModel {
                 if !diagnostics.phases.contains("validationBlocked") {
                     diagnostics.phases.append("validationBlocked")
                 }
-            case .draftNotFound:
+            case .draftNotFound, .contactNotFound, .circleNotFound, .eventNotFound, .encounterNotFound:
                 throw error
             }
         }

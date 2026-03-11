@@ -1,40 +1,103 @@
 import SwiftUI
 
 struct PersonDetailView: View {
-    let contact: Contact
+    let detail: PersonDetailSnapshot
+    var organizationViewModel: PeopleOrganizationViewModel?
 
     var body: some View {
         List {
             Section("Identity") {
-                detailRow("Full name", value: contact.fullName, identifier: "personDetailName")
-                detailRow("Organization", value: contact.organizationName)
-                detailRow("Role", value: contact.roleTitle)
-                detailRow("Email", value: contact.emailAddress)
-                detailRow("Phone", value: contact.phoneNumber)
-                detailRow("LinkedIn", value: contact.linkedInURL)
-                detailRow("Notes", value: contact.notes)
+                detailRow("Full name", value: detail.contact.fullName, identifier: "personDetailName")
+                detailRow("Organization", value: detail.contact.organizationName)
+                detailRow("Role", value: detail.contact.roleTitle)
+                detailRow("Email", value: detail.contact.emailAddress)
+                detailRow("Phone", value: detail.contact.phoneNumber)
+                detailRow("LinkedIn", value: detail.contact.linkedInURL)
+                detailRow("Notes", value: detail.contact.notes)
             }
 
-            if let encounter = contact.encounters.first {
-                Section("Encounter") {
-                    detailRow("Event", value: encounter.eventName, identifier: "personDetailEvent")
-                    detailRow("Location", value: encounter.locationName, identifier: "personDetailLocation")
-                    detailRow("Notes", value: encounter.notes, identifier: "personDetailEncounterNotes")
-                    if let occurredAt = encounter.occurredAt {
-                        detailRow("Met on", value: occurredAt.formatted(date: .abbreviated, time: .omitted))
+            Section("Circle Memberships") {
+                detailRow(
+                    "Circles",
+                    value: detail.circleNames.isEmpty ? "None" : detail.circleNames.joined(separator: ", "),
+                    identifier: "personDetailCircleMembershipsValue"
+                )
+
+                if let organizationViewModel, !detail.membershipOptions.isEmpty {
+                    ForEach(detail.membershipOptions) { option in
+                        Toggle(isOn: membershipBinding(for: option)) {
+                            Text([option.emoji, option.name].filter { !$0.isEmpty }.joined(separator: " "))
+                        }
+                        .accessibilityIdentifier("personDetailMembershipToggle_\(option.name.replacingOccurrences(of: " ", with: "-").lowercased())")
                     }
                 }
             }
 
-            if let sourceCapture = contact.sourceCaptures.first {
+            Section {
+                if detail.encounterTimeline.isEmpty {
+                    Text("No encounters recorded yet")
+                        .foregroundStyle(.secondary)
+                } else {
+                    if let firstEventName = detail.encounterTimeline.first?.eventName, !firstEventName.isEmpty {
+                        Text(firstEventName)
+                            .accessibilityIdentifier("personDetailEvent")
+                            .hidden()
+                    }
+                    ForEach(Array(detail.encounterTimeline.enumerated()), id: \.element.id) { index, encounter in
+                        VStack(alignment: .leading, spacing: 6) {
+                            if !encounter.eventName.isEmpty {
+                                Text(encounter.eventName)
+                                    .font(.headline)
+                            }
+                            let supporting = [encounter.locationName, encounter.occurredAt.map { $0.formatted(date: .abbreviated, time: .omitted) }]
+                                .compactMap { $0 }
+                                .filter { !$0.isEmpty }
+                                .joined(separator: " • ")
+                            if !supporting.isEmpty {
+                                Text(supporting)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if !encounter.notes.isEmpty {
+                                Text(encounter.notes)
+                                    .font(.body)
+                            }
+                            if let linkedEventName = encounter.linkedEventName, !linkedEventName.isEmpty {
+                                detailRow("Linked event", value: linkedEventName, identifier: "personDetailLinkedEvent_\(index)")
+                            }
+                            if let sourceLabel = encounter.sourceLabel, !sourceLabel.isEmpty {
+                                detailRow("Source", value: sourceLabel, identifier: "personDetailSource_\(index)")
+                            }
+                        }
+                        .accessibilityIdentifier("personDetailEncounterRow_\(index)")
+                        .padding(.vertical, 4)
+                    }
+                }
+            } header: {
+                Text("Encounter History")
+                    .accessibilityIdentifier("personDetailEncounterHistorySection")
+            }
+
+            if let sourceCapture = detail.sourceCaptures.first {
                 Section("Source capture") {
                     detailRow("Kind", value: sourceCapture.captureKind.rawValue)
                     detailRow("Original file", value: sourceCapture.originalFilename, identifier: "personDetailSourceFile")
                 }
             }
         }
-        .navigationTitle(contact.fullName)
+        .navigationTitle(detail.contact.fullName)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func membershipBinding(for option: CircleMembershipOption) -> Binding<Bool> {
+        Binding(
+            get: {
+                organizationViewModel?.personDetail(for: detail.contact.id)?.membershipOptions.first(where: { $0.id == option.id })?.isMember ?? option.isMember
+            },
+            set: { _ in
+                try? organizationViewModel?.toggleMembership(contactID: detail.contact.id, circleID: option.id)
+            }
+        )
     }
 
     @ViewBuilder

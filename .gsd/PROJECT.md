@@ -2,19 +2,21 @@
 
 ## What This Is
 
-All My Circles is a relationship-memory product for people who meet others in real life and do not want to lose the context that makes those connections valuable. The current project state is a greenfield product definition with a PRD, visual direction, and concept screens for mobile and web. No production application code exists yet.
+All My Circles is a relationship-memory product for people who meet others in real life and do not want to lose the context that makes those connections valuable.
 
 ## Core Value
 
-Help users capture people they meet, preserve encounter context, and reliably recall those relationships later without depending on immediate connectivity.
+Help users capture people they meet, preserve encounter context, organize those relationships into meaningful circles, and reliably recall them later without depending on immediate connectivity.
 
 ## Current State
 
-The repository now contains a real SwiftUI iPhone app for the S01 capture loop. Users can create local-first relationship drafts from quick add, business card fixtures, and event badge fixtures; review and edit extracted identity/encounter fields with visible confidence and validation blockers; recover unfinished drafts after relaunch; and finalize into local `Contact`, `Encounter`, and `SourceCapture` records shown in a minimal People list/detail flow. Web companion, backend sync, circles, and contextual recall are not implemented yet.
+The repository now contains a real SwiftUI iPhone app with the S01 capture loop and the S02 relationship-memory organization layer. Users can create local-first relationship drafts from quick add, business card fixtures, and event badge fixtures; review and edit extracted identity/encounter fields with visible confidence and validation blockers; recover unfinished drafts after relaunch; and finalize into local `Contact`, `Encounter`, and `SourceCapture` records. Saved people can now accumulate multiple encounters, link lightweight events, belong to durable circles, appear in a recent-people experience, and be browsed through a dedicated Circles destination backed by local persistence.
+
+Targeted S02 persistence, organization, and circles/history UI verification now pass. Full-scheme verification is still blocked by two existing `CaptureReviewFlowUITests` failures in the capture/recovery flow, so the whole simulator suite is not yet green.
 
 ## Architecture / Key Patterns
 
-Planned architecture is mobile-first with an iPhone-led product experience, a secondary web companion, and a backend-owned source of truth. The current intended stack is SwiftUI on iPhone, Next.js and TypeScript for web surfaces, Supabase/Postgres for backend persistence and sync, StoreKit 2 for iOS subscriptions, Stripe for web billing, HubSpot as an optional later integration, and Sentry for monitoring. Product patterns already established at the planning level are local-first capture, offline-first continuity, draft-before-commit when extraction confidence is imperfect, encounter history as a first-class model, circles as a primary organizing layer, and conservative merge behavior.
+Current implemented patterns are local-first capture, offline-first continuity at the local layer, draft-before-commit when extraction confidence is imperfect, encounter history as a first-class model, lightweight but real local events, circles as a primary organizing layer, and a dedicated organization-query boundary (`PeopleOrganizationViewModel`) for recent people, circles, members, and detail snapshots. The app remains iPhone-led with a planned secondary web companion and later backend-owned sync source of truth.
 
 ## Capability Contract
 

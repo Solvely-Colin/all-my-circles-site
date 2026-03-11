@@ -7,16 +7,27 @@ struct AllMyCirclesApp: App {
 
     init() {
         let launchConfiguration = AppLaunchConfiguration.current
-        let store = try! RelationshipMemoryStore(inMemory: false, resetOnLaunch: launchConfiguration.resetPersistentStores)
+        let store = try! RelationshipMemoryStore(
+            inMemory: launchConfiguration.uiTestMode,
+            resetOnLaunch: launchConfiguration.resetPersistentStores
+        )
         let extractionService: TextExtractionServicing = launchConfiguration.useFixtureCaptureData
             ? FixtureTextExtractionService()
             : FixtureTextExtractionService()
         _launchConfiguration = State(initialValue: launchConfiguration)
-        _viewModel = State(initialValue: CaptureFlowViewModel(
+
+        if launchConfiguration.uiTestMode {
+            try? UITestSeeder.seedIfNeeded(into: store, scenario: launchConfiguration.uiTestSeedScenario)
+        }
+
+        let viewModel = CaptureFlowViewModel(
             store: store,
             sourceAssetStore: SourceAssetStore(),
             textExtractionService: extractionService
-        ))
+        )
+        _viewModel = State(initialValue: viewModel)
+
+        try? viewModel.refreshState()
     }
 
     var body: some Scene {

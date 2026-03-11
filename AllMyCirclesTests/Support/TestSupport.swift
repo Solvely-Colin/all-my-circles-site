@@ -11,7 +11,8 @@ enum TestSupport {
         AppLaunchConfiguration(
             resetPersistentStores: resetPersistentStores,
             useFixtureCaptureData: useFixtureCaptureData,
-            uiTestMode: uiTestMode
+            uiTestMode: uiTestMode,
+            uiTestSeedScenario: nil
         )
     }
 

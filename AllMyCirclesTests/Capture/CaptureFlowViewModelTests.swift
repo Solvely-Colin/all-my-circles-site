@@ -8,7 +8,7 @@ final class CaptureFlowViewModelTests: XCTestCase {
         let viewModel = CaptureFlowViewModel(
             store: store,
             sourceAssetStore: TestSourceAssetStore(),
-            textExtractionService: FixtureTextExtractionService()
+            textExtractionService: makeFixtureService()
         )
 
         try viewModel.startQuickAdd(
@@ -37,7 +37,7 @@ final class CaptureFlowViewModelTests: XCTestCase {
         let viewModel = CaptureFlowViewModel(
             store: store,
             sourceAssetStore: sourceAssetStore,
-            textExtractionService: FixtureTextExtractionService()
+            textExtractionService: makeFixtureService()
         )
 
         try await viewModel.startScanImport(entryPoint: .businessCard, suggestedFilename: "card-fixture")
@@ -58,7 +58,7 @@ final class CaptureFlowViewModelTests: XCTestCase {
         let viewModel = CaptureFlowViewModel(
             store: store,
             sourceAssetStore: TestSourceAssetStore(),
-            textExtractionService: FixtureTextExtractionService()
+            textExtractionService: makeFixtureService()
         )
 
         try await viewModel.startScanImport(entryPoint: .eventBadge, suggestedFilename: "badge-fixture")
@@ -71,6 +71,16 @@ final class CaptureFlowViewModelTests: XCTestCase {
         XCTAssertEqual(draft.sourceCaptures.first?.confidenceScore, 0.94)
         XCTAssertEqual(draft.encounterDrafts.first?.eventName, "SaaS Design Week")
         XCTAssertEqual(viewModel.diagnostics.phases, ["draftCreated", "ocrStarted", "ocrCompleted"])
+    }
+
+    private func makeFixtureService() -> FixtureTextExtractionService {
+        FixtureTextExtractionService(
+            fixtureDirectory: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "AllMyCircles/Resources/Fixtures")
+        )
     }
 }
 

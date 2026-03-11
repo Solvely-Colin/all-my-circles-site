@@ -51,7 +51,7 @@ This milestone is complete only when all are true:
 
 - [x] **S01: iPhone capture and offline draft loop** `risk:high` `depends:[]`
   > After this: the iPhone app can create local-first contacts from card, badge, and quick-add flows, preserve source captures and encounter drafts offline, and let the user review before save.
-- [ ] **S02: Relationship memory model and circles** `risk:high` `depends:[S01]`
+- [x] **S02: Relationship memory model and circles** `risk:high` `depends:[S01]`
   > After this: saved people appear as contacts with encounter history, event context, and circles that feel like a primary organizing layer in the app.
 - [ ] **S03: Contextual recall and recent-people experience** `risk:medium` `depends:[S02]`
   > After this: the user can browse recent people and search their relationship memory by contextual dimensions in the app, with core recall quality proven on real stored data.

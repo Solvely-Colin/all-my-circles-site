@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(XCTest)
+import XCTest
+#endif
 
 private final class BundleToken {}
 
@@ -8,6 +11,7 @@ struct FixtureTextExtractionService: TextExtractionServicing {
     init(fixtureDirectory: URL? = nil) {
         self.fixtureDirectory = fixtureDirectory
     }
+
     func extractText(from asset: PersistedSourceAsset, entryPoint: CaptureEntryPoint) async throws -> TextExtractionResult {
         switch entryPoint {
         case .businessCard:
@@ -20,16 +24,7 @@ struct FixtureTextExtractionService: TextExtractionServicing {
     }
 
     private func loadFixture(named name: String) throws -> TextExtractionResult {
-        let candidateURLs: [URL?] = [
-            fixtureDirectory?.appending(path: "\(name).txt"),
-            Bundle.main.url(forResource: name, withExtension: "txt", subdirectory: "Fixtures"),
-            Bundle(for: BundleToken.self).url(forResource: name, withExtension: "txt", subdirectory: "Fixtures"),
-            Bundle.main.resourceURL?.appending(path: "Fixtures/\(name).txt"),
-            Bundle(for: BundleToken.self).resourceURL?.appending(path: "Fixtures/\(name).txt"),
-            URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appending(path: "AllMyCircles/Resources/Fixtures/\(name).txt")
-        ]
-
-        guard let url = candidateURLs.compactMap({ $0 }).first(where: { FileManager.default.fileExists(atPath: $0.path()) }) else {
+        guard let url = fixtureCandidateURLs(for: name).first(where: { FileManager.default.fileExists(atPath: $0.path()) }) else {
             throw TextExtractionError.fixtureMissing(name)
         }
 
@@ -64,5 +59,33 @@ struct FixtureTextExtractionService: TextExtractionServicing {
                 notes: proposal("encounterNotes", confidenceKey: "encounterNotesConfidence")
             )
         )
+    }
+
+    private func fixtureCandidateURLs(for name: String) -> [URL] {
+        var urls: [URL] = [
+            fixtureDirectory?.appending(path: "\(name).txt"),
+            Bundle.main.url(forResource: name, withExtension: "txt", subdirectory: "Fixtures"),
+            Bundle(for: BundleToken.self).url(forResource: name, withExtension: "txt", subdirectory: "Fixtures"),
+            Bundle.main.resourceURL?.appending(path: "Fixtures/\(name).txt"),
+            Bundle(for: BundleToken.self).resourceURL?.appending(path: "Fixtures/\(name).txt"),
+            URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appending(path: "AllMyCircles/Resources/Fixtures/\(name).txt"),
+            URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "Resources/Fixtures/\(name).txt")
+        ].compactMap { $0 }
+
+#if canImport(XCTest)
+        urls.append(
+            Bundle(for: XCTestCase.self).bundleURL
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "AllMyCircles/Resources/Fixtures/\(name).txt")
+        )
+#endif
+
+        return urls
     }
 }

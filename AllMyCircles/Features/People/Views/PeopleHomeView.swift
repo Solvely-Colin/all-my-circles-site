@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PeopleHomeView: View {
     @Bindable var viewModel: CaptureFlowViewModel
+    @Bindable var organizationViewModel: PeopleOrganizationViewModel
 
     var body: some View {
         List {
@@ -25,31 +26,56 @@ struct PeopleHomeView: View {
                 }
             }
 
-            Section("People") {
-                if viewModel.savedContacts.isEmpty {
-                    ContentUnavailableView("No saved people yet", systemImage: "person.crop.circle.badge.plus", description: Text("Finalize a draft to create the first local relationship record."))
+            Section {
+                if organizationViewModel.recentPeople.isEmpty {
+                    ContentUnavailableView(
+                        "No saved people yet",
+                        systemImage: "person.crop.circle.badge.plus",
+                        description: Text("Finalize a draft to create the first local relationship record.")
+                    )
                 } else {
-                    ForEach(viewModel.savedContacts, id: \.id) { contact in
-                        NavigationLink {
-                            PersonDetailView(contact: contact)
+                    ForEach(organizationViewModel.recentPeople) { person in
+                        if let contact = organizationViewModel.contact(for: person.id) {
+                            NavigationLink {
+                                PersonDetailView(
+                                    detail: organizationViewModel.personDetail(for: person.id) ?? PersonDetailSnapshot(contact: contact, circleNames: [], encounterTimeline: [], sourceCaptures: [], membershipOptions: []),
+                                    organizationViewModel: organizationViewModel
+                                )
                                 .onAppear { viewModel.selectSavedContact(contact) }
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(contact.fullName)
-                                    .font(.headline)
-                                if let encounter = contact.encounters.first {
-                                    Text([encounter.eventName, encounter.locationName].filter { !$0.isEmpty }.joined(separator: " • "))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(person.fullName)
+                                        .font(.headline)
+                                    if !person.organizationName.isEmpty {
+                                        Text(person.organizationName)
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if !person.lastEncounterSummary.isEmpty {
+                                        Text(person.lastEncounterSummary)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
+                            .accessibilityIdentifier("recentPersonRow_\(person.fullName)")
                         }
-                        .accessibilityIdentifier("savedPersonRow_\(contact.id.uuidString)")
                     }
                 }
+            } header: {
+                Text("Recent People")
+                    .accessibilityIdentifier("recentPeopleSectionHeader")
             }
         }
         .navigationTitle("People")
+        .task {
+            try? organizationViewModel.refresh()
+            try? viewModel.refreshState()
+        }
+        .refreshable {
+            try? viewModel.refreshState()
+            try? organizationViewModel.refresh()
+        }
     }
 
     private func recoveryTitle(for draft: ContactDraft) -> String {

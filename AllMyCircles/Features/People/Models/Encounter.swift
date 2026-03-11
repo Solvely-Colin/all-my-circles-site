@@ -9,6 +9,7 @@ final class Encounter {
     var eventName: String
     var notes: String
     var contact: Contact?
+    var eventRecord: Event?
 
     init(
         id: UUID = UUID(),
@@ -16,7 +17,8 @@ final class Encounter {
         locationName: String = "",
         eventName: String = "",
         notes: String = "",
-        contact: Contact? = nil
+        contact: Contact? = nil,
+        eventRecord: Event? = nil
     ) {
         self.id = id
         self.occurredAt = occurredAt
@@ -24,5 +26,6 @@ final class Encounter {
         self.eventName = eventName
         self.notes = notes
         self.contact = contact
+        self.eventRecord = eventRecord
     }
 }

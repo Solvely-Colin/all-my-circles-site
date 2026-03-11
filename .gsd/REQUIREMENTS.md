@@ -14,50 +14,6 @@ Guidelines:
 
 ## Active
 
-### R001 — Mobile relationship capture loop
-- Class: primary-user-loop
-- Status: validated
-- Description: Users can quickly create or review a person record from business cards, event badges, or quick add on iPhone, attach encounter context, and save a usable contact.
-- Why it matters: This is the product's front-door behavior and the fastest path to the promise that valuable connections are not lost.
-- Source: user
-- Primary owning slice: M001/S01
-- Supporting slices: M001/S02
-- Validation: mapped
-- Notes: M001 is app-first; capture must remain fast and resilient in real-world conditions.
-
-### R002 — Offline-first continuity
-- Class: continuity
-- Status: validated
-- Description: Users can capture contacts, encounters, source assets, and circles without connectivity, keep working locally, and sync later without losing work.
-- Why it matters: Offline operation is product-defining and necessary for conferences, travel, and unreliable connectivity.
-- Source: user
-- Primary owning slice: M001/S01
-- Supporting slices: M001/S04
-- Validation: mapped
-- Notes: Local-first behavior comes before network dependency; account-backed sync exists but does not block immediate use.
-
-### R003 — Context-first relationship memory model
-- Class: core-capability
-- Status: validated
-- Description: The system models contacts, encounters, circles, events, and source captures so that encounter context remains first-class instead of being flattened into generic contact fields.
-- Why it matters: The product is differentiated by preserving why someone matters, not just how to contact them.
-- Source: user
-- Primary owning slice: M001/S01
-- Supporting slices: M001/S02, M001/S03
-- Validation: mapped
-- Notes: Encounters must accumulate over time under a contact.
-
-### R004 — Contextual recall and search
-- Class: core-capability
-- Status: active
-- Description: Users can find people by event, location, notes, interests, circles, tags, company, and recent encounters, with core everyday recall available in the free product.
-- Why it matters: If users cannot recall who they met and why, the product fails its core promise.
-- Source: user
-- Primary owning slice: M001/S03
-- Supporting slices: M001/S02
-- Validation: mapped
-- Notes: Advanced search depth may expand later, but core recall cannot be paywalled away.
-
 ### R005 — Circles as a primary organizing layer
 - Class: differentiator
 - Status: active
@@ -159,6 +115,17 @@ Guidelines:
 - Validation: proven by finalization tests and runtime detail flow showing separate local Contact, Encounter, and SourceCapture entities after save.
 - Notes: Circles/events depth still expands later, but S01 proved the core separation of contact vs encounter/source data.
 
+### R004 — Contextual recall and search
+- Class: core-capability
+- Status: validated
+- Description: Users can find people by event, location, notes, interests, circles, tags, company, and recent encounters, with core everyday recall available in the free product.
+- Why it matters: If users cannot recall who they met and why, the product fails its core promise.
+- Source: user
+- Primary owning slice: M001/S03
+- Supporting slices: M001/S02
+- Validation: proven by passing `RelationshipMemoryRecallPersistenceTests` and `PeopleRecallViewModelTests` plus a shipped People-tab recall surface with stable seeded UI identifiers; targeted UI-test execution remains caveated because the current xcodebuild selector returns success with 0 executed UI tests in this environment.
+- Notes: S03 shipped the real People-tab recall shell and validated the store/view-model contract, but milestone-close proof must keep the current targeted UI-test execution caveat explicit.
+
 ## Deferred
 
 ### R011 — Email signature ingestion
@@ -258,7 +225,7 @@ Guidelines:
 | R001 | primary-user-loop | validated | M001/S01 | M001/S02 | proven |
 | R002 | continuity | validated | M001/S01 | M001/S04 | proven |
 | R003 | core-capability | validated | M001/S01 | M001/S02, M001/S03 | proven |
-| R004 | core-capability | active | M001/S03 | M001/S02 | mapped |
+| R004 | core-capability | validated | M001/S03 | M001/S02 | proven-with-caveat |
 | R005 | differentiator | active | M001/S02 | M001/S03 | mapped |
 | R006 | launchability | active | M001/S04 | M001/S01 | mapped |
 | R007 | launchability | active | M001/S04 | M001/S03 | mapped |
@@ -276,7 +243,7 @@ Guidelines:
 
 ## Coverage Summary
 
-- Active requirements: 10
-- Mapped to slices: 10
-- Validated: 0
+- Active requirements: 6
+- Mapped to slices: 6
+- Validated: 4
 - Unmapped active requirements: 0

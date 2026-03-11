@@ -15,6 +15,7 @@ final class Contact {
     var phoneNumber: String
     var linkedInURL: String
     var notes: String
+    var interestTagsData: Data = Data("[]".utf8)
 
     @Relationship(deleteRule: .cascade, inverse: \Encounter.contact)
     var encounters: [Encounter]
@@ -37,6 +38,7 @@ final class Contact {
         phoneNumber: String = "",
         linkedInURL: String = "",
         notes: String = "",
+        interestTags: [String] = [],
         encounters: [Encounter] = [],
         sourceCaptures: [SourceCapture] = [],
         circleIDs: [UUID] = []
@@ -53,9 +55,10 @@ final class Contact {
         self.phoneNumber = phoneNumber
         self.linkedInURL = linkedInURL
         self.notes = notes
+        self.interestTagsData = Self.encodeStrings(interestTags)
         self.encounters = encounters
         self.sourceCaptures = sourceCaptures
-        self.circleIDsData = Self.encodeCircleIDs(circleIDs)
+        self.circleIDsData = Self.encodeUUIDs(circleIDs)
     }
 
     var mostRecentEncounterAt: Date? {
@@ -63,19 +66,32 @@ final class Contact {
     }
 
     var circleIDs: [UUID] {
-        get { Self.decodeCircleIDs(from: circleIDsData) }
-        set { circleIDsData = Self.encodeCircleIDs(newValue) }
+        get { Self.decodeUUIDs(from: circleIDsData) }
+        set { circleIDsData = Self.encodeUUIDs(newValue) }
+    }
+
+    var interestTags: [String] {
+        get { Self.decodeStrings(from: interestTagsData) }
+        set { interestTagsData = Self.encodeStrings(newValue) }
     }
 
     var circles: [Circle] {
         circleIDs.map { Circle(id: $0, name: "") }
     }
 
-    private static func encodeCircleIDs(_ ids: [UUID]) -> Data {
+    private static func encodeUUIDs(_ ids: [UUID]) -> Data {
         (try? JSONEncoder().encode(ids)) ?? Data("[]".utf8)
     }
 
-    private static func decodeCircleIDs(from data: Data) -> [UUID] {
+    private static func decodeUUIDs(from data: Data) -> [UUID] {
         (try? JSONDecoder().decode([UUID].self, from: data)) ?? []
+    }
+
+    private static func encodeStrings(_ values: [String]) -> Data {
+        (try? JSONEncoder().encode(values)) ?? Data("[]".utf8)
+    }
+
+    private static func decodeStrings(from data: Data) -> [String] {
+        (try? JSONDecoder().decode([String].self, from: data)) ?? []
     }
 }

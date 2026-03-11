@@ -87,6 +87,7 @@ struct PersonDetailView: View {
         }
         .navigationTitle(detail.contact.fullName)
         .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("personDetailView")
     }
 
     private func membershipBinding(for option: CircleMembershipOption) -> Binding<Bool> {

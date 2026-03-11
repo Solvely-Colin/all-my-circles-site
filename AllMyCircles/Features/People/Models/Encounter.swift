@@ -8,6 +8,7 @@ final class Encounter {
     var locationName: String
     var eventName: String
     var notes: String
+    var interestTagsData: Data = Data("[]".utf8)
     var contact: Contact?
     var eventRecord: Event?
 
@@ -18,7 +19,8 @@ final class Encounter {
         eventName: String = "",
         notes: String = "",
         contact: Contact? = nil,
-        eventRecord: Event? = nil
+        eventRecord: Event? = nil,
+        interestTags: [String] = []
     ) {
         self.id = id
         self.occurredAt = occurredAt
@@ -27,5 +29,19 @@ final class Encounter {
         self.notes = notes
         self.contact = contact
         self.eventRecord = eventRecord
+        self.interestTagsData = Self.encodeStrings(interestTags)
+    }
+
+    var interestTags: [String] {
+        get { Self.decodeStrings(from: interestTagsData) }
+        set { interestTagsData = Self.encodeStrings(newValue) }
+    }
+
+    private static func encodeStrings(_ values: [String]) -> Data {
+        (try? JSONEncoder().encode(values)) ?? Data("[]".utf8)
+    }
+
+    private static func decodeStrings(from data: Data) -> [String] {
+        (try? JSONDecoder().decode([String].self, from: data)) ?? []
     }
 }

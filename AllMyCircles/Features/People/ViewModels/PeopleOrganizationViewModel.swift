@@ -42,6 +42,27 @@ struct PersonDetailSnapshot: Equatable {
     let membershipOptions: [CircleMembershipOption]
 }
 
+enum VisiblePeopleSection: Equatable {
+    case recent
+    case results
+    case empty
+}
+
+struct RecallResultSummary: Equatable, Identifiable {
+    let id: UUID
+    let fullName: String
+    let organizationName: String
+    let matchReasons: [ContactRecallMatchReason]
+    let matchedTerms: [String]
+    let personDetailSnapshot: PersonDetailSnapshot
+}
+
+struct EmptyRecallState: Equatable {
+    let title: String
+    let message: String
+    let appliedFiltersSummary: String
+}
+
 @Observable
 @MainActor
 final class PeopleOrganizationViewModel {
@@ -51,6 +72,15 @@ final class PeopleOrganizationViewModel {
     private(set) var circleSummaries: [CircleSummary] = []
     private(set) var availableCircles: [Circle] = []
     private(set) var personDetails: [UUID: PersonDetailSnapshot] = [:]
+    private(set) var recallQuery: String = ""
+    private(set) var recallFilters: [ContactRecallFilter] = []
+    private(set) var recallResults: [RecallResultSummary] = []
+    private(set) var visiblePeopleSection: VisiblePeopleSection = .recent
+    private(set) var emptyRecallState: EmptyRecallState?
+
+    var isRecallActive: Bool {
+        recallQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+    }
 
     init(store: RelationshipMemoryStore) {
         self.store = store
@@ -66,6 +96,17 @@ final class PeopleOrganizationViewModel {
         personDetails = Dictionary(uniqueKeysWithValues: contacts.map { contact in
             (contact.id, makeDetail(for: contact, circles: circles))
         })
+        try refreshRecallState()
+    }
+
+    func updateRecallQuery(_ query: String) throws {
+        recallQuery = query
+        try refreshRecallState()
+    }
+
+    func setRecallFilters(_ filters: [ContactRecallFilter]) throws {
+        recallFilters = filters
+        try refreshRecallState()
     }
 
     func toggleMembership(contactID: UUID, circleID: UUID) throws {
@@ -85,6 +126,59 @@ final class PeopleOrganizationViewModel {
         personDetails[contactID]?.contact
     }
 
+    private func refreshRecallState() throws {
+        guard isRecallActive else {
+            recallResults = []
+            emptyRecallState = nil
+            visiblePeopleSection = .recent
+            return
+        }
+
+        let results = try store.fetchContacts(matching: .text(recallQuery), filters: recallFilters)
+        let circles = availableCircles.isEmpty ? try store.fetchCircles() : availableCircles
+
+        recallResults = results.compactMap { result in
+            guard let detail = personDetails[result.contact.id] ?? makeOptionalDetail(for: result.contact, circles: circles) else {
+                return nil
+            }
+            return RecallResultSummary(
+                id: result.id,
+                fullName: result.contact.fullName,
+                organizationName: result.contact.organizationName,
+                matchReasons: result.matchReasons,
+                matchedTerms: result.matchedTerms,
+                personDetailSnapshot: detail
+            )
+        }
+
+        if recallResults.isEmpty {
+            let diagnostics = try store.recallDiagnostics(for: .text(recallQuery), filters: recallFilters)
+            emptyRecallState = EmptyRecallState(
+                title: "No recall matches",
+                message: diagnostics?.emptyStateReason == .noMatches
+                    ? "Try a different name, company, event, location, note, or interest."
+                    : "",
+                appliedFiltersSummary: describe(filters: recallFilters, circles: circles)
+            )
+            visiblePeopleSection = .empty
+        } else {
+            emptyRecallState = nil
+            visiblePeopleSection = .results
+        }
+    }
+
+    private func describe(filters: [ContactRecallFilter], circles: [Circle]) -> String {
+        let circleNames = filters.flatMap { filter -> [String] in
+            switch filter {
+            case .circleIDs(let ids):
+                return ids.compactMap { id in circles.first(where: { $0.id == id })?.name }
+            case .eventIDs:
+                return []
+            }
+        }
+        return circleNames.joined(separator: ", ")
+    }
+
     private func makeRecentSummary(for contact: Contact) -> RecentPersonSummary {
         let latestEncounter = contact.encounters.sorted(by: encounterSort).first
         let encounterParts = [latestEncounter?.eventName, latestEncounter?.locationName]
@@ -97,6 +191,10 @@ final class PeopleOrganizationViewModel {
             organizationName: contact.organizationName,
             lastEncounterSummary: encounterParts.joined(separator: " • ")
         )
+    }
+
+    private func makeOptionalDetail(for contact: Contact, circles: [Circle]) -> PersonDetailSnapshot? {
+        makeDetail(for: contact, circles: circles)
     }
 
     private func makeDetail(for contact: Contact, circles: [Circle]) -> PersonDetailSnapshot {

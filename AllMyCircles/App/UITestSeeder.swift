@@ -2,10 +2,19 @@ import Foundation
 
 @MainActor
 enum UITestSeeder {
-    static func seedIfNeeded(into store: RelationshipMemoryStore, scenario: String?) throws {
-        guard scenario == "circlesAndHistory" else { return }
+    static func seedIfNeeded(into store: RelationshipMemoryStore, scenario: AppLaunchConfiguration.UITestSeedScenario?) throws {
+        guard let scenario else { return }
         guard try store.fetchContacts().isEmpty else { return }
 
+        switch scenario {
+        case .circlesAndHistory:
+            try seedCirclesAndHistory(into: store)
+        case .contextualRecall:
+            try seedContextualRecall(into: store)
+        }
+    }
+
+    private static func seedCirclesAndHistory(into store: RelationshipMemoryStore) throws {
         let morganDraft = try store.createDraft(
             captureEntryPoint: .quickAdd,
             processingState: .readyForReview,
@@ -60,6 +69,98 @@ enum UITestSeeder {
             eventName: "Founder Dinner",
             notes: "First meeting",
             eventID: founderDinner.id
+        )
+    }
+
+    private static func seedContextualRecall(into store: RelationshipMemoryStore) throws {
+        let jordanDraft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Jordan Lee",
+            organizationName: "Studio North",
+            notes: "Climate and community operator",
+            encounterDrafts: [
+                EncounterDraft(
+                    occurredAt: Date(timeIntervalSince1970: 1_700_500_000),
+                    locationName: "Pier 48",
+                    eventName: "Founder Dinner",
+                    notes: "Climate salon follow-up"
+                )
+            ],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "recall-jordan")]
+        )
+        let morganDraft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Morgan Diaz",
+            organizationName: "River Labs",
+            notes: "Community systems builder",
+            encounterDrafts: [
+                EncounterDraft(
+                    occurredAt: Date(timeIntervalSince1970: 1_700_300_000),
+                    locationName: "Mission Cafe",
+                    eventName: "Coffee Follow-up",
+                    notes: "Partnership conversation"
+                )
+            ],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "recall-morgan")]
+        )
+        let priyaDraft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Priya Shah",
+            organizationName: "Atlas Bio",
+            notes: "Healthtech tooling",
+            encounterDrafts: [
+                EncounterDraft(
+                    occurredAt: Date(timeIntervalSince1970: 1_699_900_000),
+                    locationName: "Design Hall",
+                    eventName: "Health Jam",
+                    notes: "Bio tooling intro"
+                )
+            ],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "recall-priya")]
+        )
+
+        let jordan = try store.finalizeDraft(id: jordanDraft.id)
+        let morgan = try store.finalizeDraft(id: morganDraft.id)
+        _ = try store.finalizeDraft(id: priyaDraft.id)
+
+        let builders = Circle(
+            name: "Builders",
+            emoji: "⚒️",
+            notes: "People building founder communities",
+            smartRuleSeedMetadata: ["interests": ["community", "founders"], "event": "Founder Dinner"]
+        )
+        let climateCircle = Circle(
+            name: "Climate",
+            emoji: "🌱",
+            notes: "Climate operators and investors",
+            smartRuleSeedMetadata: ["interest": "climate"]
+        )
+        let founderDinner = Event(name: "Founder Dinner", venueName: "Pier 48", notes: "Quarterly founder salon")
+
+        try store.save(circle: builders)
+        try store.save(circle: climateCircle)
+        try store.save(event: founderDinner)
+        try store.addContact(jordan, to: builders)
+        try store.addContact(jordan, to: climateCircle)
+        try store.addContact(morgan, to: builders)
+        try store.linkMostRecentEncounter(for: jordan, to: founderDinner)
+        try store.recordEncounter(
+            for: morgan.id,
+            occurredAt: Date(timeIntervalSince1970: 1_700_100_000),
+            locationName: "Pier 48",
+            eventName: "Founder Dinner",
+            notes: "Founder dinner introduction",
+            eventID: founderDinner.id
+        )
+        try store.recordEncounter(
+            for: jordan.id,
+            occurredAt: Date(timeIntervalSince1970: 1_700_600_000),
+            locationName: "Mission Cafe",
+            eventName: "Climate Breakfast",
+            notes: "Community climate planning"
         )
     }
 }

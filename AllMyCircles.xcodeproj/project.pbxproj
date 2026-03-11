@@ -12,7 +12,10 @@
 		0BB2DECD1FF3B443E0E8B226 /* DraftPersistenceRecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1219EFB887120A6A903FE19A /* DraftPersistenceRecoveryTests.swift */; };
 		290FBF58C31045DD89747240 /* RelationshipMemoryModelPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E1A530359F444B89F6467C /* RelationshipMemoryModelPersistenceTests.swift */; };
 		99BAB233864C49CF8FBB83F9 /* PeopleOrganizationViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76364BEFDEB0414E8226B4BD /* PeopleOrganizationViewModelTests.swift */; };
+		A1B2C3D40000000000000001 /* RelationshipMemoryRecallPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000002 /* RelationshipMemoryRecallPersistenceTests.swift */; };
+		A1B2C3D40000000000000003 /* PeopleRecallViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000004 /* PeopleRecallViewModelTests.swift */; };
 		7D9D5861F0DE47CF91D434F4 /* CirclesAndHistoryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25377D57C91A4008B1F2780D /* CirclesAndHistoryUITests.swift */; };
+		A1B2C3D40000000000000005 /* ContextualRecallUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000006 /* ContextualRecallUITests.swift */; };
 		1B2A7FD34D6DC3611DC1D097 /* AllMyCirclesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB60A3D0ED9BC1B4AEC71D17 /* AllMyCirclesApp.swift */; };
 		F17A00010000000000000001 /* UITestSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17A00020000000000000002 /* UITestSeeder.swift */; };
 		21B4C7986932346CF1968F0D /* CaptureHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE1E293CBA4552BA2836D0A /* CaptureHomeView.swift */; };
@@ -71,7 +74,10 @@
 		1219EFB887120A6A903FE19A /* DraftPersistenceRecoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftPersistenceRecoveryTests.swift; sourceTree = "<group>"; };
 		D1E1A530359F444B89F6467C /* RelationshipMemoryModelPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryModelPersistenceTests.swift; sourceTree = "<group>"; };
 		76364BEFDEB0414E8226B4BD /* PeopleOrganizationViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeopleOrganizationViewModelTests.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000002 /* RelationshipMemoryRecallPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryRecallPersistenceTests.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000004 /* PeopleRecallViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeopleRecallViewModelTests.swift; sourceTree = "<group>"; };
 		25377D57C91A4008B1F2780D /* CirclesAndHistoryUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CirclesAndHistoryUITests.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000006 /* ContextualRecallUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextualRecallUITests.swift; sourceTree = "<group>"; };
 		1948E35E409BB33FDB33473E /* DraftFinalizeValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftFinalizeValidator.swift; sourceTree = "<group>"; };
 		223D2715D0354E80167260D3 /* Contact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Contact.swift; sourceTree = "<group>"; };
 		2DDAA2189489C64581B393C6 /* Encounter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Encounter.swift; sourceTree = "<group>"; };
@@ -157,6 +163,7 @@
 			children = (
 				1219EFB887120A6A903FE19A /* DraftPersistenceRecoveryTests.swift */,
 				D1E1A530359F444B89F6467C /* RelationshipMemoryModelPersistenceTests.swift */,
+				A1B2C3D40000000000000002 /* RelationshipMemoryRecallPersistenceTests.swift */,
 			);
 			path = Persistence;
 			sourceTree = "<group>";
@@ -249,6 +256,7 @@
 			isa = PBXGroup;
 			children = (
 				76364BEFDEB0414E8226B4BD /* PeopleOrganizationViewModelTests.swift */,
+				A1B2C3D40000000000000004 /* PeopleRecallViewModelTests.swift */,
 			);
 			path = People;
 			sourceTree = "<group>";
@@ -348,6 +356,7 @@
 			isa = PBXGroup;
 			children = (
 				25377D57C91A4008B1F2780D /* CirclesAndHistoryUITests.swift */,
+				A1B2C3D40000000000000006 /* ContextualRecallUITests.swift */,
 			);
 			path = People;
 			sourceTree = "<group>";
@@ -496,6 +505,7 @@
 			files = (
 				C15CBCF5A46738FEEE1BEC52 /* CaptureReviewFlowUITests.swift in Sources */,
 				7D9D5861F0DE47CF91D434F4 /* CirclesAndHistoryUITests.swift in Sources */,
+				A1B2C3D40000000000000005 /* ContextualRecallUITests.swift in Sources */,
 				584A8F6B48750B0E737FF43C /* UITestSupport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -544,7 +554,9 @@
 				AEDA6606D4E5097D4AEE2A3A /* DraftFinalizeValidatorTests.swift in Sources */,
 				0BB2DECD1FF3B443E0E8B226 /* DraftPersistenceRecoveryTests.swift in Sources */,
 				99BAB233864C49CF8FBB83F9 /* PeopleOrganizationViewModelTests.swift in Sources */,
+				A1B2C3D40000000000000003 /* PeopleRecallViewModelTests.swift in Sources */,
 				290FBF58C31045DD89747240 /* RelationshipMemoryModelPersistenceTests.swift in Sources */,
+				A1B2C3D40000000000000001 /* RelationshipMemoryRecallPersistenceTests.swift in Sources */,
 				781AD2E2AA47C57A2A5A3DE9 /* TestSupport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

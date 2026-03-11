@@ -1,10 +1,15 @@
 import Foundation
 
 struct AppLaunchConfiguration: Equatable {
+    enum UITestSeedScenario: String, Equatable {
+        case circlesAndHistory
+        case contextualRecall
+    }
+
     let resetPersistentStores: Bool
     let useFixtureCaptureData: Bool
     let uiTestMode: Bool
-    let uiTestSeedScenario: String?
+    let uiTestSeedScenario: UITestSeedScenario?
 
     static let preview = AppLaunchConfiguration(
         resetPersistentStores: true,
@@ -16,9 +21,9 @@ struct AppLaunchConfiguration: Equatable {
     static var current: AppLaunchConfiguration {
         let arguments = ProcessInfo.processInfo.arguments
         let seedIndex = arguments.firstIndex(of: "-AMCUITestSeedScenario")
-        let seedScenario: String?
+        let seedScenario: UITestSeedScenario?
         if let seedIndex, arguments.indices.contains(seedIndex + 1) {
-            seedScenario = arguments[seedIndex + 1]
+            seedScenario = UITestSeedScenario(rawValue: arguments[seedIndex + 1])
         } else {
             seedScenario = nil
         }

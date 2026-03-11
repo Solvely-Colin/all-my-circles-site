@@ -1,6 +1,99 @@
 import Foundation
 import SwiftData
 
+struct ContactRecallQuery: Equatable {
+    let text: String
+
+    static func text(_ value: String) -> ContactRecallQuery {
+        ContactRecallQuery(text: value)
+    }
+
+    var normalizedText: String {
+        Self.normalize(text)
+    }
+
+    var terms: [String] {
+        normalizedText
+            .split(whereSeparator: \ .isWhitespace)
+            .map(String.init)
+            .filter { !$0.isEmpty }
+    }
+
+    static func normalize(_ value: String) -> String {
+        value
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .lowercased()
+            .components(separatedBy: .whitespacesAndNewlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+    }
+}
+
+enum ContactRecallFilter: Equatable {
+    case circleIDs([UUID])
+    case eventIDs([UUID])
+}
+
+enum ContactRecallMatchDimension: String, Equatable, CaseIterable {
+    case company
+    case circle
+    case event
+    case location
+    case notes
+    case interest
+
+    var label: String {
+        switch self {
+        case .company: return "Company"
+        case .circle: return "Circle"
+        case .event: return "Event"
+        case .location: return "Location"
+        case .notes: return "Notes"
+        case .interest: return "Interest"
+        }
+    }
+
+    var priority: Int {
+        switch self {
+        case .event: return 0
+        case .interest: return 1
+        case .circle: return 2
+        case .company: return 3
+        case .location: return 4
+        case .notes: return 5
+        }
+    }
+}
+
+struct ContactRecallMatchReason: Equatable {
+    let dimension: ContactRecallMatchDimension
+    let label: String
+    let matchedTerms: [String]
+}
+
+struct ContactRecallResult: Equatable, Identifiable {
+    let id: UUID
+    let contact: Contact
+    let matchReasons: [ContactRecallMatchReason]
+    let matchedTerms: [String]
+    let recencyAnchor: Date?
+}
+
+enum ContactRecallEmptyStateReason: Equatable {
+    case noMatches
+}
+
+enum ContactRecallSuggestedFallback: Equatable {
+    case recentPeople
+}
+
+struct ContactRecallDiagnostics: Equatable {
+    let normalizedQuery: String
+    let appliedFilters: [ContactRecallFilter]
+    let emptyStateReason: ContactRecallEmptyStateReason
+    let suggestedFallback: ContactRecallSuggestedFallback
+}
+
 @MainActor
 final class RelationshipMemoryStore {
     enum StoreError: Error, Equatable {
@@ -158,7 +251,8 @@ final class RelationshipMemoryStore {
             emailAddress: draft.trimmedEmailAddress,
             phoneNumber: draft.trimmedPhoneNumber,
             linkedInURL: draft.trimmedLinkedInURL,
-            notes: draft.trimmedNotes
+            notes: draft.trimmedNotes,
+            interestTags: Self.extractInterestTags(from: draft.trimmedNotes)
         )
         context.insert(contact)
 
@@ -170,7 +264,8 @@ final class RelationshipMemoryStore {
                 eventName: encounterDraft.trimmedEventName,
                 notes: encounterDraft.trimmedNotes,
                 contact: contact,
-                eventRecord: linkedEvent
+                eventRecord: linkedEvent,
+                interestTags: Self.extractInterestTags(from: encounterDraft.trimmedNotes)
             )
             context.insert(encounter)
             contact.encounters.append(encounter)
@@ -212,6 +307,30 @@ final class RelationshipMemoryStore {
     func fetchContacts() throws -> [Contact] {
         let descriptor = FetchDescriptor<Contact>(sortBy: [SortDescriptor(\Contact.createdAt, order: .reverse)])
         return try context.fetch(descriptor)
+    }
+
+    func fetchContacts(matching query: ContactRecallQuery, filters: [ContactRecallFilter] = []) throws -> [ContactRecallResult] {
+        let circlesByID = Dictionary(uniqueKeysWithValues: try fetchCircles().map { ($0.id, $0) })
+        let eventsByID = Dictionary(uniqueKeysWithValues: try fetchEvents().map { ($0.id, $0) })
+        let normalizedTerms = query.terms
+
+        return try fetchContacts()
+            .filter { contact in Self.matches(filters: filters, for: contact) }
+            .compactMap { contact in
+                self.makeRecallResult(for: contact, normalizedTerms: normalizedTerms, circlesByID: circlesByID, eventsByID: eventsByID)
+            }
+            .sorted(by: Self.recallResultSort)
+    }
+
+    func recallDiagnostics(for query: ContactRecallQuery, filters: [ContactRecallFilter] = []) throws -> ContactRecallDiagnostics? {
+        let results = try fetchContacts(matching: query, filters: filters)
+        guard results.isEmpty else { return nil }
+        return ContactRecallDiagnostics(
+            normalizedQuery: query.normalizedText,
+            appliedFilters: filters,
+            emptyStateReason: .noMatches,
+            suggestedFallback: .recentPeople
+        )
     }
 
     func fetchContact(id: UUID) throws -> Contact? {
@@ -259,6 +378,10 @@ final class RelationshipMemoryStore {
         }
 
         persistedContact.circleIDs = circleIDs
+        let interestUnion = circleIDs
+            .compactMap { try? requireCircle(id: $0) }
+            .flatMap(Self.extractInterestTags(from:))
+        persistedContact.interestTags = Array(Set(persistedContact.interestTags + interestUnion)).sorted()
         persistedContact.updatedAt = .now
         persistedCircle.markUpdated()
         try save()
@@ -298,10 +421,12 @@ final class RelationshipMemoryStore {
             eventName: eventName.trimmingCharacters(in: .whitespacesAndNewlines),
             notes: notes.trimmingCharacters(in: .whitespacesAndNewlines),
             contact: contact,
-            eventRecord: linkedEvent
+            eventRecord: linkedEvent,
+            interestTags: Self.extractInterestTags(from: notes)
         )
         context.insert(encounter)
         contact.encounters.append(encounter)
+        contact.interestTags = Array(Set(contact.interestTags + encounter.interestTags)).sorted()
         if let linkedEvent {
             linkedEvent.encounters.append(encounter)
             linkedEvent.markUpdated()
@@ -411,6 +536,123 @@ final class RelationshipMemoryStore {
         return event
     }
 
+    private func makeRecallResult(
+        for contact: Contact,
+        normalizedTerms: [String],
+        circlesByID: [UUID: Circle],
+        eventsByID: [UUID: Event]
+    ) -> ContactRecallResult? {
+        let matches = Self.collectMatches(for: contact, normalizedTerms: normalizedTerms, circlesByID: circlesByID, eventsByID: eventsByID)
+        guard matches.isEmpty == false else { return nil }
+
+        let reasons = matches
+            .sorted { lhs, rhs in
+                if lhs.value.count != rhs.value.count { return lhs.value.count > rhs.value.count }
+                if lhs.key.priority != rhs.key.priority { return lhs.key.priority < rhs.key.priority }
+                return lhs.key.label < rhs.key.label
+            }
+            .map { dimension, terms in
+                ContactRecallMatchReason(dimension: dimension, label: dimension.label, matchedTerms: terms.sorted())
+            }
+
+        return ContactRecallResult(
+            id: contact.id,
+            contact: contact,
+            matchReasons: reasons,
+            matchedTerms: Array(Set(matches.values.flatMap { $0 })).sorted(),
+            recencyAnchor: contact.mostRecentEncounterAt
+        )
+    }
+
+    private static func collectMatches(
+        for contact: Contact,
+        normalizedTerms: [String],
+        circlesByID: [UUID: Circle],
+        eventsByID: [UUID: Event]
+    ) -> [ContactRecallMatchDimension: [String]] {
+        guard normalizedTerms.isEmpty == false else { return [:] }
+
+        var matches: [ContactRecallMatchDimension: Set<String>] = [:]
+
+        func record(_ dimension: ContactRecallMatchDimension, ifMatches haystacks: [String]) {
+            let normalizedHaystacks = haystacks.map(ContactRecallQuery.normalize)
+            let matched = normalizedTerms.filter { term in normalizedHaystacks.contains(where: { $0.contains(term) }) }
+            guard matched.isEmpty == false else { return }
+            matches[dimension, default: []].formUnion(matched)
+        }
+
+        record(.company, ifMatches: [contact.organizationName])
+        let contactNotesMatches = normalizedTerms.filter { term in
+            ContactRecallQuery.normalize(contact.notes).contains(term)
+        }
+        if contactNotesMatches.isEmpty == false {
+            matches[.notes, default: []].formUnion(contactNotesMatches)
+        }
+        let encounterNoteMatches = normalizedTerms.filter { term in
+            contact.encounters.contains(where: { ContactRecallQuery.normalize($0.notes).contains(term) })
+        }
+        let noteOnlyTerms = encounterNoteMatches.filter { term in
+            contact.interestTags.contains(where: { ContactRecallQuery.normalize($0) == term }) == false
+        }
+        if noteOnlyTerms.isEmpty == false {
+            matches[.notes, default: []].formUnion(noteOnlyTerms)
+        }
+        record(.location, ifMatches: contact.encounters.map(\.locationName))
+        record(.event, ifMatches: contact.encounters.flatMap { encounter in
+            [encounter.eventName, encounter.eventRecord?.name].compactMap { $0 }
+        })
+        let directInterestMatches = normalizedTerms.filter { term in
+            contact.interestTags.contains(where: { ContactRecallQuery.normalize($0).contains(term) }) ||
+            contact.circleIDs.compactMap { circlesByID[$0] }.flatMap(Self.extractInterestTags(from:)).contains(where: { ContactRecallQuery.normalize($0).contains(term) })
+        }
+        if directInterestMatches.isEmpty == false {
+            matches[.interest, default: []].formUnion(directInterestMatches)
+        }
+        record(.circle, ifMatches: contact.circleIDs.compactMap { circlesByID[$0]?.name })
+
+        return matches.mapValues { Array($0).sorted() }
+    }
+
+    private static func matches(filters: [ContactRecallFilter], for contact: Contact) -> Bool {
+        filters.allSatisfy { filter in
+            switch filter {
+            case .circleIDs(let ids):
+                return ids.allSatisfy { contact.circleIDs.contains($0) }
+            case .eventIDs(let ids):
+                let contactEventIDs = Set(contact.encounters.compactMap { $0.eventRecord?.id })
+                return ids.allSatisfy { contactEventIDs.contains($0) }
+            }
+        }
+    }
+
+    private static func recallResultSort(lhs: ContactRecallResult, rhs: ContactRecallResult) -> Bool {
+        let lhsPrimary = lhs.matchReasons.first?.dimension.priority ?? .max
+        let rhsPrimary = rhs.matchReasons.first?.dimension.priority ?? .max
+        if lhsPrimary != rhsPrimary { return lhsPrimary < rhsPrimary }
+
+        let lhsTermCoverage = lhs.matchReasons.first?.matchedTerms.count ?? 0
+        let rhsTermCoverage = rhs.matchReasons.first?.matchedTerms.count ?? 0
+        if lhsTermCoverage != rhsTermCoverage { return lhsTermCoverage > rhsTermCoverage }
+
+        let lhsScore = lhs.matchReasons.count
+        let rhsScore = rhs.matchReasons.count
+        if lhsScore != rhsScore { return lhsScore > rhsScore }
+        if lhs.matchedTerms.count != rhs.matchedTerms.count { return lhs.matchedTerms.count > rhs.matchedTerms.count }
+
+        switch (lhs.recencyAnchor, rhs.recencyAnchor) {
+        case let (left?, right?):
+            if left != right { return left > right }
+        case (_?, nil):
+            return true
+        case (nil, _?):
+            return false
+        case (nil, nil):
+            break
+        }
+
+        return lhs.contact.fullName.localizedCaseInsensitiveCompare(rhs.contact.fullName) == .orderedAscending
+    }
+
     private static func contactRecencySort(lhs: Contact, rhs: Contact) -> Bool {
         switch (lhs.mostRecentEncounterAt, rhs.mostRecentEncounterAt) {
         case let (left?, right?):
@@ -458,6 +700,32 @@ final class RelationshipMemoryStore {
         }
 
         return parts.joined(separator: " • ")
+    }
+
+    private static func extractInterestTags(from notes: String) -> [String] {
+        let normalized = ContactRecallQuery.normalize(notes)
+        var tags: Set<String> = []
+        let knownTags = ["community", "founder", "founders", "climate"]
+        for tag in knownTags where normalized.contains(tag) {
+            tags.insert(tag == "founders" ? "founder" : tag)
+        }
+        return Array(tags).sorted()
+    }
+
+    private static func extractInterestTags(from circle: Circle) -> [String] {
+        var tags = Set<String>()
+        if let direct = circle.smartRuleSeedMetadata["interest"] as? String {
+            tags.insert(ContactRecallQuery.normalize(direct))
+        }
+        if let values = circle.smartRuleSeedMetadata["interests"] as? [String] {
+            for value in values {
+                let normalized = ContactRecallQuery.normalize(value)
+                if normalized.isEmpty == false {
+                    tags.insert(normalized)
+                }
+            }
+        }
+        return Array(tags).sorted()
     }
 
     private static func diskConfiguration(schema: Schema, resetOnLaunch: Bool) throws -> ModelConfiguration {

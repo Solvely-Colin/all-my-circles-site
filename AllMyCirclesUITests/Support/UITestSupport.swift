@@ -3,6 +3,7 @@ import XCTest
 enum UITestSeedScenario: String {
     case none
     case circlesAndHistory
+    case contextualRecall
 }
 
 enum UITestSupport {

@@ -36,6 +36,7 @@ struct DraftReviewView: View {
                         identitySection(draft: draft)
                         encounterSection(draft: draft)
                         sourceSection(draft: draft)
+                        matchSection(draft: draft)
                         diagnosticsSection
                         finalizeSection(draft: draft)
                     }
@@ -297,6 +298,106 @@ struct DraftReviewView: View {
         }
     }
 
+    private func matchSection(draft: ContactDraft) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Possible existing matches")
+                .font(.headline)
+                .accessibilityIdentifier("draftMatchSectionTitle")
+
+            matchTrustCard(draft: draft)
+
+            if viewModel.matchCandidates.isEmpty {
+                Text("No existing people look close enough to merge automatically.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("draftMatchNoCandidatesMessage")
+            } else {
+                ForEach(Array(viewModel.matchCandidates.enumerated()), id: \.element.contactID) { index, candidate in
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(candidate.contactFullName)
+                                    .font(.subheadline.weight(.semibold))
+                                if !candidate.organizationName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                    Text(candidate.organizationName)
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            Spacer()
+                            Text(matchConfidenceLabel(candidate.confidenceBand))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(matchConfidenceColor(candidate.confidenceBand))
+                        }
+
+                        if !candidate.reasons.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                ForEach(candidate.reasons, id: \.label) { reason in
+                                    Text("• \(reason.label)")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            matchDecisionButton(
+                                title: candidate.autoMergeEligible ? "Merge with this person" : "Choose this merge",
+                                isSelected: isMergeDecisionSelected(candidate.contactID),
+                                identifier: "draftMatchMergeAction_\(index)",
+                                action: { selectMatchDecision(.mergeIntoExisting(contactID: candidate.contactID)) }
+                            )
+
+                            if candidate.autoMergeEligible {
+                                Text("High-confidence match. Save will append this encounter to the existing person unless you keep it separate.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityIdentifier("draftMatchAutoMergeMessage_\(index)")
+                            }
+                        }
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+                    .accessibilityIdentifier("draftMatchCandidateCard_\(index)")
+                }
+            }
+
+            matchDecisionButton(
+                title: "Keep as new person",
+                isSelected: viewModel.selectedMatchDecision == .keepSeparate,
+                identifier: "draftMatchKeepSeparateAction",
+                action: { selectMatchDecision(.keepSeparate) }
+            )
+
+            if draft.matchReviewState == .needsDecision && viewModel.selectedMatchDecision == .undecided {
+                Text(DraftValidationFailure.ambiguousMatchDecisionRequired.description)
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("draftMatchAmbiguousMessage")
+            }
+        }
+    }
+
+    private func matchTrustCard(draft: ContactDraft) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Matching confidence")
+                .font(.subheadline.weight(.semibold))
+                .accessibilityIdentifier("draftMatchTrustTitle")
+            Text(matchGuidance(for: draft))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("draftMatchGuidanceText")
+            Text("Review state: \(draft.matchReviewState.rawValue)")
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("draftMatchReviewStateValue")
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(matchAttentionColor(draft.matchAttentionState).opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
+    }
+
     private var diagnosticsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Diagnostics")
@@ -310,6 +411,14 @@ struct DraftReviewView: View {
 
     private func finalizeSection(draft: ContactDraft) -> some View {
         VStack(alignment: .leading, spacing: 12) {
+            if draft.matchReviewState == .autoMergeEligible,
+               case .mergeIntoExisting = viewModel.selectedMatchDecision {
+                Text("This will merge into an existing person and preserve their history while appending this encounter.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("draftFinalizeAutoMergeNotice")
+            }
+
             Button {
                 do {
                     try viewModel.finalizeCurrentDraft()
@@ -318,7 +427,7 @@ struct DraftReviewView: View {
                     inlineError = String(describing: error)
                 }
             } label: {
-                Text(viewModel.draftValidationResult?.isValid == true ? "Save Person" : "Complete required fields to save")
+                Text(finalizeButtonTitle(for: draft))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -391,6 +500,87 @@ struct DraftReviewView: View {
             inlineError = nil
         } catch {
             inlineError = String(describing: error)
+        }
+    }
+
+    private func selectMatchDecision(_ decision: DraftMatchDecision) {
+        do {
+            try viewModel.selectMatchDecision(decision)
+            inlineError = nil
+        } catch {
+            inlineError = String(describing: error)
+        }
+    }
+
+    private func matchDecisionButton(title: String, isSelected: Bool, identifier: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
+                Text(title)
+                Spacer()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(.bordered)
+        .tint(isSelected ? .accentColor : .secondary)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private func isMergeDecisionSelected(_ contactID: UUID) -> Bool {
+        if case .mergeIntoExisting(let selectedID) = viewModel.selectedMatchDecision {
+            return selectedID == contactID
+        }
+        return false
+    }
+
+    private func finalizeButtonTitle(for draft: ContactDraft) -> String {
+        if draft.matchReviewState == .autoMergeEligible,
+           case .mergeIntoExisting = viewModel.selectedMatchDecision,
+           viewModel.draftValidationResult?.isValid == true {
+            return "Merge and Save Person"
+        }
+
+        if viewModel.selectedMatchDecision == .keepSeparate,
+           viewModel.draftValidationResult?.isValid == true {
+            return "Save as New Person"
+        }
+
+        return viewModel.draftValidationResult?.isValid == true ? "Save Person" : "Complete required fields to save"
+    }
+
+    private func matchGuidance(for draft: ContactDraft) -> String {
+        switch draft.matchReviewState {
+        case .noCandidates:
+            return "Match review is separate from import confidence. No existing contact is strong enough to suggest a merge."
+        case .autoMergeEligible:
+            return "A single high-confidence match was found. Review the candidate before saving, or keep this as a new person."
+        case .needsDecision:
+            return "Several plausible matches were found. Review match cues separately from import trust and choose merge or keep separate before saving."
+        }
+    }
+
+    private func matchConfidenceLabel(_ band: DraftMatchConfidenceBand) -> String {
+        switch band {
+        case .none: return "No match"
+        case .low: return "Low match"
+        case .medium: return "Medium match"
+        case .high: return "High match"
+        }
+    }
+
+    private func matchConfidenceColor(_ band: DraftMatchConfidenceBand) -> Color {
+        switch band {
+        case .high: return .green
+        case .medium: return .orange
+        case .low, .none: return .secondary
+        }
+    }
+
+    private func matchAttentionColor(_ attention: DraftMatchAttentionState) -> Color {
+        switch attention {
+        case .none: return .secondary
+        case .autoMergeReady: return .green
+        case .ambiguousCandidates: return .orange
         }
     }
 

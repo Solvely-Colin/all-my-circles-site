@@ -71,7 +71,7 @@ struct AllMyCirclesApp: App {
         switch launchConfiguration.uiTestSeedScenario {
         case .syncHealthy, .syncNeedsAttention:
             return AccountSession(status: .signedIn(email: "morgan@example.com"), userID: "seed-user")
-        case .circlesAndHistory, .contextualRecall, .syncLocalOnly, nil:
+        case .circlesAndHistory, .contextualRecall, .ambiguousMatchReview, .syncLocalOnly, nil:
             return AccountSession(status: .signedOut)
         }
     }
@@ -127,7 +127,7 @@ struct AllMyCirclesApp: App {
             syncCoordinator.simulatePhase(.needsAttention)
         case .syncLocalOnly:
             syncCoordinator.simulatePhase(.idle)
-        case .circlesAndHistory, .contextualRecall:
+        case .circlesAndHistory, .contextualRecall, .ambiguousMatchReview:
             sessionClient.session.status = .signedOut
         }
     }

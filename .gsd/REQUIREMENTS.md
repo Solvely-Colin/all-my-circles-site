@@ -14,16 +14,6 @@ Guidelines:
 
 ## Active
 
-### R008 — Conservative repeat-encounter matching
-- Class: quality-attribute
-- Status: active
-- Description: When a user meets the same person again, the system only auto-merges at high confidence and otherwise asks the user to confirm while preserving encounter history.
-- Why it matters: Relationship memory is damaged by silent incorrect merges more than by occasional duplicate review.
-- Source: user
-- Primary owning slice: M002/S03
-- Supporting slices: M002/S02
-- Validation: mapped
-- Notes: Early versions should bias toward trust and reversibility.
 
 ### R009 — Pricing foundation with free habit loop and paid expansion
 - Class: launchability
@@ -103,16 +93,6 @@ Guidelines:
 - Validation: mapped
 - Notes: This includes the existing capture review and contextual recall UI regressions plus the 0-executed selector issue.
 
-### R021 — Higher-quality capture review, enrichment, and draft confidence handling
-- Class: core-capability
-- Status: active
-- Description: Users get better extraction quality, clearer review flows, stronger draft diagnostics, and smarter enrichment so imperfect real-world inputs are faster to save correctly.
-- Why it matters: Capture quality is one of the top success features and determines whether the product feels magical or tedious.
-- Source: user
-- Primary owning slice: M002/S03
-- Supporting slices: M002/S02, M002/S04
-- Validation: mapped
-- Notes: This expands the baseline draft-review foundation proved in M001.
 
 ### R022 — Web workspace for management, export, and bulk operations
 - Class: launchability
@@ -257,7 +237,29 @@ Guidelines:
 - Primary owning slice: M002/S02
 - Supporting slices: M002/S03
 - Validation: validated
-- Notes: S02 proved canonicalization/mapping, real mobile entrypoints, visible diagnostics, and saved-source continuity for both import types.
+- Notes: S02 proved canonicalization/mapping, real mobile entrypoints, visible diagnostics, and saved-source continuity for both import types. S03 extended that proof through ambiguous repeat-encounter review and merged-history preservation on saved people detail.
+
+### R008 — Conservative repeat-encounter matching
+- Class: quality-attribute
+- Status: validated
+- Description: When a user meets the same person again, the system only auto-merges at high confidence and otherwise asks the user to confirm while preserving encounter history.
+- Why it matters: Relationship memory is damaged by silent incorrect merges more than by occasional duplicate review.
+- Source: user
+- Primary owning slice: M002/S03
+- Supporting slices: M002/S02
+- Validation: validated
+- Notes: S03 proved store-owned candidate ranking, explicit merge-vs-keep-separate review decisions, ambiguous finalize blocking, and append-only merged encounter/source history.
+
+### R021 — Higher-quality capture review, enrichment, and draft confidence handling
+- Class: core-capability
+- Status: validated
+- Description: Users get better extraction quality, clearer review flows, stronger draft diagnostics, and smarter enrichment so imperfect real-world inputs are faster to save correctly.
+- Why it matters: Capture quality is one of the top success features and determines whether the product feels magical or tedious.
+- Source: user
+- Primary owning slice: M002/S03
+- Supporting slices: M002/S02, M002/S04
+- Validation: validated
+- Notes: S03 proved separate import-vs-match trust presentation, persisted draft match diagnostics, explicit ambiguous-review controls, and richer saved-memory source/merge detail after finalize.
 
 ## Deferred
 
@@ -318,7 +320,7 @@ Guidelines:
 | R005 | differentiator | validated | M001/S02 | M001/S03 | validated |
 | R006 | launchability | validated | M001/S04 | M001/S01 | validated |
 | R007 | launchability | validated | M001/S04 | M001/S03 | validated |
-| R008 | quality-attribute | active | M002/S03 | M002/S02 | mapped |
+| R008 | quality-attribute | validated | M002/S03 | M002/S02 | validated |
 | R009 | launchability | active | M003/S03 | M003/S01, M003/S02 | mapped |
 | R010 | failure-visibility | validated | M001/S04 | M002/S02, M002/S03, M004/S02 | validated |
 | R011 | core-capability | validated | M002/S02 | M002/S03 | validated |
@@ -331,7 +333,7 @@ Guidelines:
 | R018 | anti-feature | out-of-scope | none | none | n/a |
 | R019 | launchability | active | M002/S01 | M002/S04 | mapped |
 | R020 | quality-attribute | active | M002/S01 | M002/S04 | mapped |
-| R021 | core-capability | active | M002/S03 | M002/S02, M002/S04 | mapped |
+| R021 | core-capability | validated | M002/S03 | M002/S02, M002/S04 | validated |
 | R022 | launchability | active | M003/S01 | M003/S02, M003/S03 | mapped |
 | R023 | operability | active | M003/S03 | M003/S02 | mapped |
 | R024 | differentiator | active | M002/S04 | M002/S02, M002/S03 | mapped |
@@ -340,7 +342,7 @@ Guidelines:
 
 ## Coverage Summary
 
-- Active requirements: 10
-- Mapped to slices: 10
-- Validated: 10
+- Active requirements: 8
+- Mapped to slices: 8
+- Validated: 12
 - Unmapped active requirements: 0

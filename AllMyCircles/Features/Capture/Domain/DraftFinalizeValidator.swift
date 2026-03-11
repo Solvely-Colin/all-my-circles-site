@@ -3,6 +3,7 @@ import Foundation
 enum DraftValidationFailure: String, Codable, CaseIterable, Sendable {
     case missingIdentity
     case missingEncounterContext
+    case ambiguousMatchDecisionRequired
 
     var description: String {
         switch self {
@@ -10,6 +11,8 @@ enum DraftValidationFailure: String, Codable, CaseIterable, Sendable {
             return "Add a name or enough identifying details before saving."
         case .missingEncounterContext:
             return "Add at least one encounter context detail before saving."
+        case .ambiguousMatchDecisionRequired:
+            return "Choose whether to merge with an existing person or keep this contact separate before saving."
         }
     }
 }
@@ -38,6 +41,10 @@ enum DraftFinalizeValidator {
 
         if !draft.hasAnyEncounterContext {
             failures.append(.missingEncounterContext)
+        }
+
+        if draft.matchReviewState == .needsDecision, draft.matchDecision == .undecided {
+            failures.append(.ambiguousMatchDecisionRequired)
         }
 
         return DraftValidationResult(failures: failures)

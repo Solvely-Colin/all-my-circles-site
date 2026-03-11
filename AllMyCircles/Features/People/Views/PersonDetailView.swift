@@ -67,7 +67,13 @@ struct PersonDetailView: View {
                             if let linkedEventName = encounter.linkedEventName, !linkedEventName.isEmpty {
                                 detailRow("Linked event", value: linkedEventName, identifier: "personDetailLinkedEvent_\(index)")
                             }
-                            if let sourceLabel = encounter.sourceLabel, !sourceLabel.isEmpty {
+                            if encounter.sourceLabels.isEmpty == false {
+                                detailRow(
+                                    encounter.sourceLabels.count > 1 ? "Sources" : "Source",
+                                    value: encounter.sourceLabels.joined(separator: " • "),
+                                    identifier: "personDetailSource_\(index)"
+                                )
+                            } else if let sourceLabel = encounter.sourceLabel, !sourceLabel.isEmpty {
                                 detailRow("Source", value: sourceLabel, identifier: "personDetailSource_\(index)")
                             }
                         }
@@ -80,10 +86,29 @@ struct PersonDetailView: View {
                     .accessibilityIdentifier("personDetailEncounterHistorySection")
             }
 
-            if let sourceCapture = detail.sourceCaptures.first {
-                Section("Source capture") {
-                    detailRow("Kind", value: sourceCapture.captureKind.rawValue)
-                    detailRow("Original file", value: sourceCapture.originalFilename, identifier: "personDetailSourceFile")
+            if let mergeOutcomeSummary = detail.mergeOutcomeSummary {
+                Section(mergeOutcomeSummary.title) {
+                    detailRow("Outcome", value: mergeOutcomeSummary.outcomeLabel, identifier: "personDetailMergeOutcome")
+                    detailRow("Details", value: mergeOutcomeSummary.message, identifier: "personDetailMergeMessage")
+                }
+            }
+
+            if detail.sourceCaptureSummaries.isEmpty == false {
+                Section("Source captures") {
+                    ForEach(Array(detail.sourceCaptureSummaries.enumerated()), id: \.element.id) { index, sourceCapture in
+                        VStack(alignment: .leading, spacing: 6) {
+                            detailRow("Kind", value: sourceCapture.label, identifier: "personDetailSourceKind_\(index)")
+                            detailRow("Original file", value: sourceCapture.originalFilename, identifier: "personDetailSourceFile_\(index)")
+                            if let confidenceSummary = sourceCapture.confidenceSummary {
+                                detailRow("Trust", value: confidenceSummary, identifier: "personDetailSourceConfidence_\(index)")
+                            }
+                            if let diagnosticsSummary = sourceCapture.diagnosticsSummary {
+                                detailRow("Diagnostics", value: diagnosticsSummary, identifier: "personDetailSourceDiagnostics_\(index)")
+                            }
+                        }
+                        .accessibilityIdentifier("personDetailSourceCaptureRow_\(index)")
+                        .padding(.vertical, 4)
+                    }
                 }
             }
         }

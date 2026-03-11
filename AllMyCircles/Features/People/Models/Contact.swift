@@ -1,6 +1,19 @@
 import Foundation
 import SwiftData
 
+enum ContactMergeOutcome: String, Codable, CaseIterable, Sendable {
+    case none
+    case mergedIntoExisting
+    case keptSeparate
+}
+
+struct ContactMergeDiagnostics: Codable, Equatable, Sendable {
+    let outcome: ContactMergeOutcome
+    let mergedDraftID: UUID?
+    let matchedContactID: UUID?
+    let recordedAt: Date
+}
+
 @Model
 final class Contact {
     @Attribute(.unique) var id: UUID
@@ -17,6 +30,7 @@ final class Contact {
     var notes: String
     var syncMetadataData: Data = Data("".utf8)
     var interestTagsData: Data = Data("[]".utf8)
+    var mergeDiagnosticsData: Data = Data()
 
     @Relationship(deleteRule: .cascade, inverse: \Encounter.contact)
     var encounters: [Encounter]
@@ -41,6 +55,7 @@ final class Contact {
         notes: String = "",
         syncMetadata: SyncRecordMetadata? = nil,
         interestTags: [String] = [],
+        mergeDiagnostics: ContactMergeDiagnostics? = nil,
         encounters: [Encounter] = [],
         sourceCaptures: [SourceCapture] = [],
         circleIDs: [UUID] = []
@@ -59,6 +74,7 @@ final class Contact {
         self.notes = notes
         self.syncMetadataData = Self.encodeSyncMetadata(syncMetadata)
         self.interestTagsData = Self.encodeStrings(interestTags)
+        self.mergeDiagnosticsData = Self.encodeMergeDiagnostics(mergeDiagnostics)
         self.encounters = encounters
         self.sourceCaptures = sourceCaptures
         self.circleIDsData = Self.encodeUUIDs(circleIDs)
@@ -81,6 +97,11 @@ final class Contact {
     var interestTags: [String] {
         get { Self.decodeStrings(from: interestTagsData) }
         set { interestTagsData = Self.encodeStrings(newValue) }
+    }
+
+    var mergeDiagnostics: ContactMergeDiagnostics? {
+        get { Self.decodeMergeDiagnostics(from: mergeDiagnosticsData) }
+        set { mergeDiagnosticsData = Self.encodeMergeDiagnostics(newValue) }
     }
 
     var circles: [Circle] {
@@ -111,5 +132,15 @@ final class Contact {
     private static func decodeSyncMetadata(from data: Data) -> SyncRecordMetadata? {
         guard data.isEmpty == false else { return nil }
         return try? JSONDecoder().decode(SyncRecordMetadata.self, from: data)
+    }
+
+    private static func encodeMergeDiagnostics(_ value: ContactMergeDiagnostics?) -> Data {
+        guard let value else { return Data() }
+        return (try? JSONEncoder().encode(value)) ?? Data()
+    }
+
+    private static func decodeMergeDiagnostics(from data: Data) -> ContactMergeDiagnostics? {
+        guard data.isEmpty == false else { return nil }
+        return try? JSONDecoder().decode(ContactMergeDiagnostics.self, from: data)
     }
 }

@@ -189,7 +189,7 @@ struct PeopleHomeView: View {
         if let contact = organizationViewModel.contact(for: person.id) {
             NavigationLink {
                 PersonDetailView(
-                    detail: organizationViewModel.personDetail(for: person.id) ?? PersonDetailSnapshot(contact: contact, circleNames: [], encounterTimeline: [], sourceCaptures: [], membershipOptions: []),
+                    detail: organizationViewModel.personDetail(for: person.id) ?? PersonDetailSnapshot(contact: contact, circleNames: [], encounterTimeline: [], sourceCaptures: [], sourceCaptureSummaries: [], mergeOutcomeSummary: nil, membershipOptions: []),
                     organizationViewModel: organizationViewModel
                 )
                 .onAppear { viewModel.selectSavedContact(contact) }

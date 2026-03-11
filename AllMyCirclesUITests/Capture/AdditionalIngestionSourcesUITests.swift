@@ -26,6 +26,8 @@ final class AdditionalIngestionSourcesUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Review Draft"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["draftSourceProvenanceTitle"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["draftSourceProvenanceValue"].label.contains("Email Signature"))
+        XCTAssertTrue(app.staticTexts["draftMatchSectionTitle"].exists)
+        XCTAssertTrue(app.staticTexts["draftMatchGuidanceText"].exists)
         XCTAssertFalse(app.buttons["draftFinalizeButton"].isEnabled)
         XCTAssertTrue(app.staticTexts["Add at least one encounter context detail before saving."].exists)
     }
@@ -65,5 +67,26 @@ final class AdditionalIngestionSourcesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["draftSourceReferenceValue"].label.contains("contacts://"))
         XCTAssertFalse(app.buttons["draftFinalizeButton"].isEnabled)
         XCTAssertTrue(app.staticTexts["Add at least one encounter context detail before saving."].exists)
+    }
+
+    @MainActor
+    func testAmbiguousMatchReviewRequiresExplicitDecisionBeforeSave() {
+        let app = UITestSupport.makeApp(resetPersistentStores: true, seedScenario: .ambiguousMatchReview)
+        app.launch()
+
+        XCTAssertTrue(app.navigationBars["Review Draft"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["draftMatchSectionTitle"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["draftMatchGuidanceText"].label.contains("choose merge or keep separate"))
+        XCTAssertTrue(app.otherElements["draftMatchCandidateCard_0"].exists)
+        XCTAssertTrue(app.otherElements["draftMatchCandidateCard_1"].exists)
+        XCTAssertTrue(app.staticTexts["draftMatchAmbiguousMessage"].exists)
+        XCTAssertFalse(app.buttons["draftFinalizeButton"].isEnabled)
+
+        app.buttons["draftMatchKeepSeparateAction"].tap()
+        XCTAssertFalse(app.staticTexts["draftMatchAmbiguousMessage"].exists)
+
+        let finalizeButton = app.buttons["draftFinalizeButton"]
+        XCTAssertTrue(finalizeButton.isEnabled)
+        XCTAssertEqual(finalizeButton.label, "Save as New Person")
     }
 }

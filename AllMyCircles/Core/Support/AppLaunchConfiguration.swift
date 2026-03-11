@@ -4,6 +4,7 @@ struct AppLaunchConfiguration: Equatable {
     enum UITestSeedScenario: String, Equatable {
         case circlesAndHistory
         case contextualRecall
+        case ambiguousMatchReview
         case syncLocalOnly
         case syncHealthy
         case syncNeedsAttention

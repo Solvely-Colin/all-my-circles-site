@@ -14,7 +14,7 @@ struct ContactRecallQuery: Equatable {
 
     var terms: [String] {
         normalizedText
-            .split(whereSeparator: \ .isWhitespace)
+            .split(whereSeparator: \.isWhitespace)
             .map(String.init)
             .filter { !$0.isEmpty }
     }
@@ -92,6 +92,25 @@ struct ContactRecallDiagnostics: Equatable {
     let appliedFilters: [ContactRecallFilter]
     let emptyStateReason: ContactRecallEmptyStateReason
     let suggestedFallback: ContactRecallSuggestedFallback
+}
+
+struct DraftMatchCandidatesResult: Equatable {
+    let candidates: [DraftMatchCandidate]
+    let confidenceBand: DraftMatchConfidenceBand
+    let suggestedDecision: DraftMatchDecision
+    let availableDecisions: [DraftMatchDecision]
+    let reviewState: DraftMatchReviewState
+    let attentionState: DraftMatchAttentionState
+}
+
+struct DraftMatchCandidate: Equatable, Identifiable {
+    let contact: Contact
+    let confidenceBand: DraftMatchConfidenceBand
+    let autoMergeEligible: Bool
+    let reasons: [ContactMatchReason]
+    let score: Int
+
+    var id: UUID { contact.id }
 }
 
 @MainActor
@@ -188,6 +207,8 @@ final class RelationshipMemoryStore {
         }
 
         context.insert(draft)
+        let result = try refreshMatchState(forDraftID: draft.id)
+        try persistDecisionIfNeeded(for: draft, using: result)
         try save()
         return draft
     }
@@ -229,6 +250,8 @@ final class RelationshipMemoryStore {
         if let validationFailures { draft.lastValidationFailureCodes = validationFailures.map(\.rawValue) }
 
         draft.markUpdated()
+        let result = try refreshMatchState(forDraftID: id)
+        try persistDecisionIfNeeded(for: draft, using: result)
         try save()
         return draft
     }
@@ -241,18 +264,129 @@ final class RelationshipMemoryStore {
         return try context.fetch(descriptor)
     }
 
+    func matchCandidates(forDraftID id: UUID) throws -> DraftMatchCandidatesResult {
+        let draft = try fetchDraft(id: id)
+        let contacts = try fetchContacts().filter { $0.id != draft.id }
+        let candidates = contacts
+            .compactMap { contact -> DraftMatchCandidate? in
+                let evaluation = evaluateMatch(for: draft, against: contact)
+                guard evaluation.score > 0 else { return nil }
+                return DraftMatchCandidate(
+                    contact: contact,
+                    confidenceBand: evaluation.confidenceBand,
+                    autoMergeEligible: evaluation.autoMergeEligible,
+                    reasons: evaluation.reasons,
+                    score: evaluation.score
+                )
+            }
+            .sorted(by: sortMatchCandidate)
+
+        let topBand = candidates.first?.confidenceBand ?? .none
+        let reviewState: DraftMatchReviewState
+        let attentionState: DraftMatchAttentionState
+        let suggestedDecision: DraftMatchDecision
+
+        if candidates.isEmpty {
+            reviewState = .noCandidates
+            attentionState = .none
+            suggestedDecision = draft.matchDecision == .keepSeparate ? .keepSeparate : .undecided
+        } else if candidates.count == 1, candidates[0].autoMergeEligible {
+            reviewState = .autoMergeEligible
+            attentionState = .autoMergeReady
+            suggestedDecision = .mergeIntoExisting(contactID: candidates[0].contact.id)
+        } else {
+            reviewState = .needsDecision
+            attentionState = .ambiguousCandidates
+            suggestedDecision = .undecided
+        }
+
+        let availableDecisions = availableDecisions(for: candidates)
+        let summaryCandidates = candidates.map(summary(for:))
+        draft.matchCandidates = summaryCandidates
+        draft.matchConfidenceBand = topBand
+        draft.matchReviewState = reviewState
+        draft.matchAttentionState = attentionState
+        draft.markUpdated()
+
+        if reviewState == .autoMergeEligible, draft.matchDecision == .undecided {
+            draft.matchDecision = suggestedDecision
+        } else if reviewState == .noCandidates, draft.matchDecision != .keepSeparate {
+            draft.matchDecision = .undecided
+        } else if reviewState == .needsDecision,
+                  case .mergeIntoExisting(let contactID) = draft.matchDecision,
+                  availableDecisions.contains(.mergeIntoExisting(contactID: contactID)) == false {
+            draft.matchDecision = .undecided
+        }
+
+        try save()
+        return DraftMatchCandidatesResult(
+            candidates: candidates,
+            confidenceBand: topBand,
+            suggestedDecision: suggestedDecision,
+            availableDecisions: availableDecisions,
+            reviewState: reviewState,
+            attentionState: attentionState
+        )
+    }
+
+    func setMatchDecision(_ decision: DraftMatchDecision, forDraftID id: UUID) throws {
+        let draft = try fetchDraft(id: id)
+        let result = try matchCandidates(forDraftID: id)
+        guard result.availableDecisions.contains(decision) || decision == .undecided else {
+            draft.matchDecision = .undecided
+            draft.markUpdated()
+            try save()
+            return
+        }
+        draft.matchDecision = decision
+        draft.markUpdated()
+        try save()
+    }
+
     func finalizeDraft(id: UUID) throws -> Contact {
         let draft = try fetchDraft(id: id)
+        let result = try matchCandidates(forDraftID: id)
+        try persistDecisionIfNeeded(for: draft, using: result)
         let validation = DraftFinalizeValidator.validate(draft)
 
         guard validation.isValid else {
             draft.processingState = .blocked
             draft.lastValidationFailureCodes = validation.failures.map(\.rawValue)
+            if validation.failures.contains(.ambiguousMatchDecisionRequired) {
+                draft.lastProcessingErrorCode = DraftValidationFailure.ambiguousMatchDecisionRequired.rawValue
+                draft.lastProcessingErrorMessage = DraftValidationFailure.ambiguousMatchDecisionRequired.description
+                draft.lastProcessingErrorAt = .now
+            }
             draft.markUpdated()
             try save()
             throw StoreError.finalizeBlocked(validation.failures)
         }
 
+        let finalizedContact: Contact
+        switch draft.matchDecision {
+        case .mergeIntoExisting(let contactID):
+            finalizedContact = try mergeDraft(draft, into: requireContact(id: contactID))
+        case .keepSeparate, .undecided:
+            finalizedContact = try createContact(from: draft, mergeDiagnostics: ContactMergeDiagnostics(
+                outcome: .keptSeparate,
+                mergedDraftID: nil,
+                matchedContactID: result.candidates.first?.contact.id,
+                recordedAt: .now
+            ))
+        }
+
+        draft.processingState = .finalized
+        draft.finalizedAt = .now
+        draft.lastValidationFailureCodes = []
+        draft.lastProcessingErrorCode = nil
+        draft.lastProcessingErrorMessage = nil
+        draft.lastProcessingErrorAt = nil
+        draft.markUpdated()
+        try save()
+        return finalizedContact
+    }
+
+    private func createContact(from draft: ContactDraft, mergeDiagnostics: ContactMergeDiagnostics?) throws -> Contact {
         let contact = Contact(
             id: draft.id,
             createdAt: draft.createdAt,
@@ -270,17 +404,54 @@ final class RelationshipMemoryStore {
                 recordID: draft.id,
                 entityType: .contact,
                 remoteRecordID: nil,
-                state: draft.sourceCaptures.isEmpty ? .pendingUpload : .pendingUpload,
+                state: .pendingUpload,
                 pendingAssetCount: draft.sourceCaptures.count,
                 lastAttemptedAt: nil,
                 lastSyncedAt: nil,
                 retryCount: 0,
                 lastFailure: nil
             ),
-            interestTags: Self.extractInterestTags(from: draft.trimmedNotes)
+            interestTags: Self.extractInterestTags(from: draft.trimmedNotes),
+            mergeDiagnostics: mergeDiagnostics
         )
         context.insert(contact)
+        try appendDraftHistory(draft, to: contact)
+        return contact
+    }
 
+    private func mergeDraft(_ draft: ContactDraft, into contact: Contact) throws -> Contact {
+        if contact.organizationName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            contact.organizationName = draft.trimmedOrganizationName
+        }
+        if contact.roleTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            contact.roleTitle = draft.trimmedRoleTitle
+        }
+        if contact.emailAddress.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            contact.emailAddress = draft.trimmedEmailAddress
+        }
+        if contact.phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            contact.phoneNumber = draft.trimmedPhoneNumber
+        }
+        if contact.linkedInURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            contact.linkedInURL = draft.trimmedLinkedInURL
+        }
+        if contact.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            contact.notes = draft.trimmedNotes
+        }
+
+        try appendDraftHistory(draft, to: contact)
+        contact.interestTags = Array(Set(contact.interestTags + Self.extractInterestTags(from: draft.trimmedNotes))).sorted()
+        contact.mergeDiagnostics = ContactMergeDiagnostics(
+            outcome: .mergedIntoExisting,
+            mergedDraftID: draft.id,
+            matchedContactID: contact.id,
+            recordedAt: .now
+        )
+        contact.updatedAt = .now
+        return contact
+    }
+
+    private func appendDraftHistory(_ draft: ContactDraft, to contact: Contact) throws {
         for encounterDraft in draft.encounterDrafts {
             let linkedEvent = try resolveEventForFinalize(from: encounterDraft)
             let encounter = Encounter(
@@ -316,123 +487,142 @@ final class RelationshipMemoryStore {
             contact.sourceCaptures.append(sourceCapture)
         }
 
-        draft.processingState = .finalized
-        draft.finalizedAt = .now
-        draft.lastValidationFailureCodes = []
+        contact.syncMetadata = makeInitialSyncMetadata(for: contact)
+    }
+
+    private func persistDecisionIfNeeded(for draft: ContactDraft, using result: DraftMatchCandidatesResult) throws {
+        if result.reviewState == .autoMergeEligible, draft.matchDecision == .undecided {
+            draft.matchDecision = result.suggestedDecision
+        }
+        if result.reviewState == .noCandidates {
+            draft.matchDecision = .undecided
+        }
+        draft.lastValidationFailureCodes = DraftFinalizeValidator.validate(draft).failures.map(\.rawValue)
         draft.markUpdated()
         try save()
-        return contact
     }
 
-    private func makeSyncQueueRecord(for contact: Contact) -> SyncQueueRecord? {
-        guard let metadata = contact.syncMetadata else { return nil }
-        let pendingAssets = contact.sourceCaptures
-            .filter { ($0.remoteAssetID ?? "").isEmpty }
-            .map {
-                SyncAssetPayload(
-                    assetID: $0.id,
-                    localReference: $0.assetReference,
-                    originalFilename: $0.originalFilename,
-                    mimeType: $0.mimeType
-                )
-            }
-
-        return SyncQueueRecord(
-            recordID: contact.id,
-            entityType: .contact,
-            pendingAssetCount: pendingAssets.count,
-            metadata: metadata,
-            assetPayloads: pendingAssets,
-            payload: SyncRecordPayload(
-                recordID: contact.id,
-                entityType: .contact,
-                displayName: contact.fullName,
-                metadata: metadata,
-                assetRemoteIDs: contact.sourceCaptures.compactMap(\.remoteAssetID)
-            )
+    private func summary(for candidate: DraftMatchCandidate) -> ContactMatchCandidateSummary {
+        ContactMatchCandidateSummary(
+            contactID: candidate.contact.id,
+            contactFullName: candidate.contact.fullName,
+            organizationName: candidate.contact.organizationName,
+            confidenceBand: candidate.confidenceBand,
+            autoMergeEligible: candidate.autoMergeEligible,
+            score: candidate.score,
+            reasons: candidate.reasons
         )
     }
 
-    private func makeInitialSyncMetadata(for contact: Contact) -> SyncRecordMetadata {
-        SyncRecordMetadata(
-            recordID: contact.id,
-            entityType: .contact,
-            remoteRecordID: nil,
-            state: .pendingUpload,
-            pendingAssetCount: contact.sourceCaptures.filter { ($0.remoteAssetID ?? "").isEmpty }.count,
-            lastAttemptedAt: nil,
-            lastSyncedAt: nil,
-            retryCount: 0,
-            lastFailure: nil
-        )
+    private func availableDecisions(for candidates: [DraftMatchCandidate]) -> [DraftMatchDecision] {
+        var decisions = [DraftMatchDecision.keepSeparate]
+        decisions.append(contentsOf: candidates.map { .mergeIntoExisting(contactID: $0.contact.id) })
+        return decisions
     }
 
-    private func updateSyncMetadata(
-        for recordID: UUID,
-        entityType: SyncEntityType,
-        mutate: (inout SyncRecordMetadata) -> Void
-    ) throws {
-        switch entityType {
-        case .contact:
-            let contact = try requireContact(id: recordID)
-            var metadata = contact.syncMetadata ?? makeInitialSyncMetadata(for: contact)
-            metadata.pendingAssetCount = contact.sourceCaptures.filter { ($0.remoteAssetID ?? "").isEmpty }.count
-            mutate(&metadata)
-            metadata.pendingAssetCount = contact.sourceCaptures.filter { ($0.remoteAssetID ?? "").isEmpty }.count
-            contact.syncMetadata = metadata
-        case .circle, .event, .encounter, .sourceCapture:
-            break
+    private func sortMatchCandidate(lhs: DraftMatchCandidate, rhs: DraftMatchCandidate) -> Bool {
+        if lhs.score != rhs.score { return lhs.score > rhs.score }
+        if lhs.reasons.count != rhs.reasons.count { return lhs.reasons.count > rhs.reasons.count }
+        if lhs.contact.mostRecentEncounterAt != rhs.contact.mostRecentEncounterAt {
+            return (lhs.contact.mostRecentEncounterAt ?? .distantPast) > (rhs.contact.mostRecentEncounterAt ?? .distantPast)
         }
-        try save()
+        return lhs.contact.fullName.localizedCaseInsensitiveCompare(rhs.contact.fullName) == .orderedAscending
     }
 
-    func recordUploadedAsset(recordID: UUID, assetID: UUID, remoteAssetID: String) throws {
-        let contact = try requireContact(id: recordID)
-        guard let sourceCapture = contact.sourceCaptures.first(where: { $0.id == assetID }) else {
-            throw StoreError.contactNotFound(recordID)
+    private func evaluateMatch(for draft: ContactDraft, against contact: Contact) -> (score: Int, confidenceBand: DraftMatchConfidenceBand, autoMergeEligible: Bool, reasons: [ContactMatchReason]) {
+        var score = 0
+        var reasons: [ContactMatchReason] = []
+
+        func add(_ kind: ContactMatchReason.Kind, _ label: String, score delta: Int) {
+            guard reasons.contains(where: { $0.kind == kind }) == false else { return }
+            reasons.append(ContactMatchReason(kind: kind, label: label))
+            score += delta
         }
-        sourceCapture.remoteAssetID = remoteAssetID
-        try updateSyncMetadata(for: recordID, entityType: .contact) { metadata in
-            metadata.state = .pendingUpload
-            metadata.lastFailure = nil
+
+        let draftEmail = normalizeIdentifier(draft.trimmedEmailAddress)
+        let contactEmail = normalizeIdentifier(contact.emailAddress)
+        if !draftEmail.isEmpty, draftEmail == contactEmail {
+            add(.emailExact, "Email exact", score: 120)
         }
-    }
 
-    func fetchDraft(id: UUID) throws -> ContactDraft {
-        let descriptor = FetchDescriptor<ContactDraft>(predicate: #Predicate { $0.id == id })
-        guard let draft = try context.fetch(descriptor).first else {
-            throw StoreError.draftNotFound(id)
+        let draftLinkedIn = normalizeURL(draft.trimmedLinkedInURL)
+        let contactLinkedIn = normalizeURL(contact.linkedInURL)
+        if !draftLinkedIn.isEmpty, draftLinkedIn == contactLinkedIn {
+            add(.linkedInExact, "LinkedIn exact", score: 110)
         }
-        return draft
+
+        let draftPhone = normalizePhone(draft.trimmedPhoneNumber)
+        let contactPhone = normalizePhone(contact.phoneNumber)
+        if !draftPhone.isEmpty, draftPhone == contactPhone {
+            add(.phoneExact, "Phone exact", score: 100)
+        }
+
+        if let reference = draft.importContactIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines), !reference.isEmpty,
+           contact.sourceCaptures.contains(where: { $0.assetReference.caseInsensitiveCompare("contacts://\(reference)") == .orderedSame }) {
+            add(.importedContactReference, "Imported contact reference", score: 100)
+        }
+
+        if namesLikelyMatch(draft: draft, contact: contact) {
+            add(.nameExact, "Name exact", score: 45)
+        }
+
+        let organizationName = ContactRecallQuery.normalize(draft.trimmedOrganizationName)
+        if !organizationName.isEmpty, organizationName == ContactRecallQuery.normalize(contact.organizationName) {
+            add(.organizationName, "Organization", score: 20)
+        }
+
+        let draftEventNames = Set(draft.encounterDrafts.map { ContactRecallQuery.normalize($0.trimmedEventName) }.filter { !$0.isEmpty })
+        let contactEventNames = Set(contact.encounters.map { ContactRecallQuery.normalize($0.eventName) }.filter { !$0.isEmpty })
+        if draftEventNames.isEmpty == false, draftEventNames.intersection(contactEventNames).isEmpty == false {
+            add(.sharedEventName, "Shared event", score: 12)
+        }
+
+        let draftLocations = Set(draft.encounterDrafts.map { ContactRecallQuery.normalize($0.trimmedLocationName) }.filter { !$0.isEmpty })
+        let contactLocations = Set(contact.encounters.map { ContactRecallQuery.normalize($0.locationName) }.filter { !$0.isEmpty })
+        if draftLocations.isEmpty == false, draftLocations.intersection(contactLocations).isEmpty == false {
+            add(.sharedLocationName, "Shared location", score: 8)
+        }
+
+        let confidenceBand: DraftMatchConfidenceBand
+        let autoMergeEligible: Bool
+        if score >= 150 {
+            confidenceBand = .high
+            autoMergeEligible = reasons.contains(where: { [.emailExact, .linkedInExact, .phoneExact, .importedContactReference].contains($0.kind) })
+        } else if score >= 55 {
+            confidenceBand = .medium
+            autoMergeEligible = false
+        } else if score > 0 {
+            confidenceBand = .low
+            autoMergeEligible = false
+        } else {
+            confidenceBand = .none
+            autoMergeEligible = false
+        }
+
+        return (score, confidenceBand, autoMergeEligible, reasons)
     }
 
-    func fetchContacts() throws -> [Contact] {
-        let descriptor = FetchDescriptor<Contact>(sortBy: [SortDescriptor(\Contact.createdAt, order: .reverse)])
-        return try context.fetch(descriptor)
+    private func namesLikelyMatch(draft: ContactDraft, contact: Contact) -> Bool {
+        let draftName = ContactRecallQuery.normalize(resolvedFullName(for: draft))
+        let contactName = ContactRecallQuery.normalize(contact.fullName)
+        return !draftName.isEmpty && draftName == contactName
     }
 
-    func fetchContacts(matching query: ContactRecallQuery, filters: [ContactRecallFilter] = []) throws -> [ContactRecallResult] {
-        let circlesByID = Dictionary(uniqueKeysWithValues: try fetchCircles().map { ($0.id, $0) })
-        let eventsByID = Dictionary(uniqueKeysWithValues: try fetchEvents().map { ($0.id, $0) })
-        let normalizedTerms = query.terms
-
-        return try fetchContacts()
-            .filter { contact in Self.matches(filters: filters, for: contact) }
-            .compactMap { contact in
-                self.makeRecallResult(for: contact, normalizedTerms: normalizedTerms, circlesByID: circlesByID, eventsByID: eventsByID)
-            }
-            .sorted(by: Self.recallResultSort)
+    private func normalizeIdentifier(_ value: String) -> String {
+        value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
-    func recallDiagnostics(for query: ContactRecallQuery, filters: [ContactRecallFilter] = []) throws -> ContactRecallDiagnostics? {
-        let results = try fetchContacts(matching: query, filters: filters)
-        guard results.isEmpty else { return nil }
-        return ContactRecallDiagnostics(
-            normalizedQuery: query.normalizedText,
-            appliedFilters: filters,
-            emptyStateReason: .noMatches,
-            suggestedFallback: .recentPeople
-        )
+    private func normalizePhone(_ value: String) -> String {
+        value.filter(\.isNumber)
+    }
+
+    private func normalizeURL(_ value: String) -> String {
+        value
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+            .replacingOccurrences(of: "http://", with: "https://")
+            .replacingOccurrences(of: "www.", with: "")
+            .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
     }
 
     func fetchContact(id: UUID) throws -> Contact? {
@@ -679,6 +869,117 @@ final class RelationshipMemoryStore {
 
     private func save() throws {
         try context.save()
+    }
+
+    func fetchDraft(id: UUID) throws -> ContactDraft {
+        let descriptor = FetchDescriptor<ContactDraft>(predicate: #Predicate { $0.id == id })
+        guard let draft = try context.fetch(descriptor).first else {
+            throw StoreError.draftNotFound(id)
+        }
+        return draft
+    }
+
+    func fetchContacts() throws -> [Contact] {
+        let descriptor = FetchDescriptor<Contact>(sortBy: [SortDescriptor(\Contact.createdAt, order: .reverse)])
+        return try context.fetch(descriptor)
+    }
+
+    func fetchContacts(matching query: ContactRecallQuery, filters: [ContactRecallFilter] = []) throws -> [ContactRecallResult] {
+        let circlesByID = Dictionary(uniqueKeysWithValues: try fetchCircles().map { ($0.id, $0) })
+        let eventsByID = Dictionary(uniqueKeysWithValues: try fetchEvents().map { ($0.id, $0) })
+        let normalizedTerms = query.terms
+
+        return try fetchContacts()
+            .filter { contact in Self.matches(filters: filters, for: contact) }
+            .compactMap { contact in
+                self.makeRecallResult(for: contact, normalizedTerms: normalizedTerms, circlesByID: circlesByID, eventsByID: eventsByID)
+            }
+            .sorted(by: Self.recallResultSort)
+    }
+
+    func recallDiagnostics(for query: ContactRecallQuery, filters: [ContactRecallFilter] = []) throws -> ContactRecallDiagnostics? {
+        let results = try fetchContacts(matching: query, filters: filters)
+        guard results.isEmpty else { return nil }
+        return ContactRecallDiagnostics(
+            normalizedQuery: query.normalizedText,
+            appliedFilters: filters,
+            emptyStateReason: .noMatches,
+            suggestedFallback: .recentPeople
+        )
+    }
+
+    private func makeSyncQueueRecord(for contact: Contact) -> SyncQueueRecord? {
+        guard let metadata = contact.syncMetadata else { return nil }
+        let pendingAssets = contact.sourceCaptures
+            .filter { ($0.remoteAssetID ?? "").isEmpty }
+            .map {
+                SyncAssetPayload(
+                    assetID: $0.id,
+                    localReference: $0.assetReference,
+                    originalFilename: $0.originalFilename,
+                    mimeType: $0.mimeType
+                )
+            }
+
+        return SyncQueueRecord(
+            recordID: contact.id,
+            entityType: .contact,
+            pendingAssetCount: pendingAssets.count,
+            metadata: metadata,
+            assetPayloads: pendingAssets,
+            payload: SyncRecordPayload(
+                recordID: contact.id,
+                entityType: .contact,
+                displayName: contact.fullName,
+                metadata: metadata,
+                assetRemoteIDs: contact.sourceCaptures.compactMap(\.remoteAssetID)
+            )
+        )
+    }
+
+    private func makeInitialSyncMetadata(for contact: Contact) -> SyncRecordMetadata {
+        SyncRecordMetadata(
+            recordID: contact.id,
+            entityType: .contact,
+            remoteRecordID: nil,
+            state: .pendingUpload,
+            pendingAssetCount: contact.sourceCaptures.filter { ($0.remoteAssetID ?? "").isEmpty }.count,
+            lastAttemptedAt: nil,
+            lastSyncedAt: nil,
+            retryCount: 0,
+            lastFailure: nil
+        )
+    }
+
+    private func updateSyncMetadata(
+        for recordID: UUID,
+        entityType: SyncEntityType,
+        mutate: (inout SyncRecordMetadata) -> Void
+    ) throws {
+        switch entityType {
+        case .contact:
+            let contact = try requireContact(id: recordID)
+            var metadata = contact.syncMetadata ?? makeInitialSyncMetadata(for: contact)
+            metadata.pendingAssetCount = contact.sourceCaptures.filter { ($0.remoteAssetID ?? "").isEmpty }.count
+            mutate(&metadata)
+            metadata.pendingAssetCount = contact.sourceCaptures.filter { ($0.remoteAssetID ?? "").isEmpty }.count
+            contact.syncMetadata = metadata
+        case .circle, .event, .encounter, .sourceCapture:
+            break
+        }
+        try save()
+    }
+
+    func recordUploadedAsset(recordID: UUID, assetID: UUID, remoteAssetID: String) throws {
+        let contact = try requireContact(id: recordID)
+        guard let sourceCapture = contact.sourceCaptures.first(where: { $0.id == assetID }) else {
+            throw StoreError.contactNotFound(recordID)
+        }
+        sourceCapture.remoteAssetID = remoteAssetID
+        try updateSyncMetadata(for: recordID, entityType: .contact) { metadata in
+            metadata.state = .pendingUpload
+            metadata.lastFailure = nil
+        }
     }
 
     private func resolvedFullName(for draft: ContactDraft) -> String {
@@ -938,26 +1239,26 @@ final class RelationshipMemoryStore {
 
     private static func diskConfiguration(schema: Schema, resetOnLaunch: Bool) throws -> ModelConfiguration {
         let supportDirectory = try applicationSupportDirectory()
-        let storeURL = supportDirectory.appending(path: "AllMyCircles.store")
-        if resetOnLaunch, FileManager.default.fileExists(atPath: storeURL.path()) {
-            try? FileManager.default.removeItem(at: storeURL)
-            try? FileManager.default.removeItem(at: storeURL.appendingPathExtension("shm"))
-            try? FileManager.default.removeItem(at: storeURL.appendingPathExtension("wal"))
+        let directory = supportDirectory.appending(path: "RelationshipMemoryStore", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appending(path: "AllMyCircles.store")
+
+        if resetOnLaunch, FileManager.default.fileExists(atPath: url.path()) {
+            try FileManager.default.removeItem(at: url)
         }
-        return ModelConfiguration(schema: schema, url: storeURL)
+
+        return ModelConfiguration(schema: schema, url: url)
     }
 
     private static func applicationSupportDirectory() throws -> URL {
-        let url = try FileManager.default.url(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: true
-        ).appending(path: "AllMyCircles", directoryHint: .isDirectory)
-
-        if !FileManager.default.fileExists(atPath: url.path()) {
-            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        guard let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+            throw CocoaError(.fileNoSuchFile)
         }
         return url
+    }
+
+    @discardableResult
+    private func refreshMatchState(forDraftID id: UUID) throws -> DraftMatchCandidatesResult {
+        try matchCandidates(forDraftID: id)
     }
 }

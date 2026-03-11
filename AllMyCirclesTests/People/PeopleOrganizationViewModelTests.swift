@@ -82,5 +82,71 @@ final class PeopleOrganizationViewModelTests: XCTestCase {
         XCTAssertEqual(detail.encounterTimeline.count, 2)
         XCTAssertEqual(detail.encounterTimeline.first?.eventName, "Coffee Follow-up")
         XCTAssertEqual(detail.encounterTimeline.last?.linkedEventName, "Founder Dinner")
+        XCTAssertEqual(detail.encounterTimeline.first?.sourceLabels, ["Quick Add"])
+        XCTAssertEqual(detail.sourceCaptureSummaries.map(\.label), ["Quick Add"])
+        XCTAssertNil(detail.mergeOutcomeSummary)
+    }
+
+    func testMergedDetailProjectsAllSavedSourceCapturesAndMergeOutcomeSummary() throws {
+        let store = try RelationshipMemoryStore(inMemory: true)
+
+        let existingDraft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Jordan Lee",
+            emailAddress: "jordan@northstarlabs.com",
+            encounterDrafts: [
+                EncounterDraft(
+                    occurredAt: Date(timeIntervalSince1970: 1_700_900_000),
+                    locationName: "Mission Cafe",
+                    eventName: "Coffee",
+                    notes: "Original meeting"
+                )
+            ],
+            sourceCaptures: [
+                SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "seed-jordan")
+            ]
+        )
+        let existingContact = try store.finalizeDraft(id: existingDraft.id)
+
+        let importedDraft = try store.createDraft(
+            captureEntryPoint: .emailSignature,
+            processingState: .readyForReview,
+            fullName: "Jordan Lee",
+            emailAddress: "jordan@northstarlabs.com",
+            encounterDrafts: [
+                EncounterDraft(
+                    occurredAt: Date(timeIntervalSince1970: 1_701_100_000),
+                    locationName: "Pier 48",
+                    eventName: "Founder Dinner",
+                    notes: "New encounter from import"
+                )
+            ],
+            sourceCaptures: [
+                SourceCaptureDraft(
+                    captureKind: .emailSignatureText,
+                    assetReference: "email-signature://inline",
+                    originalFilename: "email-signature.txt",
+                    mimeType: "text/plain",
+                    extractedText: "Jordan Lee\nFounder, Northstar Labs\njordan@northstarlabs.com",
+                    confidenceScore: 0.78,
+                    importErrorCode: nil
+                )
+            ]
+        )
+
+        _ = try store.finalizeDraft(id: importedDraft.id)
+
+        let viewModel = PeopleOrganizationViewModel(store: store)
+        try viewModel.refresh()
+
+        let detail = try XCTUnwrap(viewModel.personDetail(for: existingContact.id))
+        XCTAssertEqual(detail.encounterTimeline.count, 2)
+        XCTAssertEqual(detail.encounterTimeline.first?.sourceLabels, ["Email Signature", "Quick Add"])
+        XCTAssertEqual(detail.encounterTimeline.last?.sourceLabels, ["Email Signature", "Quick Add"])
+        XCTAssertEqual(detail.sourceCaptureSummaries.map(\.label), ["Email Signature", "Quick Add"])
+        XCTAssertEqual(detail.sourceCaptureSummaries.map(\.originalFilename), ["email-signature.txt", "seed-jordan"])
+        XCTAssertEqual(detail.sourceCaptureSummaries.first?.confidenceSummary, "Confidence 78%")
+        XCTAssertEqual(detail.mergeOutcomeSummary?.outcomeLabel, "Merged into existing person")
     }
 }

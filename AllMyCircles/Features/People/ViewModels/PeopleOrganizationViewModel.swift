@@ -25,6 +25,22 @@ struct EncounterTimelineEntry: Equatable, Identifiable {
     let linkedEventName: String?
     let notes: String
     let sourceLabel: String?
+    let sourceLabels: [String]
+}
+
+struct SourceCaptureSummary: Equatable, Identifiable {
+    let id: UUID
+    let createdAt: Date
+    let label: String
+    let originalFilename: String
+    let confidenceSummary: String?
+    let diagnosticsSummary: String?
+}
+
+struct MergeOutcomeSummary: Equatable {
+    let title: String
+    let message: String
+    let outcomeLabel: String
 }
 
 struct CircleMembershipOption: Equatable, Identifiable {
@@ -39,6 +55,8 @@ struct PersonDetailSnapshot: Equatable {
     let circleNames: [String]
     let encounterTimeline: [EncounterTimelineEntry]
     let sourceCaptures: [SourceCapture]
+    let sourceCaptureSummaries: [SourceCaptureSummary]
+    let mergeOutcomeSummary: MergeOutcomeSummary?
     let membershipOptions: [CircleMembershipOption]
 }
 
@@ -213,7 +231,8 @@ final class PeopleOrganizationViewModel {
             .filter(\.isMember)
             .map(\.name)
 
-        let sourceLabel = contact.sourceCaptures.first.map(sourceLabel(for:))
+        let sortedSourceCaptures = contact.sourceCaptures.sorted { $0.createdAt > $1.createdAt }
+        let allSourceLabels = Array(NSOrderedSet(array: sortedSourceCaptures.map(sourceLabel(for:)))) as? [String] ?? []
         let encounterTimeline = contact.encounters
             .sorted(by: encounterSort)
             .map {
@@ -224,7 +243,8 @@ final class PeopleOrganizationViewModel {
                     eventName: $0.eventName,
                     linkedEventName: $0.eventRecord?.name,
                     notes: $0.notes,
-                    sourceLabel: sourceLabel
+                    sourceLabel: allSourceLabels.first,
+                    sourceLabels: allSourceLabels
                 )
             }
 
@@ -232,7 +252,9 @@ final class PeopleOrganizationViewModel {
             contact: contact,
             circleNames: circleNames,
             encounterTimeline: encounterTimeline,
-            sourceCaptures: contact.sourceCaptures.sorted { $0.createdAt > $1.createdAt },
+            sourceCaptures: sortedSourceCaptures,
+            sourceCaptureSummaries: sortedSourceCaptures.map(makeSourceCaptureSummary(for:)),
+            mergeOutcomeSummary: makeMergeOutcomeSummary(for: contact),
             membershipOptions: membershipOptions
         )
     }
@@ -252,6 +274,55 @@ final class PeopleOrganizationViewModel {
         case .phoneContactCard:
             return "Phone Contact"
         }
+    }
+
+    private func makeSourceCaptureSummary(for capture: SourceCapture) -> SourceCaptureSummary {
+        SourceCaptureSummary(
+            id: capture.id,
+            createdAt: capture.createdAt,
+            label: sourceLabel(for: capture),
+            originalFilename: capture.originalFilename,
+            confidenceSummary: confidenceSummary(for: capture),
+            diagnosticsSummary: diagnosticsSummary(for: capture)
+        )
+    }
+
+    private func makeMergeOutcomeSummary(for contact: Contact) -> MergeOutcomeSummary? {
+        guard let diagnostics = contact.mergeDiagnostics else { return nil }
+
+        switch diagnostics.outcome {
+        case .mergedIntoExisting:
+            return MergeOutcomeSummary(
+                title: "Merge outcome",
+                message: "This saved memory merged a new draft into an existing person, preserving prior encounters and source captures.",
+                outcomeLabel: "Merged into existing person"
+            )
+        case .keptSeparate:
+            return MergeOutcomeSummary(
+                title: "Save outcome",
+                message: "This saved memory stayed separate even though a candidate match was considered during review.",
+                outcomeLabel: "Kept as separate person"
+            )
+        case .none:
+            return nil
+        }
+    }
+
+    private func confidenceSummary(for capture: SourceCapture) -> String? {
+        guard let confidenceScore = capture.confidenceScore else { return nil }
+        let percent = Int((confidenceScore * 100).rounded())
+        return "Confidence \(percent)%"
+    }
+
+    private func diagnosticsSummary(for capture: SourceCapture) -> String? {
+        if let importErrorCode = capture.importErrorCode,
+           importErrorCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
+            return "Import issue: \(importErrorCode)"
+        }
+
+        let diagnostics = capture.importDiagnostics.map { $0.rawValue.replacingOccurrences(of: "_", with: " ") }
+        guard diagnostics.isEmpty == false else { return nil }
+        return diagnostics.joined(separator: ", ")
     }
 
     private func encounterSort(lhs: Encounter, rhs: Encounter) -> Bool {

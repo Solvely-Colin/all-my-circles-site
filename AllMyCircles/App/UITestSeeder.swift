@@ -11,6 +11,8 @@ enum UITestSeeder {
             try seedCirclesAndHistory(into: store)
         case .contextualRecall:
             try seedContextualRecall(into: store)
+        case .ambiguousMatchReview:
+            try seedAmbiguousMatchReview(into: store)
         case .syncLocalOnly:
             try seedSyncLocalOnly(into: store)
         case .syncHealthy:
@@ -168,6 +170,49 @@ enum UITestSeeder {
             eventName: "Climate Breakfast",
             notes: "Community climate planning"
         )
+    }
+
+    private static func seedAmbiguousMatchReview(into store: RelationshipMemoryStore) throws {
+        for (index, location) in ["Pier 48", "Mission Cafe"].enumerated() {
+            let draft = try store.createDraft(
+                captureEntryPoint: .quickAdd,
+                processingState: .readyForReview,
+                fullName: "Alex Rivera",
+                organizationName: "Northstar Labs",
+                encounterDrafts: [
+                    EncounterDraft(
+                        occurredAt: Date(timeIntervalSince1970: 1_701_600_000 + Double(index * 1000)),
+                        locationName: location,
+                        eventName: "Founder Dinner",
+                        notes: "Seeded ambiguous match \(index)"
+                    )
+                ],
+                sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "ambiguous-\(index)")]
+            )
+            _ = try store.finalizeDraft(id: draft.id)
+        }
+
+        let importedDraft = try store.createDraft(
+            captureEntryPoint: .linkedInURL,
+            processingState: .readyForReview,
+            fullName: "Alex Rivera",
+            organizationName: "Northstar Labs",
+            linkedInURL: "https://www.linkedin.com/in/alexrivera",
+            importProvenance: .linkedInURL,
+            importRawSourceText: "https://www.linkedin.com/in/alexrivera",
+            importRawSourceReference: "linkedin.com/in/alexrivera",
+            importConfidenceScore: 0.91,
+            encounterDrafts: [
+                EncounterDraft(
+                    occurredAt: Date(timeIntervalSince1970: 1_701_610_000),
+                    locationName: "Downtown Hotel",
+                    eventName: "Founder Dinner",
+                    notes: "Met through Morgan"
+                )
+            ],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .linkedInProfileURL, originalFilename: "linkedin-url")]
+        )
+        _ = try store.matchCandidates(forDraftID: importedDraft.id)
     }
 
     private static func seedSyncLocalOnly(into store: RelationshipMemoryStore) throws {

@@ -94,6 +94,95 @@ final class CaptureFlowAdditionalSourcesTests: XCTestCase {
         XCTAssertEqual(viewModel.diagnostics.validationFailures, [.missingEncounterContext])
         XCTAssertEqual(viewModel.diagnostics.phases, ["draftCreated", "importNormalized", "validationBlocked"])
     }
+
+    func testImportedDraftLoadsPersistedMatchCandidatesAndExplicitKeepSeparateDecision() throws {
+        let store = try RelationshipMemoryStore(inMemory: true)
+        let existingDraft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Jordan Lee",
+            emailAddress: "jordan@northstarlabs.com",
+            encounterDrafts: [EncounterDraft(locationName: "Pier 48", eventName: "Founder Dinner")],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "seed-jordan")]
+        )
+        _ = try store.finalizeDraft(id: existingDraft.id)
+
+        let viewModel = CaptureFlowViewModel(
+            store: store,
+            sourceAssetStore: TestSourceAssetStore(),
+            textExtractionService: FixtureTextExtractionService(fixtureDirectory: URL(fileURLWithPath: NSTemporaryDirectory()))
+        )
+
+        try startEmailSignatureImport(
+            on: viewModel,
+            signature: """
+            Jordan Lee
+            Founder, Northstar Labs
+            jordan@northstarlabs.com
+            linkedin.com/in/jordanlee
+            """
+        )
+
+        let draft = try XCTUnwrap(viewModel.currentDraft)
+        XCTAssertEqual(draft.matchCandidates.count, 1)
+        XCTAssertEqual(draft.matchCandidates.first?.contactID, existingDraft.id)
+        XCTAssertEqual(draft.matchCandidates.first?.confidenceBand, .high)
+        XCTAssertEqual(draft.matchDecision, .mergeIntoExisting(contactID: existingDraft.id))
+        XCTAssertEqual(viewModel.matchCandidates.count, 1)
+        XCTAssertEqual(viewModel.matchCandidates.first?.contactID, existingDraft.id)
+        XCTAssertEqual(viewModel.selectedMatchDecision, .mergeIntoExisting(contactID: existingDraft.id))
+        XCTAssertEqual(viewModel.matchAttentionState, .autoMergeReady)
+        XCTAssertEqual(viewModel.matchReviewState, .autoMergeEligible)
+        XCTAssertTrue(viewModel.availableMatchDecisions.contains(.keepSeparate))
+    }
+
+    func testAmbiguousImportedDraftBlocksFinalizeUntilUserChoosesMergeOrKeepSeparate() throws {
+        let store = try RelationshipMemoryStore(inMemory: true)
+        for (index, location) in ["Pier 48", "Mission Cafe"].enumerated() {
+            let draft = try store.createDraft(
+                captureEntryPoint: .quickAdd,
+                processingState: .readyForReview,
+                fullName: "Alex Rivera",
+                organizationName: "Northstar Labs",
+                encounterDrafts: [EncounterDraft(locationName: location, eventName: "Founder Dinner")],
+                sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "alex-\(index)")]
+            )
+            _ = try store.finalizeDraft(id: draft.id)
+        }
+
+        let viewModel = CaptureFlowViewModel(
+            store: store,
+            sourceAssetStore: TestSourceAssetStore(),
+            textExtractionService: FixtureTextExtractionService(fixtureDirectory: URL(fileURLWithPath: NSTemporaryDirectory()))
+        )
+
+        try startLinkedInImport(on: viewModel, url: "linkedin.com/in/alexrivera")
+        try viewModel.updateEncounter(occurredAt: nil, eventName: "Founder Dinner", locationName: "Downtown Hotel", notes: "Met through Morgan")
+
+        XCTAssertThrowsError(try viewModel.finalizeCurrentDraft()) { error in
+            guard case let RelationshipMemoryStore.StoreError.finalizeBlocked(failures) = error else {
+                return XCTFail("Expected finalizeBlocked, got \(error)")
+            }
+            XCTAssertEqual(failures, [.ambiguousMatchDecisionRequired])
+        }
+
+        let draft = try XCTUnwrap(viewModel.currentDraft)
+        XCTAssertEqual(draft.matchAttentionState, .ambiguousCandidates)
+        XCTAssertEqual(draft.matchDecision, .undecided)
+        XCTAssertEqual(viewModel.matchCandidates.count, 2)
+        XCTAssertEqual(viewModel.selectedMatchDecision, .undecided)
+        XCTAssertEqual(viewModel.matchAttentionState, .ambiguousCandidates)
+        XCTAssertEqual(viewModel.diagnostics.lastErrorCode, "ambiguousMatchDecisionRequired")
+        XCTAssertEqual(viewModel.matchReviewState, .needsDecision)
+
+        let mergeCandidateID = try XCTUnwrap(viewModel.matchCandidates.first?.contactID)
+        try viewModel.selectMatchDecision(.mergeIntoExisting(contactID: mergeCandidateID))
+        XCTAssertEqual(viewModel.selectedMatchDecision, .mergeIntoExisting(contactID: mergeCandidateID))
+
+        try viewModel.selectMatchDecision(.keepSeparate)
+        XCTAssertEqual(viewModel.selectedMatchDecision, .keepSeparate)
+        XCTAssertEqual(try XCTUnwrap(viewModel.currentDraft).matchDecision, .keepSeparate)
+    }
 }
 
 @MainActor

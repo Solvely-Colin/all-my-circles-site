@@ -37,6 +37,11 @@ final class CaptureFlowViewModel {
     private(set) var diagnostics = CaptureFlowDiagnostics()
     private(set) var savedContacts: [Contact] = []
     private(set) var finalizedContact: Contact?
+    private(set) var matchReviewState: DraftMatchReviewState = .noCandidates
+    private(set) var availableMatchDecisions: [DraftMatchDecision] = []
+    private(set) var matchCandidates: [ContactMatchCandidateSummary] = []
+    private(set) var selectedMatchDecision: DraftMatchDecision = .undecided
+    private(set) var matchAttentionState: DraftMatchAttentionState = .none
 
     init(
         store: RelationshipMemoryStore,
@@ -59,8 +64,14 @@ final class CaptureFlowViewModel {
         currentDraft = try store.loadUnfinishedDrafts().first
         if let currentDraft {
             syncDiagnosticsFromDraft(currentDraft)
+            try refreshMatchSurface(for: currentDraft.id)
         } else {
             diagnostics = CaptureFlowDiagnostics()
+            matchReviewState = .noCandidates
+            availableMatchDecisions = []
+            matchCandidates = []
+            selectedMatchDecision = .undecided
+            matchAttentionState = .none
         }
     }
 
@@ -93,6 +104,7 @@ final class CaptureFlowViewModel {
         finalizedContact = nil
         diagnostics.phases = ["draftCreated"]
         updateValidationSurface(for: draft)
+        try refreshMatchSurface(for: draft.id)
     }
 
     func startScanImport(entryPoint: CaptureEntryPoint, suggestedFilename: String? = nil) async throws {
@@ -151,6 +163,7 @@ final class CaptureFlowViewModel {
             currentDraft = updatedDraft
             diagnostics.phases.append("ocrCompleted")
             updateValidationSurface(for: updatedDraft)
+            try refreshMatchSurface(for: updatedDraft.id)
         } catch {
             let failedDraft = try store.updateDraft(
                 id: draft.id,
@@ -161,6 +174,7 @@ final class CaptureFlowViewModel {
             )
             currentDraft = failedDraft
             syncDiagnosticsFromDraft(failedDraft)
+            try refreshMatchSurface(for: failedDraft.id)
             throw error
         }
     }
@@ -191,6 +205,7 @@ final class CaptureFlowViewModel {
         )
         self.currentDraft = updatedDraft
         updateValidationSurface(for: updatedDraft)
+        try refreshMatchSurface(for: updatedDraft.id)
     }
 
     func updateEncounter(
@@ -209,9 +224,10 @@ final class CaptureFlowViewModel {
         encounter.locationName = locationName
         encounter.notes = notes
         currentDraft.markUpdated()
-        let refreshedDraft = try store.fetchDraft(id: currentDraft.id)
+        let refreshedDraft = try store.updateDraft(id: currentDraft.id)
         self.currentDraft = refreshedDraft
         updateValidationSurface(for: refreshedDraft)
+        try refreshMatchSurface(for: refreshedDraft.id)
     }
 
     func finalizeCurrentDraft() throws {
@@ -223,18 +239,25 @@ final class CaptureFlowViewModel {
             self.currentDraft = nil
             diagnostics.phases.append("finalized")
             diagnostics.validationFailures = []
+            matchReviewState = .noCandidates
+            availableMatchDecisions = []
+            matchCandidates = []
+            selectedMatchDecision = .undecided
+            matchAttentionState = .none
         } catch let error as RelationshipMemoryStore.StoreError {
             switch error {
             case let .finalizeBlocked(failures):
                 let refreshedDraft = try store.fetchDraft(id: currentDraft.id)
                 self.currentDraft = refreshedDraft
                 diagnostics.validationFailures = failures
-                diagnostics.lastErrorCode = "finalizeBlocked"
+                diagnostics.lastErrorCode = failures.first?.rawValue ?? "finalizeBlocked"
                 diagnostics.lastErrorMessage = failures.map(\.description).joined(separator: " ")
                 diagnostics.lastErrorAt = .now
                 if !diagnostics.phases.contains("validationBlocked") {
                     diagnostics.phases.append("validationBlocked")
                 }
+                try refreshMatchSurface(for: currentDraft.id)
+                throw error
             case .draftNotFound, .contactNotFound, .circleNotFound, .eventNotFound, .encounterNotFound:
                 throw error
             }
@@ -249,6 +272,11 @@ final class CaptureFlowViewModel {
         guard let currentDraft else { return }
         try store.deleteDraft(id: currentDraft.id)
         self.currentDraft = nil
+        matchReviewState = .noCandidates
+        availableMatchDecisions = []
+        matchCandidates = []
+        selectedMatchDecision = .undecided
+        matchAttentionState = .none
     }
 
     private func updateValidationSurface(for draft: ContactDraft) {
@@ -294,6 +322,24 @@ final class CaptureFlowViewModel {
         diagnostics.phases = phases
     }
 
+    private func refreshMatchSurface(for draftID: UUID) throws {
+        let result = try store.matchCandidates(forDraftID: draftID)
+        let refreshedDraft = try store.fetchDraft(id: draftID)
+        currentDraft = refreshedDraft
+        matchReviewState = result.reviewState
+        availableMatchDecisions = result.availableDecisions
+        matchCandidates = refreshedDraft.matchCandidates
+        selectedMatchDecision = refreshedDraft.matchDecision
+        matchAttentionState = refreshedDraft.matchAttentionState
+        updateValidationSurface(for: refreshedDraft)
+    }
+
+    func selectMatchDecision(_ decision: DraftMatchDecision) throws {
+        guard let draftID = currentDraft?.id else { return }
+        try store.setMatchDecision(decision, forDraftID: draftID)
+        try refreshMatchSurface(for: draftID)
+    }
+
     func startEmailSignatureImport(signature: String) throws {
         try discardCurrentDraftIfNeeded()
         let result = EmailSignatureImportService().normalize(signature: signature)
@@ -333,11 +379,13 @@ final class CaptureFlowViewModel {
         finalizedContact = nil
         diagnostics = CaptureFlowDiagnostics(phases: ["draftCreated", "importNormalized"])
         updateValidationSurface(for: draft)
+        try refreshMatchSurface(for: draft.id)
     }
 
     func startLinkedInImport(url: String) throws {
         try discardCurrentDraftIfNeeded()
         let service = LinkedInImportService()
+
         if let result = service.normalize(rawURL: url) {
             let sourceCapture = SourceCaptureDraft(
                 captureKind: .linkedInProfileURL,
@@ -367,6 +415,7 @@ final class CaptureFlowViewModel {
             finalizedContact = nil
             diagnostics = CaptureFlowDiagnostics(phases: ["draftCreated", "importNormalized"])
             updateValidationSurface(for: draft)
+            try refreshMatchSurface(for: draft.id)
             return
         }
 
@@ -403,6 +452,7 @@ final class CaptureFlowViewModel {
             lastErrorAt: .now
         )
         updateValidationSurface(for: draft)
+        try refreshMatchSurface(for: draft.id)
         struct LinkedInImportError: Error {}
         throw LinkedInImportError()
     }
@@ -447,6 +497,7 @@ final class CaptureFlowViewModel {
         finalizedContact = nil
         diagnostics = CaptureFlowDiagnostics(phases: ["draftCreated", "importNormalized"])
         updateValidationSurface(for: draft)
+        try refreshMatchSurface(for: draft.id)
     }
 
     private func sourceCaptureKind(for entryPoint: CaptureEntryPoint) -> SourceCaptureKind {

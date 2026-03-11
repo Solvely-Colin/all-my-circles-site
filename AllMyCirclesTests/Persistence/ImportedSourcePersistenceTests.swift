@@ -120,6 +120,99 @@ final class ImportedSourcePersistenceTests: XCTestCase {
         XCTAssertEqual(blockedDraft.sourceCaptures.first?.captureKind, .phoneContactCard)
         XCTAssertEqual(blockedDraft.sourceCaptures.first?.assetReference, "contacts://contact-42")
     }
+
+    func testHighConfidenceImportedDraftMergesIntoExistingContactAndAppendsEncounterAndSourceHistory() throws {
+        let store = try RelationshipMemoryStore(inMemory: true)
+        let existingDraft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Jordan Lee",
+            emailAddress: "jordan@northstarlabs.com",
+            encounterDrafts: [
+                EncounterDraft(
+                    occurredAt: Date(timeIntervalSince1970: 1_700_900_000),
+                    locationName: "Mission Cafe",
+                    eventName: "Coffee",
+                    notes: "Original meeting"
+                )
+            ],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "seed-jordan")]
+        )
+        let existingContact = try store.finalizeDraft(id: existingDraft.id)
+
+        let importedDraft = try store.createDraft(
+            captureEntryPoint: .emailSignature,
+            processingState: .readyForReview,
+            fullName: "Jordan Lee",
+            emailAddress: "jordan@northstarlabs.com",
+            encounterDrafts: [
+                EncounterDraft(
+                    occurredAt: Date(timeIntervalSince1970: 1_701_100_000),
+                    locationName: "Pier 48",
+                    eventName: "Founder Dinner",
+                    notes: "New encounter from import"
+                )
+            ],
+            sourceCaptures: [
+                SourceCaptureDraft(
+                    captureKind: .emailSignatureText,
+                    assetReference: "email-signature://inline",
+                    originalFilename: "email-signature.txt",
+                    mimeType: "text/plain",
+                    extractedText: "Jordan Lee\nFounder, Northstar Labs\njordan@northstarlabs.com",
+                    confidenceScore: 0.78,
+                    importErrorCode: nil
+                )
+            ]
+        )
+
+        let mergedContact = try store.finalizeDraft(id: importedDraft.id)
+        let persistedContact = try XCTUnwrap(store.fetchContact(id: existingContact.id))
+
+        XCTAssertEqual(mergedContact.id, existingContact.id)
+        XCTAssertEqual(persistedContact.encounters.count, 2)
+        XCTAssertEqual(persistedContact.sourceCaptures.count, 2)
+        XCTAssertTrue(persistedContact.encounters.contains { $0.locationName == "Pier 48" && $0.eventName == "Founder Dinner" })
+        XCTAssertTrue(persistedContact.sourceCaptures.contains { $0.captureKind == .emailSignatureText })
+        XCTAssertEqual(persistedContact.sourceCaptures.sorted { $0.createdAt > $1.createdAt }.map(importedSourceLabel(for:)), ["Email Signature", "Quick Add"])
+        XCTAssertEqual(persistedContact.mergeDiagnostics?.outcome, .mergedIntoExisting)
+        XCTAssertEqual(persistedContact.mergeDiagnostics?.mergedDraftID, importedDraft.id)
+        XCTAssertEqual(persistedContact.mergeDiagnostics?.matchedContactID, existingContact.id)
+    }
+
+    func testKeepSeparateDecisionCreatesNewContactEvenWhenStrongCandidateExists() throws {
+        let store = try RelationshipMemoryStore(inMemory: true)
+        let existingDraft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Priya Shah",
+            emailAddress: "priya@atlas.bio",
+            encounterDrafts: [EncounterDraft(locationName: "Pier 48", eventName: "Health Jam")],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "seed-priya")]
+        )
+        let existingContact = try store.finalizeDraft(id: existingDraft.id)
+
+        let importedDraft = try store.createDraft(
+            captureEntryPoint: .phoneContact,
+            processingState: .readyForReview,
+            fullName: "Priya Shah",
+            emailAddress: "priya@atlas.bio",
+            phoneNumber: "+1 415 555 0100",
+            encounterDrafts: [EncounterDraft(locationName: "Pier 48", eventName: "Health Jam")],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .phoneContactCard, originalFilename: "contact-42")]
+        )
+        try store.setMatchDecision(.keepSeparate, forDraftID: importedDraft.id)
+
+        let newContact = try store.finalizeDraft(id: importedDraft.id)
+        let contacts = try store.fetchContacts()
+
+        XCTAssertEqual(contacts.count, 2)
+        XCTAssertEqual(existingContact.id, existingDraft.id)
+        XCTAssertNotEqual(newContact.id, existingContact.id)
+        XCTAssertEqual(newContact.fullName, "Priya Shah")
+        XCTAssertEqual(newContact.sourceCaptures.count, 1)
+        XCTAssertEqual(newContact.mergeDiagnostics?.outcome, .keptSeparate)
+    }
 }
 
 private func importedSourceLabel(for source: SourceCapture) -> String {

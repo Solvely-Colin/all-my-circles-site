@@ -49,7 +49,7 @@ This milestone is complete only when all are true:
 
 ## Slices
 
-- [ ] **S01: iPhone capture and offline draft loop** `risk:high` `depends:[]`
+- [x] **S01: iPhone capture and offline draft loop** `risk:high` `depends:[]`
   > After this: the iPhone app can create local-first contacts from card, badge, and quick-add flows, preserve source captures and encounter drafts offline, and let the user review before save.
 - [ ] **S02: Relationship memory model and circles** `risk:high` `depends:[S01]`
   > After this: saved people appear as contacts with encounter history, event context, and circles that feel like a primary organizing layer in the app.

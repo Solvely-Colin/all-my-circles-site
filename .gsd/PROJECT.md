@@ -10,7 +10,7 @@ Help users capture people they meet, preserve encounter context, and reliably re
 
 ## Current State
 
-The repository currently contains product-definition artifacts: `PRODUCT_PRD.md`, `DESIGN_DIRECTION.md`, a static prototype, and exploratory screens. There is no app, web app, backend, sync system, or billing implementation yet.
+The repository now contains a real SwiftUI iPhone app for the S01 capture loop. Users can create local-first relationship drafts from quick add, business card fixtures, and event badge fixtures; review and edit extracted identity/encounter fields with visible confidence and validation blockers; recover unfinished drafts after relaunch; and finalize into local `Contact`, `Encounter`, and `SourceCapture` records shown in a minimal People list/detail flow. Web companion, backend sync, circles, and contextual recall are not implemented yet.
 
 ## Architecture / Key Patterns
 

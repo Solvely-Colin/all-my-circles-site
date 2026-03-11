@@ -1,0 +1,352 @@
+import SwiftUI
+
+struct DraftReviewView: View {
+    @Bindable var viewModel: CaptureFlowViewModel
+
+    @State private var fullName = ""
+    @State private var givenName = ""
+    @State private var familyName = ""
+    @State private var organizationName = ""
+    @State private var roleTitle = ""
+    @State private var emailAddress = ""
+    @State private var phoneNumber = ""
+    @State private var linkedInURL = ""
+    @State private var personNotes = ""
+    @State private var eventName = ""
+    @State private var locationName = ""
+    @State private var encounterNotes = ""
+    @State private var occurredAt = Date()
+    @State private var usesOccurredAt = false
+    @State private var inlineError: String?
+
+    var body: some View {
+        Group {
+            if let draft = viewModel.currentDraft {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        header(for: draft)
+                        ValidationStatusCard(
+                            processingState: draft.processingState,
+                            validationResult: viewModel.draftValidationResult ?? DraftValidationResult(failures: []),
+                            lastProcessingErrorCode: draft.lastProcessingErrorCode,
+                            lastProcessingErrorMessage: draft.lastProcessingErrorMessage,
+                            lastProcessingErrorAt: draft.lastProcessingErrorAt
+                        )
+
+                        identitySection(draft: draft)
+                        encounterSection(draft: draft)
+                        sourceSection(draft: draft)
+                        diagnosticsSection
+                        finalizeSection(draft: draft)
+                    }
+                    .padding()
+                }
+                .navigationTitle("Review Draft")
+                .navigationBarTitleDisplayMode(.inline)
+                .onAppear { loadForm(from: draft) }
+                .onChange(of: draft.updatedAt) { _, _ in loadForm(from: draft) }
+            } else {
+                ContentUnavailableView("No draft to review", systemImage: "square.and.pencil", description: Text("Start a capture or recover an unfinished draft."))
+                    .navigationTitle("Review Draft")
+            }
+        }
+    }
+
+    private func header(for draft: ContactDraft) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(displayName(for: draft))
+                .font(.title2.bold())
+                .accessibilityIdentifier("draftReviewTitle")
+            Text(displayName(for: draft))
+                .font(.headline)
+                .hidden()
+                .accessibilityIdentifier("draftReviewResolvedName")
+            Text("Entry point: \(draft.captureEntryPoint.rawValue)")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                Text("State: \(draft.processingState.rawValue)")
+                    .accessibilityIdentifier("draftReviewProcessingState")
+                if let confidence = draft.confidenceScore {
+                    Text("Confidence: \(confidence.formatted(.percent.precision(.fractionLength(0))))")
+                        .accessibilityIdentifier("draftReviewOverallConfidence")
+                }
+            }
+            .font(.footnote.weight(.medium))
+        }
+    }
+
+    private func identitySection(draft: ContactDraft) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Identity")
+                .font(.headline)
+
+            ConfidenceFieldRow(
+                title: "Full name",
+                text: $fullName,
+                confidence: draft.confidenceScore,
+                prompt: "Add full name",
+                accessibilityIdentifier: "draftFullNameField"
+            )
+            .onChange(of: fullName) { _, _ in saveIdentity() }
+
+            ConfidenceFieldRow(
+                title: "Given name",
+                text: $givenName,
+                confidence: draft.confidenceScore,
+                prompt: "Add given name",
+                accessibilityIdentifier: "draftGivenNameField"
+            )
+            .onChange(of: givenName) { _, _ in saveIdentity() }
+
+            ConfidenceFieldRow(
+                title: "Family name",
+                text: $familyName,
+                confidence: draft.confidenceScore,
+                prompt: "Add family name",
+                accessibilityIdentifier: "draftFamilyNameField"
+            )
+            .onChange(of: familyName) { _, _ in saveIdentity() }
+
+            ConfidenceFieldRow(
+                title: "Organization",
+                text: $organizationName,
+                confidence: draft.confidenceScore,
+                prompt: "Company or team",
+                accessibilityIdentifier: "draftOrganizationField"
+            )
+            .onChange(of: organizationName) { _, _ in saveIdentity() }
+
+            ConfidenceFieldRow(
+                title: "Role",
+                text: $roleTitle,
+                confidence: draft.confidenceScore,
+                prompt: "Role or title",
+                accessibilityIdentifier: "draftRoleField"
+            )
+            .onChange(of: roleTitle) { _, _ in saveIdentity() }
+
+            ConfidenceFieldRow(
+                title: "Email",
+                text: $emailAddress,
+                confidence: draft.confidenceScore,
+                prompt: "name@example.com",
+                keyboardType: .emailAddress,
+                textInputAutocapitalization: .never,
+                textContentType: .emailAddress,
+                accessibilityIdentifier: "draftEmailField"
+            )
+            .onChange(of: emailAddress) { _, _ in saveIdentity() }
+
+            ConfidenceFieldRow(
+                title: "Phone",
+                text: $phoneNumber,
+                confidence: draft.confidenceScore,
+                prompt: "Phone number",
+                keyboardType: .phonePad,
+                textInputAutocapitalization: .never,
+                textContentType: .telephoneNumber,
+                accessibilityIdentifier: "draftPhoneField"
+            )
+            .onChange(of: phoneNumber) { _, _ in saveIdentity() }
+
+            ConfidenceFieldRow(
+                title: "LinkedIn",
+                text: $linkedInURL,
+                confidence: draft.confidenceScore,
+                prompt: "linkedin.com/in/...",
+                keyboardType: .URL,
+                textInputAutocapitalization: .never,
+                textContentType: .URL,
+                accessibilityIdentifier: "draftLinkedInField"
+            )
+            .onChange(of: linkedInURL) { _, _ in saveIdentity() }
+
+            ConfidenceFieldRow(
+                title: "Notes",
+                text: $personNotes,
+                confidence: nil,
+                prompt: "Add person notes",
+                axis: .vertical,
+                accessibilityIdentifier: "draftNotesField"
+            )
+            .onChange(of: personNotes) { _, _ in saveIdentity() }
+        }
+    }
+
+    private func encounterSection(draft: ContactDraft) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Encounter context")
+                .font(.headline)
+
+            ConfidenceFieldRow(
+                title: "Event",
+                text: $eventName,
+                confidence: draft.encounterDrafts.first?.confidenceScore,
+                prompt: "Where did you meet?",
+                accessibilityIdentifier: "draftEventField"
+            )
+            .onChange(of: eventName) { _, _ in saveEncounter() }
+
+            ConfidenceFieldRow(
+                title: "Location",
+                text: $locationName,
+                confidence: draft.encounterDrafts.first?.confidenceScore,
+                prompt: "Venue or city",
+                accessibilityIdentifier: "draftLocationField"
+            )
+            .onChange(of: locationName) { _, _ in saveEncounter() }
+
+            ConfidenceFieldRow(
+                title: "Encounter notes",
+                text: $encounterNotes,
+                confidence: draft.encounterDrafts.first?.confidenceScore,
+                prompt: "Why this matters",
+                axis: .vertical,
+                accessibilityIdentifier: "draftEncounterNotesField"
+            )
+            .onChange(of: encounterNotes) { _, _ in saveEncounter() }
+
+            Toggle("Remember when you met", isOn: $usesOccurredAt)
+                .accessibilityIdentifier("draftOccurredAtToggle")
+                .onChange(of: usesOccurredAt) { _, enabled in
+                    if !enabled { occurredAt = Date() }
+                    saveEncounter()
+                }
+
+            if usesOccurredAt {
+                DatePicker("Met on", selection: $occurredAt, displayedComponents: .date)
+                    .accessibilityIdentifier("draftOccurredAtPicker")
+                    .onChange(of: occurredAt) { _, _ in saveEncounter() }
+            }
+        }
+    }
+
+    private func sourceSection(draft: ContactDraft) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Capture source")
+                .font(.headline)
+            if let source = draft.sourceCaptures.first {
+                Text(source.originalFilename.isEmpty ? source.captureKind.rawValue : source.originalFilename)
+                    .font(.subheadline.weight(.medium))
+                if !source.assetReference.isEmpty {
+                    Text(source.assetReference)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                }
+                if !source.extractedText.isEmpty {
+                    Text(source.extractedText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(4)
+                }
+            }
+        }
+    }
+
+    private var diagnosticsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Diagnostics")
+                .font(.headline)
+            Text(viewModel.diagnostics.phases.joined(separator: " → "))
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("draftReviewDiagnosticsPhases")
+        }
+    }
+
+    private func finalizeSection(draft: ContactDraft) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button {
+                do {
+                    try viewModel.finalizeCurrentDraft()
+                    inlineError = nil
+                } catch {
+                    inlineError = String(describing: error)
+                }
+            } label: {
+                Text(viewModel.draftValidationResult?.isValid == true ? "Save Person" : "Complete required fields to save")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(viewModel.draftValidationResult?.isValid != true)
+            .accessibilityIdentifier("draftFinalizeButton")
+
+            if let inlineError {
+                Text(inlineError)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
+
+            if draft.processingState == .blocked {
+                Text("This draft stays local until the missing requirements are filled in.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func loadForm(from draft: ContactDraft) {
+        guard fullName != draft.fullName || givenName != draft.givenName || familyName != draft.familyName || organizationName != draft.organizationName || roleTitle != draft.roleTitle || emailAddress != draft.emailAddress || phoneNumber != draft.phoneNumber || linkedInURL != draft.linkedInURL || personNotes != draft.notes || eventName != draft.encounterDrafts.first?.eventName ?? "" || locationName != draft.encounterDrafts.first?.locationName ?? "" || encounterNotes != draft.encounterDrafts.first?.notes ?? "" || usesOccurredAt != (draft.encounterDrafts.first?.occurredAt != nil) else {
+            return
+        }
+
+        fullName = draft.fullName
+        givenName = draft.givenName
+        familyName = draft.familyName
+        organizationName = draft.organizationName
+        roleTitle = draft.roleTitle
+        emailAddress = draft.emailAddress
+        phoneNumber = draft.phoneNumber
+        linkedInURL = draft.linkedInURL
+        personNotes = draft.notes
+        let encounter = draft.encounterDrafts.first
+        eventName = encounter?.eventName ?? ""
+        locationName = encounter?.locationName ?? ""
+        encounterNotes = encounter?.notes ?? ""
+        usesOccurredAt = encounter?.occurredAt != nil
+        occurredAt = encounter?.occurredAt ?? Date()
+    }
+
+    private func saveIdentity() {
+        do {
+            try viewModel.updateDraftIdentity(
+                fullName: fullName,
+                givenName: givenName,
+                familyName: familyName,
+                organizationName: organizationName,
+                roleTitle: roleTitle,
+                emailAddress: emailAddress,
+                phoneNumber: phoneNumber,
+                linkedInURL: linkedInURL,
+                notes: personNotes
+            )
+            inlineError = nil
+        } catch {
+            inlineError = String(describing: error)
+        }
+    }
+
+    private func saveEncounter() {
+        do {
+            try viewModel.updateEncounter(
+                occurredAt: usesOccurredAt ? occurredAt : nil,
+                eventName: eventName,
+                locationName: locationName,
+                notes: encounterNotes
+            )
+            inlineError = nil
+        } catch {
+            inlineError = String(describing: error)
+        }
+    }
+
+    private func displayName(for draft: ContactDraft) -> String {
+        if !draft.trimmedFullName.isEmpty { return draft.trimmedFullName }
+        if !draft.trimmedGivenName.isEmpty || !draft.trimmedFamilyName.isEmpty {
+            return [draft.trimmedGivenName, draft.trimmedFamilyName].filter { !$0.isEmpty }.joined(separator: " ")
+        }
+        if !draft.trimmedOrganizationName.isEmpty { return draft.trimmedOrganizationName }
+        return "Draft Review"
+    }
+}

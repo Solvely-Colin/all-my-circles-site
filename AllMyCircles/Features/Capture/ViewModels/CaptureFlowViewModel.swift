@@ -1,0 +1,306 @@
+import Foundation
+import Observation
+
+struct QuickAddDraftInput: Equatable, Sendable {
+    var fullName: String = ""
+    var givenName: String = ""
+    var familyName: String = ""
+    var organizationName: String = ""
+    var roleTitle: String = ""
+    var emailAddress: String = ""
+    var phoneNumber: String = ""
+    var linkedInURL: String = ""
+    var notes: String = ""
+    var eventName: String = ""
+    var locationName: String = ""
+    var encounterNotes: String = ""
+    var occurredAt: Date? = nil
+}
+
+struct CaptureFlowDiagnostics: Equatable {
+    var phases: [String] = []
+    var validationFailures: [DraftValidationFailure] = []
+    var lastErrorCode: String?
+    var lastErrorMessage: String?
+    var lastErrorAt: Date?
+}
+
+@Observable
+@MainActor
+final class CaptureFlowViewModel {
+    private let store: RelationshipMemoryStore
+    private let sourceAssetStore: SourceAssetStoring
+    private let textExtractionService: TextExtractionServicing
+
+    private(set) var currentDraft: ContactDraft?
+    private(set) var diagnostics = CaptureFlowDiagnostics()
+    private(set) var savedContacts: [Contact] = []
+    private(set) var finalizedContact: Contact?
+
+    init(
+        store: RelationshipMemoryStore,
+        sourceAssetStore: SourceAssetStoring,
+        textExtractionService: TextExtractionServicing
+    ) {
+        self.store = store
+        self.sourceAssetStore = sourceAssetStore
+        self.textExtractionService = textExtractionService
+        try? refreshState()
+    }
+
+    var draftValidationResult: DraftValidationResult? {
+        guard let currentDraft else { return nil }
+        return DraftFinalizeValidator.validate(currentDraft)
+    }
+
+    func refreshState() throws {
+        savedContacts = try store.fetchContacts().sorted { $0.createdAt > $1.createdAt }
+        currentDraft = try store.loadUnfinishedDrafts().first
+        if let currentDraft {
+            syncDiagnosticsFromDraft(currentDraft)
+        } else {
+            diagnostics = CaptureFlowDiagnostics()
+        }
+    }
+
+    func startQuickAdd(input: QuickAddDraftInput) throws {
+        try discardCurrentDraftIfNeeded()
+
+        let encounter = EncounterDraft(
+            occurredAt: input.occurredAt,
+            locationName: input.locationName,
+            eventName: input.eventName,
+            notes: input.encounterNotes
+        )
+        let sourceCapture = SourceCaptureDraft(captureKind: .manualQuickAdd)
+        let draft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: input.fullName,
+            givenName: input.givenName,
+            familyName: input.familyName,
+            organizationName: input.organizationName,
+            roleTitle: input.roleTitle,
+            emailAddress: input.emailAddress,
+            phoneNumber: input.phoneNumber,
+            linkedInURL: input.linkedInURL,
+            notes: input.notes,
+            encounterDrafts: [encounter],
+            sourceCaptures: [sourceCapture]
+        )
+        currentDraft = draft
+        finalizedContact = nil
+        diagnostics.phases = ["draftCreated"]
+        updateValidationSurface(for: draft)
+    }
+
+    func startScanImport(entryPoint: CaptureEntryPoint, suggestedFilename: String? = nil) async throws {
+        precondition(entryPoint != .quickAdd, "Quick add uses startQuickAdd")
+        try discardCurrentDraftIfNeeded()
+        let persistedAsset = try sourceAssetStore.persistAsset(for: entryPoint, suggestedFilename: suggestedFilename)
+        let sourceCapture = SourceCaptureDraft(
+            captureKind: sourceCaptureKind(for: entryPoint),
+            assetReference: persistedAsset.assetReference,
+            originalFilename: persistedAsset.originalFilename,
+            mimeType: persistedAsset.mimeType
+        )
+        let draft = try store.createDraft(
+            captureEntryPoint: entryPoint,
+            processingState: .processing,
+            sourceCaptures: [sourceCapture]
+        )
+        currentDraft = draft
+        finalizedContact = nil
+        diagnostics = CaptureFlowDiagnostics(phases: ["draftCreated", "ocrStarted"])
+
+        do {
+            let extraction = try await textExtractionService.extractText(from: persistedAsset, entryPoint: entryPoint)
+            sourceCapture.extractedText = extraction.extractedText
+            sourceCapture.confidenceScore = extraction.topConfidence
+            let encounter = draft.encounterDrafts.first ?? EncounterDraft()
+            if draft.encounterDrafts.isEmpty {
+                encounter.contactDraft = draft
+                draft.encounterDrafts.append(encounter)
+            }
+            encounter.eventName = extraction.encounter.eventName?.value ?? encounter.eventName
+            encounter.locationName = extraction.encounter.locationName?.value ?? encounter.locationName
+            encounter.notes = extraction.encounter.notes?.value ?? encounter.notes
+            encounter.confidenceScore = [
+                extraction.encounter.eventName?.confidence,
+                extraction.encounter.locationName?.confidence,
+                extraction.encounter.notes?.confidence,
+            ].compactMap { $0 }.max()
+
+            let updatedDraft = try store.updateDraft(
+                id: draft.id,
+                processingState: .readyForReview,
+                fullName: extraction.fullName?.value,
+                givenName: extraction.givenName?.value,
+                familyName: extraction.familyName?.value,
+                organizationName: extraction.organizationName?.value,
+                roleTitle: extraction.roleTitle?.value,
+                emailAddress: extraction.emailAddress?.value,
+                phoneNumber: extraction.phoneNumber?.value,
+                linkedInURL: extraction.linkedInURL?.value,
+                confidenceScore: .some(extraction.topConfidence),
+                lastProcessingErrorCode: .some(nil),
+                lastProcessingErrorMessage: .some(nil),
+                lastProcessingErrorAt: .some(nil)
+            )
+            currentDraft = updatedDraft
+            diagnostics.phases.append("ocrCompleted")
+            updateValidationSurface(for: updatedDraft)
+        } catch {
+            let failedDraft = try store.updateDraft(
+                id: draft.id,
+                processingState: .failed,
+                lastProcessingErrorCode: .some("textExtractionFailed"),
+                lastProcessingErrorMessage: .some(String(describing: error)),
+                lastProcessingErrorAt: .some(.now)
+            )
+            currentDraft = failedDraft
+            syncDiagnosticsFromDraft(failedDraft)
+            throw error
+        }
+    }
+
+    func updateDraftIdentity(
+        fullName: String,
+        givenName: String,
+        familyName: String,
+        organizationName: String,
+        roleTitle: String,
+        emailAddress: String,
+        phoneNumber: String,
+        linkedInURL: String,
+        notes: String
+    ) throws {
+        guard let currentDraft else { return }
+        let updatedDraft = try store.updateDraft(
+            id: currentDraft.id,
+            fullName: fullName,
+            givenName: givenName,
+            familyName: familyName,
+            organizationName: organizationName,
+            roleTitle: roleTitle,
+            emailAddress: emailAddress,
+            phoneNumber: phoneNumber,
+            linkedInURL: linkedInURL,
+            notes: notes
+        )
+        self.currentDraft = updatedDraft
+        updateValidationSurface(for: updatedDraft)
+    }
+
+    func updateEncounter(
+        occurredAt: Date?,
+        eventName: String,
+        locationName: String,
+        notes: String
+    ) throws {
+        guard let currentDraft else { return }
+        let encounter = currentDraft.encounterDrafts.first ?? EncounterDraft(contactDraft: currentDraft)
+        if currentDraft.encounterDrafts.isEmpty {
+            currentDraft.encounterDrafts.append(encounter)
+        }
+        encounter.occurredAt = occurredAt
+        encounter.eventName = eventName
+        encounter.locationName = locationName
+        encounter.notes = notes
+        currentDraft.markUpdated()
+        let refreshedDraft = try store.fetchDraft(id: currentDraft.id)
+        self.currentDraft = refreshedDraft
+        updateValidationSurface(for: refreshedDraft)
+    }
+
+    func finalizeCurrentDraft() throws {
+        guard let currentDraft else { return }
+        do {
+            let contact = try store.finalizeDraft(id: currentDraft.id)
+            finalizedContact = contact
+            savedContacts = try store.fetchContacts().sorted { $0.createdAt > $1.createdAt }
+            self.currentDraft = nil
+            diagnostics.phases.append("finalized")
+            diagnostics.validationFailures = []
+        } catch let error as RelationshipMemoryStore.StoreError {
+            switch error {
+            case let .finalizeBlocked(failures):
+                let refreshedDraft = try store.fetchDraft(id: currentDraft.id)
+                self.currentDraft = refreshedDraft
+                diagnostics.validationFailures = failures
+                diagnostics.lastErrorCode = "finalizeBlocked"
+                diagnostics.lastErrorMessage = failures.map(\.description).joined(separator: " ")
+                diagnostics.lastErrorAt = .now
+                if !diagnostics.phases.contains("validationBlocked") {
+                    diagnostics.phases.append("validationBlocked")
+                }
+            case .draftNotFound:
+                throw error
+            }
+        }
+    }
+
+    func selectSavedContact(_ contact: Contact) {
+        finalizedContact = contact
+    }
+
+    private func discardCurrentDraftIfNeeded() throws {
+        guard let currentDraft else { return }
+        try store.deleteDraft(id: currentDraft.id)
+        self.currentDraft = nil
+    }
+
+    private func updateValidationSurface(for draft: ContactDraft) {
+        let validation = DraftFinalizeValidator.validate(draft)
+        diagnostics.validationFailures = validation.failures
+        diagnostics.lastErrorCode = draft.lastProcessingErrorCode
+        diagnostics.lastErrorMessage = draft.lastProcessingErrorMessage
+        diagnostics.lastErrorAt = draft.lastProcessingErrorAt
+        if validation.isValid {
+            draft.lastValidationFailureCodes = []
+        } else {
+            if !diagnostics.phases.contains("validationBlocked") {
+                diagnostics.phases.append("validationBlocked")
+            }
+            draft.lastValidationFailureCodes = validation.failures.map(\.rawValue)
+        }
+    }
+
+    private func syncDiagnosticsFromDraft(_ draft: ContactDraft) {
+        diagnostics.validationFailures = draft.lastValidationFailureCodes.compactMap(DraftValidationFailure.init(rawValue:))
+        diagnostics.lastErrorCode = draft.lastProcessingErrorCode
+        diagnostics.lastErrorMessage = draft.lastProcessingErrorMessage
+        diagnostics.lastErrorAt = draft.lastProcessingErrorAt
+
+        var phases: [String] = ["draftCreated"]
+        switch draft.processingState {
+        case .processing:
+            phases.append("ocrStarted")
+        case .readyForReview:
+            if draft.captureEntryPoint != .quickAdd { phases.append("ocrStarted") }
+            if draft.captureEntryPoint != .quickAdd { phases.append("ocrCompleted") }
+        case .blocked:
+            if draft.captureEntryPoint != .quickAdd { phases.append("ocrStarted") }
+            if draft.captureEntryPoint != .quickAdd { phases.append("ocrCompleted") }
+            phases.append("validationBlocked")
+        case .failed:
+            if draft.captureEntryPoint != .quickAdd { phases.append("ocrStarted") }
+        case .finalized:
+            phases.append("finalized")
+        case .idle:
+            break
+        }
+        diagnostics.phases = phases
+    }
+
+    private func sourceCaptureKind(for entryPoint: CaptureEntryPoint) -> SourceCaptureKind {
+        switch entryPoint {
+        case .businessCard:
+            return .businessCardImage
+        case .eventBadge:
+            return .eventBadgeImage
+        case .quickAdd:
+            return .manualQuickAdd
+        }
+    }
+}

@@ -16,7 +16,7 @@ Guidelines:
 
 ### R001 — Mobile relationship capture loop
 - Class: primary-user-loop
-- Status: active
+- Status: validated
 - Description: Users can quickly create or review a person record from business cards, event badges, or quick add on iPhone, attach encounter context, and save a usable contact.
 - Why it matters: This is the product's front-door behavior and the fastest path to the promise that valuable connections are not lost.
 - Source: user
@@ -27,7 +27,7 @@ Guidelines:
 
 ### R002 — Offline-first continuity
 - Class: continuity
-- Status: active
+- Status: validated
 - Description: Users can capture contacts, encounters, source assets, and circles without connectivity, keep working locally, and sync later without losing work.
 - Why it matters: Offline operation is product-defining and necessary for conferences, travel, and unreliable connectivity.
 - Source: user
@@ -38,7 +38,7 @@ Guidelines:
 
 ### R003 — Context-first relationship memory model
 - Class: core-capability
-- Status: active
+- Status: validated
 - Description: The system models contacts, encounters, circles, events, and source captures so that encounter context remains first-class instead of being flattened into generic contact fields.
 - Why it matters: The product is differentiated by preserving why someone matters, not just how to contact them.
 - Source: user
@@ -126,7 +126,38 @@ Guidelines:
 
 ## Validated
 
-None yet.
+### R001 — Mobile relationship capture loop
+- Class: primary-user-loop
+- Status: validated
+- Description: Users can quickly create or review a person record from business cards, event badges, or quick add on iPhone, attach encounter context, and save a usable contact.
+- Why it matters: This is the product's front-door behavior and the fastest path to the promise that valuable connections are not lost.
+- Source: user
+- Primary owning slice: M001/S01
+- Supporting slices: M001/S02
+- Validation: proven by passing unit tests, passing UI tests, full-scheme simulator verification, and manual simulator smoke check for quick add plus fixture-backed scan flows.
+- Notes: S01 proved the local iPhone draft-review-save loop across all three launch capture entrypoints.
+
+### R002 — Offline-first continuity
+- Class: continuity
+- Status: validated
+- Description: Users can capture contacts, encounters, source assets, and circles without connectivity, keep working locally, and sync later without losing work.
+- Why it matters: Offline operation is product-defining and necessary for conferences, travel, and unreliable connectivity.
+- Source: user
+- Primary owning slice: M001/S01
+- Supporting slices: M001/S04
+- Validation: proven at the S01 local layer by persistence/recovery tests, relaunch UI recovery verification, and manual relaunch smoke check for drafts and finalized local records.
+- Notes: S01 validates local-first continuity for drafts, source assets, encounters, and finalized records; later sync continuity still belongs to S04.
+
+### R003 — Context-first relationship memory model
+- Class: core-capability
+- Status: validated
+- Description: The system models contacts, encounters, circles, events, and source captures so that encounter context remains first-class instead of being flattened into generic contact fields.
+- Why it matters: The product is differentiated by preserving why someone matters, not just how to contact them.
+- Source: user
+- Primary owning slice: M001/S01
+- Supporting slices: M001/S02, M001/S03
+- Validation: proven by finalization tests and runtime detail flow showing separate local Contact, Encounter, and SourceCapture entities after save.
+- Notes: Circles/events depth still expands later, but S01 proved the core separation of contact vs encounter/source data.
 
 ## Deferred
 
@@ -224,9 +255,9 @@ None yet.
 
 | ID | Class | Status | Primary owner | Supporting | Proof |
 |---|---|---|---|---|---|
-| R001 | primary-user-loop | active | M001/S01 | M001/S02 | mapped |
-| R002 | continuity | active | M001/S01 | M001/S04 | mapped |
-| R003 | core-capability | active | M001/S01 | M001/S02, M001/S03 | mapped |
+| R001 | primary-user-loop | validated | M001/S01 | M001/S02 | proven |
+| R002 | continuity | validated | M001/S01 | M001/S04 | proven |
+| R003 | core-capability | validated | M001/S01 | M001/S02, M001/S03 | proven |
 | R004 | core-capability | active | M001/S03 | M001/S02 | mapped |
 | R005 | differentiator | active | M001/S02 | M001/S03 | mapped |
 | R006 | launchability | active | M001/S04 | M001/S01 | mapped |

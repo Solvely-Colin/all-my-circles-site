@@ -224,22 +224,74 @@ struct DraftReviewView: View {
     }
 
     private func sourceSection(draft: ContactDraft) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             Text("Capture source")
                 .font(.headline)
-            if let source = draft.sourceCaptures.first {
-                Text(source.originalFilename.isEmpty ? source.captureKind.rawValue : source.originalFilename)
-                    .font(.subheadline.weight(.medium))
-                if !source.assetReference.isEmpty {
-                    Text(source.assetReference)
+
+            if let provenance = draft.importProvenance {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Imported from")
+                        .font(.subheadline.weight(.semibold))
+                        .accessibilityIdentifier("draftSourceProvenanceTitle")
+                    Text(importProvenanceLabel(for: provenance))
+                        .accessibilityIdentifier("draftSourceProvenanceValue")
+
+                    if let confidence = draft.importConfidenceScore {
+                        Text("Import confidence: \(confidence.formatted(.percent.precision(.fractionLength(0))))")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(importConfidenceColor(confidence))
+                            .accessibilityIdentifier("draftSourceConfidenceValue")
+                    }
+
+                    Text(importGuidance(for: draft))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("draftSourceGuidanceText")
+                }
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+            }
+
+            if !draft.importRawSourceReference.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Source reference")
+                        .font(.subheadline.weight(.semibold))
+                    Text(draft.importRawSourceReference)
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("draftSourceReferenceValue")
                 }
-                if !source.extractedText.isEmpty {
-                    Text(source.extractedText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(4)
+            }
+
+            if !draft.importDiagnostics.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Import diagnostics")
+                        .font(.subheadline.weight(.semibold))
+                    ForEach(draft.importDiagnostics, id: \.rawValue) { diagnostic in
+                        Label(importDiagnosticMessage(for: diagnostic), systemImage: "exclamationmark.triangle")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                    }
+                }
+                .accessibilityIdentifier("draftImportDiagnosticsCard")
+            }
+
+            if let source = draft.sourceCaptures.first {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(source.originalFilename.isEmpty ? source.captureKind.rawValue : source.originalFilename)
+                        .font(.subheadline.weight(.medium))
+                    if !source.assetReference.isEmpty {
+                        Text(source.assetReference)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                    }
+                    if !source.extractedText.isEmpty {
+                        Text(source.extractedText)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(4)
+                    }
                 }
             }
         }
@@ -349,5 +401,50 @@ struct DraftReviewView: View {
         }
         if !draft.trimmedOrganizationName.isEmpty { return draft.trimmedOrganizationName }
         return "Draft Review"
+    }
+
+    private func importProvenanceLabel(for provenance: ImportedSourceProvenanceKind) -> String {
+        switch provenance {
+        case .emailSignature:
+            return "Email Signature"
+        case .linkedInURL:
+            return "LinkedIn URL"
+        case .phoneContact:
+            return "Phone Contact"
+        }
+    }
+
+    private func importGuidance(for draft: ContactDraft) -> String {
+        if let errorCode = draft.importErrorCode, errorCode == "unsupported_linkedin_url" {
+            return "Only LinkedIn profile URLs under /in/ can auto-fill a draft. You can still correct the URL or complete details manually before saving."
+        }
+        if draft.importDiagnostics.isEmpty {
+            return "Imported fields stay editable here, but encounter context is still required before save."
+        }
+        return "This import was kept conservative. Review the flagged gaps below, then add encounter context before saving."
+    }
+
+    private func importDiagnosticMessage(for diagnostic: ImportDiagnostic) -> String {
+        switch diagnostic {
+        case .missingFullName:
+            return "The import could not confirm a full name."
+        case .missingCompanyOrRole:
+            return "The import could not confirm a company or role."
+        case .missingDirectContactMethod:
+            return "The import did not include a direct contact method."
+        case .unsupportedLinkedInPath:
+            return "Use a LinkedIn profile URL under /in/."
+        }
+    }
+
+    private func importConfidenceColor(_ confidence: Double) -> Color {
+        switch confidence {
+        case 0.85...:
+            return .green
+        case 0.6..<0.85:
+            return .orange
+        default:
+            return .red
+        }
     }
 }

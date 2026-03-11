@@ -238,10 +238,20 @@ final class PeopleOrganizationViewModel {
     }
 
     private func sourceLabel(for capture: SourceCapture) -> String {
-        if !capture.originalFilename.isEmpty {
-            return capture.originalFilename
+        switch capture.captureKind {
+        case .businessCardImage:
+            return "Business Card"
+        case .eventBadgeImage:
+            return "Event Badge"
+        case .manualQuickAdd:
+            return "Quick Add"
+        case .emailSignatureText:
+            return "Email Signature"
+        case .linkedInProfileURL:
+            return "LinkedIn URL"
+        case .phoneContactCard:
+            return "Phone Contact"
         }
-        return capture.captureKind.rawValue
     }
 
     private func encounterSort(lhs: Encounter, rhs: Encounter) -> Bool {

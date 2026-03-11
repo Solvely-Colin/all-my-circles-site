@@ -5,6 +5,9 @@ enum SourceCaptureKind: String, Codable, CaseIterable, Sendable {
     case businessCardImage
     case eventBadgeImage
     case manualQuickAdd
+    case emailSignatureText
+    case linkedInProfileURL
+    case phoneContactCard
 }
 
 @Model
@@ -16,6 +19,8 @@ final class SourceCaptureDraft {
     var originalFilename: String
     var mimeType: String
     var extractedText: String
+    var rawSourceReference: String
+    var importDiagnosticCodes: [String]
     var confidenceScore: Double?
     var importErrorCode: String?
 
@@ -29,6 +34,8 @@ final class SourceCaptureDraft {
         originalFilename: String = "",
         mimeType: String = "",
         extractedText: String = "",
+        rawSourceReference: String = "",
+        importDiagnostics: [ImportDiagnostic] = [],
         confidenceScore: Double? = nil,
         importErrorCode: String? = nil,
         contactDraft: ContactDraft? = nil
@@ -40,6 +47,8 @@ final class SourceCaptureDraft {
         self.originalFilename = originalFilename
         self.mimeType = mimeType
         self.extractedText = extractedText
+        self.rawSourceReference = rawSourceReference
+        self.importDiagnosticCodes = importDiagnostics.map(\.rawValue)
         self.confidenceScore = confidenceScore
         self.importErrorCode = importErrorCode
         self.contactDraft = contactDraft
@@ -48,5 +57,10 @@ final class SourceCaptureDraft {
     var captureKind: SourceCaptureKind {
         get { SourceCaptureKind(rawValue: captureKindRawValue) ?? .manualQuickAdd }
         set { captureKindRawValue = newValue.rawValue }
+    }
+
+    var importDiagnostics: [ImportDiagnostic] {
+        get { importDiagnosticCodes.compactMap(ImportDiagnostic.init(rawValue:)) }
+        set { importDiagnosticCodes = newValue.map(\.rawValue) }
     }
 }

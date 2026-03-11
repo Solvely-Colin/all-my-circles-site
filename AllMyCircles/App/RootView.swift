@@ -47,7 +47,7 @@ struct RootView: View {
                         .accessibilityIdentifier("uiTestModeValue")
                     Text(resetStoresLabel)
                         .accessibilityIdentifier("resetStoresValue")
-                    CaptureHomeView(viewModel: viewModel)
+                    CaptureHomeView(viewModel: viewModel, launchConfiguration: launchConfiguration)
                     Text("Shared draft-first capture pipeline active.")
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("bootstrapMessage")

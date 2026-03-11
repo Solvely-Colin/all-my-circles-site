@@ -5,6 +5,9 @@ enum CaptureEntryPoint: String, Codable, CaseIterable, Sendable {
     case businessCard
     case eventBadge
     case quickAdd
+    case emailSignature
+    case linkedInURL
+    case phoneContact
 }
 
 enum DraftProcessingState: String, Codable, CaseIterable, Sendable {
@@ -34,6 +37,13 @@ final class ContactDraft {
     var linkedInURL: String
     var notes: String
     var confidenceScore: Double?
+    var importProvenanceRawValue: String?
+    var importRawSourceText: String
+    var importRawSourceReference: String
+    var importContactIdentifier: String?
+    var importDiagnosticCodes: [String]
+    var importConfidenceScore: Double?
+    var importErrorCode: String?
     var lastValidationFailureCodes: [String]
     var lastProcessingErrorCode: String?
     var lastProcessingErrorMessage: String?
@@ -62,6 +72,13 @@ final class ContactDraft {
         linkedInURL: String = "",
         notes: String = "",
         confidenceScore: Double? = nil,
+        importProvenance: ImportedSourceProvenanceKind? = nil,
+        importRawSourceText: String = "",
+        importRawSourceReference: String = "",
+        importContactIdentifier: String? = nil,
+        importDiagnostics: [ImportDiagnostic] = [],
+        importConfidenceScore: Double? = nil,
+        importErrorCode: String? = nil,
         lastValidationFailureCodes: [String] = [],
         lastProcessingErrorCode: String? = nil,
         lastProcessingErrorMessage: String? = nil,
@@ -85,6 +102,13 @@ final class ContactDraft {
         self.linkedInURL = linkedInURL
         self.notes = notes
         self.confidenceScore = confidenceScore
+        self.importProvenanceRawValue = importProvenance?.rawValue
+        self.importRawSourceText = importRawSourceText
+        self.importRawSourceReference = importRawSourceReference
+        self.importContactIdentifier = importContactIdentifier
+        self.importDiagnosticCodes = importDiagnostics.map(\.rawValue)
+        self.importConfidenceScore = importConfidenceScore
+        self.importErrorCode = importErrorCode
         self.lastValidationFailureCodes = lastValidationFailureCodes
         self.lastProcessingErrorCode = lastProcessingErrorCode
         self.lastProcessingErrorMessage = lastProcessingErrorMessage
@@ -101,6 +125,16 @@ final class ContactDraft {
     var processingState: DraftProcessingState {
         get { DraftProcessingState(rawValue: processingStateRawValue) ?? .idle }
         set { processingStateRawValue = newValue.rawValue }
+    }
+
+    var importProvenance: ImportedSourceProvenanceKind? {
+        get { importProvenanceRawValue.flatMap(ImportedSourceProvenanceKind.init(rawValue:)) }
+        set { importProvenanceRawValue = newValue?.rawValue }
+    }
+
+    var importDiagnostics: [ImportDiagnostic] {
+        get { importDiagnosticCodes.compactMap(ImportDiagnostic.init(rawValue:)) }
+        set { importDiagnosticCodes = newValue.map(\.rawValue) }
     }
 
     var trimmedFullName: String { fullName.trimmingCharacters(in: .whitespacesAndNewlines) }

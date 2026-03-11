@@ -36,27 +36,6 @@ Guidelines:
 - Validation: mapped
 - Notes: Current pricing values are working contract assumptions and may be refined later.
 
-### R011 — Email signature ingestion
-- Class: core-capability
-- Status: active
-- Description: Users can paste an email signature to create or enrich a contact.
-- Why it matters: It expands capture coverage for non-card workflows.
-- Source: user
-- Primary owning slice: M002/S02
-- Supporting slices: M002/S03
-- Validation: mapped
-- Notes: The PRD lists this as the next launch-priority capture source after cards, badges, and quick add.
-
-### R012 — LinkedIn URL and phone contact import
-- Class: core-capability
-- Status: active
-- Description: Users can create or enrich contacts from LinkedIn URLs and device contact imports.
-- Why it matters: These broaden ingestion sources and help users backfill relationship memory from existing sources.
-- Source: user
-- Primary owning slice: M002/S02
-- Supporting slices: M002/S03
-- Validation: mapped
-- Notes: Device permissions, import quality, and dedupe/matching behavior need deliberate handling.
 
 ### R013 — Follow-up reminders and inbox workflow
 - Class: primary-user-loop
@@ -254,9 +233,31 @@ Guidelines:
 - Why it matters: The product relies on imperfect real-world capture and later synchronization, so failures must be visible and recoverable.
 - Source: inferred
 - Primary owning slice: M001/S04
-- Supporting slices: M002/S03, M004/S02
+- Supporting slices: M002/S02, M002/S03, M004/S02
 - Validation: validated
-- Notes: Draft review, sync status, and later conflict surfaces are part of product trust.
+- Notes: Draft review, sync status, imported-source diagnostics, and later conflict surfaces are part of product trust.
+
+### R011 — Email signature ingestion
+- Class: core-capability
+- Status: validated
+- Description: Users can paste an email signature to create or enrich a contact.
+- Why it matters: It expands capture coverage for non-card workflows.
+- Source: user
+- Primary owning slice: M002/S02
+- Supporting slices: M002/S03
+- Validation: validated
+- Notes: S02 proved normalization, review, persistence, and UI flow for email-signature imports.
+
+### R012 — LinkedIn URL and phone contact import
+- Class: core-capability
+- Status: validated
+- Description: Users can create or enrich contacts from LinkedIn URLs and device contact imports.
+- Why it matters: These broaden ingestion sources and help users backfill relationship memory from existing sources.
+- Source: user
+- Primary owning slice: M002/S02
+- Supporting slices: M002/S03
+- Validation: validated
+- Notes: S02 proved canonicalization/mapping, real mobile entrypoints, visible diagnostics, and saved-source continuity for both import types.
 
 ## Deferred
 
@@ -319,9 +320,9 @@ Guidelines:
 | R007 | launchability | validated | M001/S04 | M001/S03 | validated |
 | R008 | quality-attribute | active | M002/S03 | M002/S02 | mapped |
 | R009 | launchability | active | M003/S03 | M003/S01, M003/S02 | mapped |
-| R010 | failure-visibility | validated | M001/S04 | M002/S03, M004/S02 | validated |
-| R011 | core-capability | active | M002/S02 | M002/S03 | mapped |
-| R012 | core-capability | active | M002/S02 | M002/S03 | mapped |
+| R010 | failure-visibility | validated | M001/S04 | M002/S02, M002/S03, M004/S02 | validated |
+| R011 | core-capability | validated | M002/S02 | M002/S03 | validated |
+| R012 | core-capability | validated | M002/S02 | M002/S03 | validated |
 | R013 | primary-user-loop | active | M003/S02 | M003/S01, M003/S03 | mapped |
 | R014 | integration | active | M004/S02 | M003/S03, M004/S01, M004/S03 | mapped |
 | R015 | admin/support | active | M005/S02 | M005/S01, M006/S02 | mapped |
@@ -339,7 +340,7 @@ Guidelines:
 
 ## Coverage Summary
 
-- Active requirements: 12
-- Mapped to slices: 12
-- Validated: 8
+- Active requirements: 10
+- Mapped to slices: 10
+- Validated: 10
 - Unmapped active requirements: 0

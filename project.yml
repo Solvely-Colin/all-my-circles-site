@@ -61,6 +61,9 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: AllMyCirclesTests
+      - path: AllMyCircles
+        excludes:
+          - Resources/Fixtures
     resources:
       - path: AllMyCircles/Resources/Fixtures
         buildPhase: resources

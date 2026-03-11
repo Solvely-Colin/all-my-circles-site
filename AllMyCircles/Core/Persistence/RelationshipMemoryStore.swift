@@ -145,6 +145,13 @@ final class RelationshipMemoryStore {
         linkedInURL: String = "",
         notes: String = "",
         confidenceScore: Double? = nil,
+        importProvenance: ImportedSourceProvenanceKind? = nil,
+        importRawSourceText: String = "",
+        importRawSourceReference: String = "",
+        importContactIdentifier: String? = nil,
+        importDiagnostics: [ImportDiagnostic] = [],
+        importConfidenceScore: Double? = nil,
+        importErrorCode: String? = nil,
         encounterDrafts: [EncounterDraft] = [],
         sourceCaptures: [SourceCaptureDraft] = []
     ) throws -> ContactDraft {
@@ -160,7 +167,14 @@ final class RelationshipMemoryStore {
             phoneNumber: phoneNumber,
             linkedInURL: linkedInURL,
             notes: notes,
-            confidenceScore: confidenceScore
+            confidenceScore: confidenceScore,
+            importProvenance: importProvenance,
+            importRawSourceText: importRawSourceText,
+            importRawSourceReference: importRawSourceReference,
+            importContactIdentifier: importContactIdentifier,
+            importDiagnostics: importDiagnostics,
+            importConfidenceScore: importConfidenceScore,
+            importErrorCode: importErrorCode
         )
 
         encounterDrafts.forEach {
@@ -292,7 +306,10 @@ final class RelationshipMemoryStore {
                 originalFilename: sourceCaptureDraft.originalFilename,
                 mimeType: sourceCaptureDraft.mimeType,
                 extractedText: sourceCaptureDraft.extractedText,
+                rawSourceReference: sourceCaptureDraft.rawSourceReference,
+                importDiagnostics: sourceCaptureDraft.importDiagnostics,
                 confidenceScore: sourceCaptureDraft.confidenceScore,
+                importErrorCode: sourceCaptureDraft.importErrorCode,
                 contact: contact
             )
             context.insert(sourceCapture)

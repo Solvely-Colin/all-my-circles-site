@@ -18,8 +18,8 @@ struct FixtureTextExtractionService: TextExtractionServicing {
             return try loadFixture(named: "sample-card")
         case .eventBadge:
             return try loadFixture(named: "sample-badge")
-        case .quickAdd:
-            throw TextExtractionError.unsupportedEntryPoint(.quickAdd)
+        case .quickAdd, .emailSignature, .linkedInURL, .phoneContact:
+            throw TextExtractionError.unsupportedEntryPoint(entryPoint)
         }
     }
 

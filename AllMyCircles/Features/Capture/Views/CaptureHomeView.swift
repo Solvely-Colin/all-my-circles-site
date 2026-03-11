@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CaptureHomeView: View {
     @Bindable var viewModel: CaptureFlowViewModel
+    let launchConfiguration: AppLaunchConfiguration
 
     var body: some View {
         List {
@@ -10,6 +11,21 @@ struct CaptureHomeView: View {
                     QuickAddView(viewModel: viewModel)
                 }
                 .accessibilityIdentifier("quickAddEntryLink")
+
+                NavigationLink("Email Signature") {
+                    EmailSignatureImportView(viewModel: viewModel)
+                }
+                .accessibilityIdentifier("emailSignatureEntryLink")
+
+                NavigationLink("LinkedIn URL") {
+                    LinkedInImportView(viewModel: viewModel)
+                }
+                .accessibilityIdentifier("linkedInURLImportEntryLink")
+
+                NavigationLink("Phone Contacts") {
+                    PhoneContactImportView(viewModel: viewModel, launchConfiguration: launchConfiguration)
+                }
+                .accessibilityIdentifier("phoneContactsEntryLink")
 
                 NavigationLink("Business Card") {
                     ScanImportView(viewModel: viewModel, entryPoint: .businessCard)

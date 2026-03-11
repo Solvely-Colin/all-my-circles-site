@@ -1,3 +1,4 @@
+import Contacts
 import Foundation
 import Observation
 
@@ -293,6 +294,161 @@ final class CaptureFlowViewModel {
         diagnostics.phases = phases
     }
 
+    func startEmailSignatureImport(signature: String) throws {
+        try discardCurrentDraftIfNeeded()
+        let result = EmailSignatureImportService().normalize(signature: signature)
+        let sourceCapture = SourceCaptureDraft(
+            captureKind: .emailSignatureText,
+            assetReference: result.source.rawSourceReference,
+            originalFilename: "email-signature.txt",
+            mimeType: "text/plain",
+            extractedText: result.source.rawSourceText,
+            rawSourceReference: result.source.rawSourceReference,
+            importDiagnostics: result.source.diagnostics,
+            confidenceScore: result.source.confidenceScore,
+            importErrorCode: result.source.importErrorCode
+        )
+        let draft = try store.createDraft(
+            captureEntryPoint: .emailSignature,
+            processingState: .readyForReview,
+            fullName: result.fullName,
+            givenName: result.givenName,
+            familyName: result.familyName,
+            organizationName: result.organizationName,
+            roleTitle: result.roleTitle,
+            emailAddress: result.emailAddress,
+            phoneNumber: result.phoneNumber,
+            linkedInURL: result.linkedInURL,
+            notes: result.notes,
+            confidenceScore: result.source.confidenceScore,
+            importProvenance: result.source.provenanceKind,
+            importRawSourceText: result.source.rawSourceText,
+            importRawSourceReference: result.source.rawSourceReference,
+            importDiagnostics: result.source.diagnostics,
+            importConfidenceScore: result.source.confidenceScore,
+            importErrorCode: result.source.importErrorCode,
+            sourceCaptures: [sourceCapture]
+        )
+        currentDraft = draft
+        finalizedContact = nil
+        diagnostics = CaptureFlowDiagnostics(phases: ["draftCreated", "importNormalized"])
+        updateValidationSurface(for: draft)
+    }
+
+    func startLinkedInImport(url: String) throws {
+        try discardCurrentDraftIfNeeded()
+        let service = LinkedInImportService()
+        if let result = service.normalize(rawURL: url) {
+            let sourceCapture = SourceCaptureDraft(
+                captureKind: .linkedInProfileURL,
+                assetReference: url,
+                originalFilename: "linkedin-url",
+                mimeType: "text/uri-list",
+                extractedText: result.canonicalURL,
+                rawSourceReference: url,
+                importDiagnostics: result.source.diagnostics,
+                confidenceScore: result.source.confidenceScore,
+                importErrorCode: result.source.importErrorCode
+            )
+            let draft = try store.createDraft(
+                captureEntryPoint: .linkedInURL,
+                processingState: .readyForReview,
+                linkedInURL: result.canonicalURL,
+                confidenceScore: result.source.confidenceScore,
+                importProvenance: result.source.provenanceKind,
+                importRawSourceText: result.source.rawSourceText,
+                importRawSourceReference: result.source.rawSourceReference,
+                importDiagnostics: result.source.diagnostics,
+                importConfidenceScore: result.source.confidenceScore,
+                importErrorCode: result.source.importErrorCode,
+                sourceCaptures: [sourceCapture]
+            )
+            currentDraft = draft
+            finalizedContact = nil
+            diagnostics = CaptureFlowDiagnostics(phases: ["draftCreated", "importNormalized"])
+            updateValidationSurface(for: draft)
+            return
+        }
+
+        let sourceCapture = SourceCaptureDraft(
+            captureKind: .linkedInProfileURL,
+            assetReference: url,
+            originalFilename: "linkedin-url",
+            mimeType: "text/uri-list",
+            extractedText: "",
+            rawSourceReference: url,
+            importDiagnostics: service.diagnostics(for: url),
+            confidenceScore: nil,
+            importErrorCode: service.failureCode(for: url)
+        )
+        let importDiagnostics = service.diagnostics(for: url)
+        let failureCode = service.failureCode(for: url)
+        let draft = try store.createDraft(
+            captureEntryPoint: .linkedInURL,
+            processingState: .readyForReview,
+            linkedInURL: url.trimmingCharacters(in: .whitespacesAndNewlines),
+            importProvenance: .linkedInURL,
+            importRawSourceText: url.trimmingCharacters(in: .whitespacesAndNewlines),
+            importRawSourceReference: url,
+            importDiagnostics: importDiagnostics,
+            importErrorCode: failureCode,
+            sourceCaptures: [sourceCapture]
+        )
+        currentDraft = draft
+        diagnostics = CaptureFlowDiagnostics(
+            phases: ["draftCreated", "importFailed"],
+            validationFailures: DraftFinalizeValidator.validate(draft).failures,
+            lastErrorCode: service.failureCode(for: url),
+            lastErrorMessage: nil,
+            lastErrorAt: .now
+        )
+        updateValidationSurface(for: draft)
+        struct LinkedInImportError: Error {}
+        throw LinkedInImportError()
+    }
+
+    func startPhoneContactImport(contact: CNContact, identifier: String) throws {
+        try discardCurrentDraftIfNeeded()
+        let result = PhoneContactImportMapper().map(contact: contact, contactIdentifier: identifier)
+        let sourceCapture = SourceCaptureDraft(
+            captureKind: .phoneContactCard,
+            assetReference: result.source.rawSourceReference,
+            originalFilename: identifier,
+            mimeType: "application/vnd.apple.contact",
+            extractedText: result.source.rawSourceText,
+            rawSourceReference: result.source.rawSourceReference,
+            importDiagnostics: result.source.diagnostics,
+            confidenceScore: result.source.confidenceScore,
+            importErrorCode: result.source.importErrorCode
+        )
+        let draft = try store.createDraft(
+            captureEntryPoint: .phoneContact,
+            processingState: .readyForReview,
+            fullName: result.fullName,
+            givenName: result.givenName,
+            familyName: result.familyName,
+            organizationName: result.organizationName,
+            roleTitle: result.roleTitle,
+            emailAddress: result.emailAddress,
+            phoneNumber: result.phoneNumber,
+            linkedInURL: result.linkedInURL,
+            notes: result.notes,
+            confidenceScore: result.source.confidenceScore,
+            importProvenance: result.source.provenanceKind,
+            importRawSourceText: result.source.rawSourceText,
+            importRawSourceReference: result.source.rawSourceReference,
+            importContactIdentifier: result.source.contactIdentifier,
+            importDiagnostics: result.source.diagnostics,
+            importConfidenceScore: result.source.confidenceScore,
+            importErrorCode: result.source.importErrorCode,
+            sourceCaptures: [sourceCapture]
+        )
+        currentDraft = draft
+        finalizedContact = nil
+        diagnostics = CaptureFlowDiagnostics(phases: ["draftCreated", "importNormalized"])
+        updateValidationSurface(for: draft)
+    }
+
     private func sourceCaptureKind(for entryPoint: CaptureEntryPoint) -> SourceCaptureKind {
         switch entryPoint {
         case .businessCard:
@@ -301,6 +457,12 @@ final class CaptureFlowViewModel {
             return .eventBadgeImage
         case .quickAdd:
             return .manualQuickAdd
+        case .emailSignature:
+            return .emailSignatureText
+        case .linkedInURL:
+            return .linkedInProfileURL
+        case .phoneContact:
+            return .phoneContactCard
         }
     }
 }

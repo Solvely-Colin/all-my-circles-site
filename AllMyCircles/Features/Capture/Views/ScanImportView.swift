@@ -66,7 +66,7 @@ struct ScanImportView: View {
             return "Business Card"
         case .eventBadge:
             return "Event Badge"
-        case .quickAdd:
+        case .quickAdd, .emailSignature, .linkedInURL, .phoneContact:
             return "Scan"
         }
     }
@@ -77,7 +77,7 @@ struct ScanImportView: View {
             return "Import Business Card Fixture"
         case .eventBadge:
             return "Import Event Badge Fixture"
-        case .quickAdd:
+        case .quickAdd, .emailSignature, .linkedInURL, .phoneContact:
             return "Import"
         }
     }

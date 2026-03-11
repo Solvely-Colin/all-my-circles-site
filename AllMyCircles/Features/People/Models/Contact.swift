@@ -15,6 +15,7 @@ final class Contact {
     var phoneNumber: String
     var linkedInURL: String
     var notes: String
+    var syncMetadataData: Data = Data("".utf8)
     var interestTagsData: Data = Data("[]".utf8)
 
     @Relationship(deleteRule: .cascade, inverse: \Encounter.contact)
@@ -38,6 +39,7 @@ final class Contact {
         phoneNumber: String = "",
         linkedInURL: String = "",
         notes: String = "",
+        syncMetadata: SyncRecordMetadata? = nil,
         interestTags: [String] = [],
         encounters: [Encounter] = [],
         sourceCaptures: [SourceCapture] = [],
@@ -55,6 +57,7 @@ final class Contact {
         self.phoneNumber = phoneNumber
         self.linkedInURL = linkedInURL
         self.notes = notes
+        self.syncMetadataData = Self.encodeSyncMetadata(syncMetadata)
         self.interestTagsData = Self.encodeStrings(interestTags)
         self.encounters = encounters
         self.sourceCaptures = sourceCaptures
@@ -63,6 +66,11 @@ final class Contact {
 
     var mostRecentEncounterAt: Date? {
         encounters.compactMap(\.occurredAt).max()
+    }
+
+    var syncMetadata: SyncRecordMetadata? {
+        get { Self.decodeSyncMetadata(from: syncMetadataData) }
+        set { syncMetadataData = Self.encodeSyncMetadata(newValue) }
     }
 
     var circleIDs: [UUID] {
@@ -93,5 +101,15 @@ final class Contact {
 
     private static func decodeStrings(from data: Data) -> [String] {
         (try? JSONDecoder().decode([String].self, from: data)) ?? []
+    }
+
+    private static func encodeSyncMetadata(_ value: SyncRecordMetadata?) -> Data {
+        guard let value else { return Data() }
+        return (try? JSONEncoder().encode(value)) ?? Data()
+    }
+
+    private static func decodeSyncMetadata(from data: Data) -> SyncRecordMetadata? {
+        guard data.isEmpty == false else { return nil }
+        return try? JSONDecoder().decode(SyncRecordMetadata.self, from: data)
     }
 }

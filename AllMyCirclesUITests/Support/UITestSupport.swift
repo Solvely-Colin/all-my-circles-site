@@ -4,6 +4,9 @@ enum UITestSeedScenario: String {
     case none
     case circlesAndHistory
     case contextualRecall
+    case syncLocalOnly
+    case syncHealthy
+    case syncNeedsAttention
 }
 
 enum UITestSupport {

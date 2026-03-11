@@ -4,6 +4,9 @@ struct AppLaunchConfiguration: Equatable {
     enum UITestSeedScenario: String, Equatable {
         case circlesAndHistory
         case contextualRecall
+        case syncLocalOnly
+        case syncHealthy
+        case syncNeedsAttention
     }
 
     let resetPersistentStores: Bool

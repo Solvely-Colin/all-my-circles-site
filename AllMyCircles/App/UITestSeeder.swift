@@ -11,6 +11,12 @@ enum UITestSeeder {
             try seedCirclesAndHistory(into: store)
         case .contextualRecall:
             try seedContextualRecall(into: store)
+        case .syncLocalOnly:
+            try seedSyncLocalOnly(into: store)
+        case .syncHealthy:
+            try seedSyncHealthy(into: store)
+        case .syncNeedsAttention:
+            try seedSyncNeedsAttention(into: store)
         }
     }
 
@@ -162,5 +168,61 @@ enum UITestSeeder {
             eventName: "Climate Breakfast",
             notes: "Community climate planning"
         )
+    }
+
+    private static func seedSyncLocalOnly(into store: RelationshipMemoryStore) throws {
+        _ = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Offline Draft",
+            organizationName: "Local Only Co",
+            encounterDrafts: [
+                EncounterDraft(
+                    occurredAt: Date(timeIntervalSince1970: 1_701_700_000),
+                    locationName: "Neighborhood Cafe",
+                    eventName: "Quick Intro",
+                    notes: "Seeded local-only draft"
+                )
+            ],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "offline-draft")]
+        )
+    }
+
+    private static func seedSyncHealthy(into store: RelationshipMemoryStore) throws {
+        let draft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Healthy Sync",
+            organizationName: "Synced Labs",
+            encounterDrafts: [
+                EncounterDraft(
+                    occurredAt: Date(timeIntervalSince1970: 1_701_710_000),
+                    locationName: "Pier 48",
+                    eventName: "Founder Dinner",
+                    notes: "Seeded healthy sync state"
+                )
+            ],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "healthy-sync")]
+        )
+        _ = try store.finalizeDraft(id: draft.id)
+    }
+
+    private static func seedSyncNeedsAttention(into store: RelationshipMemoryStore) throws {
+        let draft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Failed Sync",
+            organizationName: "Attention Labs",
+            encounterDrafts: [
+                EncounterDraft(
+                    occurredAt: Date(timeIntervalSince1970: 1_701_720_000),
+                    locationName: "Mission Cafe",
+                    eventName: "Retry Needed",
+                    notes: "Seeded failure state"
+                )
+            ],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "failed-sync")]
+        )
+        _ = try store.finalizeDraft(id: draft.id)
     }
 }

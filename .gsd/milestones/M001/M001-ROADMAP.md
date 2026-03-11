@@ -55,7 +55,7 @@ This milestone is complete only when all are true:
   > After this: saved people appear as contacts with encounter history, event context, and circles that feel like a primary organizing layer in the app.
 - [x] **S03: Contextual recall and recent-people experience** `risk:medium` `depends:[S02]`
   > After this: the user can browse recent people and search their relationship memory by contextual dimensions in the app, with core recall quality proven on real stored data.
-- [ ] **S04: Account-backed sync and web companion integration** `risk:high` `depends:[S01,S02,S03]`
+- [x] **S04: Account-backed sync and web companion integration** `risk:high` `depends:[S01,S02,S03]`
   > After this: the user can keep using the app locally, later connect sync, and see synchronized contacts, circles, and context in a meaningful secondary web companion with visible sync state.
 
 ## Boundary Map

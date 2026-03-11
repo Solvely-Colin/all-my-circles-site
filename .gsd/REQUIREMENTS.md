@@ -27,25 +27,25 @@ Guidelines:
 
 ### R006 — Baseline account-backed sync without blocking local use
 - Class: launchability
-- Status: active
+- Status: validated
 - Description: Users can start locally and later create or use an account so their data is backed up and synchronized as part of the real product experience.
 - Why it matters: Launch readiness requires a durable path beyond a single device while preserving low-friction local onboarding.
 - Source: user
 - Primary owning slice: M001/S04
 - Supporting slices: M001/S01
-- Validation: mapped
-- Notes: Account creation cannot be a prerequisite for first meaningful capture.
+- Validation: proven by passing sync metadata/coordinator/status tests, passing web continuity tests, and seeded integrated proof across the mobile sync surface and running web companion.
+- Notes: Account creation cannot be a prerequisite for first meaningful capture. Current proof remains seed-backed behind the shipped sync/account and read-model boundaries until the live hosted adapter is configured.
 
 ### R007 — Meaningful web companion for M001
 - Class: launchability
-- Status: active
+- Status: validated
 - Description: M001 includes a secondary web companion that supports meaningful contact management and continuity with the mobile product, without replacing the iPhone-led experience.
 - Why it matters: The user explicitly wants app-first with a real cross-surface companion rather than app-only scope.
 - Source: user
 - Primary owning slice: M001/S04
 - Supporting slices: M001/S03
-- Validation: mapped
-- Notes: Companion scope should stay secondary to the iPhone core loop in M001.
+- Validation: proven by passing `people-sync-continuity`, authenticated companion routes for people/circles/person detail, and browser proof on the running local companion.
+- Notes: Companion scope stays secondary to the iPhone core loop in M001; current local proof uses deterministic synchronized seed snapshots behind the shared server-side data boundary.
 
 ### R008 — Conservative repeat-encounter matching
 - Class: quality-attribute
@@ -71,13 +71,13 @@ Guidelines:
 
 ### R010 — Failure visibility for sync and data confidence
 - Class: failure-visibility
-- Status: active
+- Status: validated
 - Description: Users can see when scan confidence is imperfect, when sync needs attention, and when data conflicts require review instead of experiencing silent failure.
 - Why it matters: The product relies on imperfect real-world capture and later synchronization, so failures must be visible and recoverable.
 - Source: inferred
 - Primary owning slice: M001/S04
 - Supporting slices: M002/S01, M003/S03
-- Validation: mapped
+- Validation: proven by durable sync failure metadata, passing sync state derivation/coordinator tests, the shipped mobile Sync tab contract, and browser-visible attention-needed diagnostics on the running web companion.
 - Notes: Draft review, sync status, and conflict surfaces are part of trust.
 
 ## Validated
@@ -227,11 +227,11 @@ Guidelines:
 | R003 | core-capability | validated | M001/S01 | M001/S02, M001/S03 | proven |
 | R004 | core-capability | validated | M001/S03 | M001/S02 | proven-with-caveat |
 | R005 | differentiator | active | M001/S02 | M001/S03 | mapped |
-| R006 | launchability | active | M001/S04 | M001/S01 | mapped |
-| R007 | launchability | active | M001/S04 | M001/S03 | mapped |
+| R006 | launchability | validated | M001/S04 | M001/S01 | proven |
+| R007 | launchability | validated | M001/S04 | M001/S03 | proven |
 | R008 | quality-attribute | active | M002/S02 | M002/S01 | mapped |
 | R009 | launchability | active | M003/S02 | M003/S01 | mapped |
-| R010 | failure-visibility | active | M001/S04 | M002/S01, M003/S03 | mapped |
+| R010 | failure-visibility | validated | M001/S04 | M002/S01, M003/S03 | proven |
 | R011 | core-capability | deferred | M002/S01 | none | unmapped |
 | R012 | core-capability | deferred | M002/S01 | none | unmapped |
 | R013 | primary-user-loop | deferred | M003/S01 | none | unmapped |
@@ -243,7 +243,7 @@ Guidelines:
 
 ## Coverage Summary
 
-- Active requirements: 6
-- Mapped to slices: 6
-- Validated: 4
+- Active requirements: 3
+- Mapped to slices: 3
+- Validated: 7
 - Unmapped active requirements: 0

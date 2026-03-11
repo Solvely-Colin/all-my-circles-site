@@ -1,9 +1,9 @@
 # GSD State
 
 **Active Milestone:** M001 — Core relationship memory foundation
-**Active Slice:** S03 — Contextual recall and recent-people experience
-**Active Task:** Complete
-**Phase:** S03 complete. People-tab contextual recall is shipped with passing targeted persistence/view-model verification, durable slice closeout artifacts, and an explicit caveat that the targeted xcodebuild UI-test selector still reports 0 executed UI tests in this environment.
+**Active Slice:** none
+**Active Task:** M001 complete
+**Phase:** S04 is complete. M001 now has completed seeded integrated proof across mobile sync state derivation and the running authenticated web companion, including visible attention-needed diagnostics and updated closeout artifacts.
 
 ## Recent Decisions
 - M001 is iPhone-led with a meaningful secondary web companion.
@@ -19,16 +19,20 @@
 - Fixture-backed extraction tests now inject the repository fixture directory explicitly in unit tests.
 - S03 will start with failing persistence, recall-view-model, and People-tab UI tests driven by a seeded recall scenario before implementation.
 - S03 keeps contextual recall at the `RelationshipMemoryStore` plus People-side view-model boundary with deterministic match metadata instead of view-local filtering.
-- T01 added recall contract tests directly into the Xcode test targets and typed UI-test seed scenarios so failure localizes to missing runtime recall APIs instead of fixture wiring.
-- T02 introduced typed recall query/result/filter/diagnostic models plus persisted interest metadata on Contact and Encounter, keeping recall logic at the store boundary.
 - T04 closes S03 with passing targeted persistence/view-model proof while explicitly treating the 0-executed targeted UI-test selector as a verification caveat rather than silently claiming full UI proof.
+- S04 T01 extends the existing UI-test seeding seam for sync scenarios (`syncLocalOnly`, `syncHealthy`, `syncNeedsAttention`) instead of inventing a parallel sync-specific harness.
+- S04 T03 composes seeded mobile sync state through the real app-root session/coordinator/view-model stack and exposes diagnostics via a shipped Sync tab instead of a debug-only sync entrypoint.
+- S04 T04 keeps the web companion behind shared authenticated read-model mappers and a Postgres-first schema contract, with deterministic local seed adapters standing in for the yet-to-be-wired hosted backend client.
+- S04 closeout treats deterministic seeded sync continuity as the truthful local execution proof boundary until the hosted backend adapter is configured.
 
 ## Blockers
 - Full-scheme verification is still red in `AllMyCirclesUITests/Capture/CaptureReviewFlowUITests`:
   - `testFixtureScanReviewRecoversDraftStateAfterRelaunch`
   - `testQuickAddReviewBlocksFinalizeUntilRequirementsPass`
-- Targeted S03 UI-test execution is still caveated:
-  - `xcodebuild` returns success for `AllMyCirclesUITests/People/ContextualRecallUITests`, but the UI test bundle reports 0 executed tests in this environment/selector path
+- One existing contextual recall UI path is still red in full UI-suite execution:
+  - `AllMyCirclesUITests/People/ContextualRecallUITests.testPeopleTabShowsRecentPeopleBeforeRecallQueryAndAllowsResultNavigation`
+- Targeted `AllMyCirclesUITests/Sync/AccountSyncStatusUITests` selection still reports 0 executed tests in this environment even though the targeted S04 command succeeds.
+- The web companion still uses deterministic synchronized seed data rather than a configured live hosted backend adapter.
 
 ## Next Action
-Plan and execute the next M001 slice (likely S04) while preserving the written S03 caveat; if milestone-close proof needs a fully exercised S03 UI run, reconcile the targeted UI-test selector/environment before claiming end-to-end recall UI proof.
+Plan milestone-close follow-up work: reconcile the targeted UI-test selector issue, fix the existing full-suite UI regressions, and wire the real hosted backend adapter behind the established S04 schema/read-model seams.

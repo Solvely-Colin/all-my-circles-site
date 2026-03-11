@@ -9,6 +9,7 @@ final class Circle {
     var name: String
     var emoji: String
     var notes: String
+    var syncMetadataData: Data = Data()
     var smartRuleSeedMetadataData: Data
 
     init(
@@ -18,6 +19,7 @@ final class Circle {
         name: String,
         emoji: String = "",
         notes: String = "",
+        syncMetadata: SyncRecordMetadata? = nil,
         smartRuleSeedMetadata: [String: Any] = [:]
     ) {
         self.id = id
@@ -26,7 +28,16 @@ final class Circle {
         self.name = name
         self.emoji = emoji
         self.notes = notes
+        self.syncMetadataData = Self.encodeSyncMetadata(syncMetadata)
         self.smartRuleSeedMetadataData = Self.encodeSmartRuleSeedMetadata(smartRuleSeedMetadata)
+    }
+
+    var syncMetadata: SyncRecordMetadata? {
+        get { Self.decodeSyncMetadata(from: syncMetadataData) }
+        set {
+            syncMetadataData = Self.encodeSyncMetadata(newValue)
+            updatedAt = .now
+        }
     }
 
     var smartRuleSeedMetadata: [String: Any] {
@@ -55,5 +66,15 @@ final class Circle {
             return [:]
         }
         return dictionary
+    }
+
+    private static func encodeSyncMetadata(_ value: SyncRecordMetadata?) -> Data {
+        guard let value else { return Data() }
+        return (try? JSONEncoder().encode(value)) ?? Data()
+    }
+
+    private static func decodeSyncMetadata(from data: Data) -> SyncRecordMetadata? {
+        guard data.isEmpty == false else { return nil }
+        return try? JSONDecoder().decode(SyncRecordMetadata.self, from: data)
     }
 }

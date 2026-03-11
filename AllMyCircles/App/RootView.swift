@@ -3,11 +3,23 @@ import SwiftUI
 struct RootView: View {
     let launchConfiguration: AppLaunchConfiguration
     @Bindable var viewModel: CaptureFlowViewModel
+    let sessionClient: AuthSessionClient
+    let syncCoordinator: SyncCoordinator
+    @Bindable var syncStatusViewModel: SyncStatusViewModel
     @State private var organizationViewModel: PeopleOrganizationViewModel
 
-    init(launchConfiguration: AppLaunchConfiguration, viewModel: CaptureFlowViewModel) {
+    init(
+        launchConfiguration: AppLaunchConfiguration,
+        viewModel: CaptureFlowViewModel,
+        sessionClient: AuthSessionClient,
+        syncCoordinator: SyncCoordinator,
+        syncStatusViewModel: SyncStatusViewModel
+    ) {
         self.launchConfiguration = launchConfiguration
         self.viewModel = viewModel
+        self.sessionClient = sessionClient
+        self.syncCoordinator = syncCoordinator
+        self.syncStatusViewModel = syncStatusViewModel
         _organizationViewModel = State(initialValue: PeopleOrganizationViewModel(store: viewModel.store))
     }
 
@@ -61,25 +73,63 @@ struct RootView: View {
             .tabItem {
                 Label("Circles", systemImage: "person.3")
             }
+
+            NavigationStack {
+                SyncStatusView(viewModel: syncStatusViewModel)
+            }
+            .tabItem {
+                Label("Sync", systemImage: syncTabIcon)
+            }
         }
         .task {
             try? viewModel.refreshState()
             try? organizationViewModel.refresh()
+            await syncStatusViewModel.refresh()
         }
-        .task(id: viewModel.savedContacts.count + (viewModel.currentDraft == nil ? 0 : 1)) {
+        .task(id: refreshKey) {
             try? viewModel.refreshState()
             try? organizationViewModel.refresh()
+            await syncStatusViewModel.refresh()
+        }
+    }
+
+    private var refreshKey: Int {
+        viewModel.savedContacts.count
+            + (viewModel.currentDraft == nil ? 0 : 1)
+            + syncStatusViewModel.status.pendingCount
+            + syncStatusViewModel.status.badgeText.hashValue
+    }
+
+    private var syncTabIcon: String {
+        switch syncStatusViewModel.status.state {
+        case .localOnly:
+            return "externaldrive.badge.person.crop"
+        case .syncing:
+            return "arrow.triangle.2.circlepath"
+        case .healthy:
+            return "checkmark.icloud"
+        case .needsAttention:
+            return "exclamationmark.icloud"
         }
     }
 }
 
 #Preview {
-    RootView(
+    let store = try! RelationshipMemoryStore(inMemory: true)
+    let captureViewModel = CaptureFlowViewModel(
+        store: store,
+        sourceAssetStore: SourceAssetStore(),
+        textExtractionService: FixtureTextExtractionService()
+    )
+    let sessionClient = AuthSessionClient()
+    let coordinator = SyncCoordinator(store: store, backend: SyncBackendClientFake())
+    let syncViewModel = SyncStatusViewModel(session: sessionClient, store: store, coordinator: coordinator)
+
+    return RootView(
         launchConfiguration: .preview,
-        viewModel: CaptureFlowViewModel(
-            store: try! RelationshipMemoryStore(inMemory: true),
-            sourceAssetStore: SourceAssetStore(),
-            textExtractionService: FixtureTextExtractionService()
-        )
+        viewModel: captureViewModel,
+        sessionClient: sessionClient,
+        syncCoordinator: coordinator,
+        syncStatusViewModel: syncViewModel
     )
 }

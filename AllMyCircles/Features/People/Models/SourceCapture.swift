@@ -11,6 +11,7 @@ final class SourceCapture {
     var mimeType: String
     var extractedText: String
     var confidenceScore: Double?
+    var remoteAssetID: String?
     var contact: Contact?
 
     init(
@@ -22,6 +23,7 @@ final class SourceCapture {
         mimeType: String = "",
         extractedText: String = "",
         confidenceScore: Double? = nil,
+        remoteAssetID: String? = nil,
         contact: Contact? = nil
     ) {
         self.id = id
@@ -32,6 +34,7 @@ final class SourceCapture {
         self.mimeType = mimeType
         self.extractedText = extractedText
         self.confidenceScore = confidenceScore
+        self.remoteAssetID = remoteAssetID
         self.contact = contact
     }
 

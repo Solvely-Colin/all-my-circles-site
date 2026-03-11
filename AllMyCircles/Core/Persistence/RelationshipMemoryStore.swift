@@ -252,6 +252,17 @@ final class RelationshipMemoryStore {
             phoneNumber: draft.trimmedPhoneNumber,
             linkedInURL: draft.trimmedLinkedInURL,
             notes: draft.trimmedNotes,
+            syncMetadata: SyncRecordMetadata(
+                recordID: draft.id,
+                entityType: .contact,
+                remoteRecordID: nil,
+                state: draft.sourceCaptures.isEmpty ? .pendingUpload : .pendingUpload,
+                pendingAssetCount: draft.sourceCaptures.count,
+                lastAttemptedAt: nil,
+                lastSyncedAt: nil,
+                retryCount: 0,
+                lastFailure: nil
+            ),
             interestTags: Self.extractInterestTags(from: draft.trimmedNotes)
         )
         context.insert(contact)
@@ -296,6 +307,80 @@ final class RelationshipMemoryStore {
         return contact
     }
 
+    private func makeSyncQueueRecord(for contact: Contact) -> SyncQueueRecord? {
+        guard let metadata = contact.syncMetadata else { return nil }
+        let pendingAssets = contact.sourceCaptures
+            .filter { ($0.remoteAssetID ?? "").isEmpty }
+            .map {
+                SyncAssetPayload(
+                    assetID: $0.id,
+                    localReference: $0.assetReference,
+                    originalFilename: $0.originalFilename,
+                    mimeType: $0.mimeType
+                )
+            }
+
+        return SyncQueueRecord(
+            recordID: contact.id,
+            entityType: .contact,
+            pendingAssetCount: pendingAssets.count,
+            metadata: metadata,
+            assetPayloads: pendingAssets,
+            payload: SyncRecordPayload(
+                recordID: contact.id,
+                entityType: .contact,
+                displayName: contact.fullName,
+                metadata: metadata,
+                assetRemoteIDs: contact.sourceCaptures.compactMap(\.remoteAssetID)
+            )
+        )
+    }
+
+    private func makeInitialSyncMetadata(for contact: Contact) -> SyncRecordMetadata {
+        SyncRecordMetadata(
+            recordID: contact.id,
+            entityType: .contact,
+            remoteRecordID: nil,
+            state: .pendingUpload,
+            pendingAssetCount: contact.sourceCaptures.filter { ($0.remoteAssetID ?? "").isEmpty }.count,
+            lastAttemptedAt: nil,
+            lastSyncedAt: nil,
+            retryCount: 0,
+            lastFailure: nil
+        )
+    }
+
+    private func updateSyncMetadata(
+        for recordID: UUID,
+        entityType: SyncEntityType,
+        mutate: (inout SyncRecordMetadata) -> Void
+    ) throws {
+        switch entityType {
+        case .contact:
+            let contact = try requireContact(id: recordID)
+            var metadata = contact.syncMetadata ?? makeInitialSyncMetadata(for: contact)
+            metadata.pendingAssetCount = contact.sourceCaptures.filter { ($0.remoteAssetID ?? "").isEmpty }.count
+            mutate(&metadata)
+            metadata.pendingAssetCount = contact.sourceCaptures.filter { ($0.remoteAssetID ?? "").isEmpty }.count
+            contact.syncMetadata = metadata
+        case .circle, .event, .encounter, .sourceCapture:
+            break
+        }
+        try save()
+    }
+
+    func recordUploadedAsset(recordID: UUID, assetID: UUID, remoteAssetID: String) throws {
+        let contact = try requireContact(id: recordID)
+        guard let sourceCapture = contact.sourceCaptures.first(where: { $0.id == assetID }) else {
+            throw StoreError.contactNotFound(recordID)
+        }
+        sourceCapture.remoteAssetID = remoteAssetID
+        try updateSyncMetadata(for: recordID, entityType: .contact) { metadata in
+            metadata.state = .pendingUpload
+            metadata.lastFailure = nil
+        }
+    }
+
     func fetchDraft(id: UUID) throws -> ContactDraft {
         let descriptor = FetchDescriptor<ContactDraft>(predicate: #Predicate { $0.id == id })
         guard let draft = try context.fetch(descriptor).first else {
@@ -336,6 +421,112 @@ final class RelationshipMemoryStore {
     func fetchContact(id: UUID) throws -> Contact? {
         let descriptor = FetchDescriptor<Contact>(predicate: #Predicate { $0.id == id })
         return try context.fetch(descriptor).first
+    }
+
+    func syncMetadata(forDraftID id: UUID) throws -> SyncRecordMetadata? {
+        _ = try fetchDraft(id: id)
+        return nil
+    }
+
+    func syncMetadata(forContactID id: UUID) throws -> SyncRecordMetadata? {
+        try requireContact(id: id).syncMetadata
+    }
+
+    func pendingSyncRecords() throws -> [SyncQueueRecord] {
+        try fetchContacts()
+            .compactMap(makeSyncQueueRecord(for:))
+            .filter { record in
+                switch record.metadata.state {
+                case .pendingUpload, .uploadingAssets, .uploadingRecord:
+                    return true
+                case .synced, .needsAttention:
+                    return false
+                }
+            }
+            .sorted { lhs, rhs in
+                let leftDate = lhs.metadata.lastAttemptedAt ?? .distantPast
+                let rightDate = rhs.metadata.lastAttemptedAt ?? .distantPast
+                if leftDate != rightDate { return leftDate < rightDate }
+                return lhs.recordID.uuidString < rhs.recordID.uuidString
+            }
+    }
+
+    func failedSyncRecords() throws -> [SyncQueueRecord] {
+        try fetchContacts()
+            .compactMap(makeSyncQueueRecord(for:))
+            .filter { $0.metadata.state == .needsAttention }
+    }
+
+    func latestSuccessfulSyncAt() throws -> Date? {
+        try fetchContacts()
+            .compactMap { $0.syncMetadata?.lastSyncedAt }
+            .max()
+    }
+
+    func markSyncPhase(
+        recordID: UUID,
+        entityType: SyncEntityType,
+        state: SyncRecordState,
+        phase: SyncPhase,
+        attemptedAt: Date
+    ) throws {
+        try updateSyncMetadata(for: recordID, entityType: entityType) { metadata in
+            metadata.state = state
+            metadata.lastAttemptedAt = attemptedAt
+            if phase == .assetUpload {
+                metadata.pendingAssetCount = metadata.pendingAssetCount
+            }
+        }
+    }
+
+    func recordSyncFailure(
+        for recordID: UUID,
+        entityType: SyncEntityType,
+        phase: SyncPhase,
+        code: String,
+        message: String,
+        at failedAt: Date
+    ) throws {
+        try updateSyncMetadata(for: recordID, entityType: entityType) { metadata in
+            metadata.state = .needsAttention
+            metadata.lastAttemptedAt = failedAt
+            metadata.retryCount += 1
+            metadata.lastFailure = SyncFailureSummary(phase: phase, code: code, message: message, failedAt: failedAt)
+        }
+    }
+
+    func markSyncSuccess(
+        for recordID: UUID,
+        entityType: SyncEntityType,
+        remoteRecordID: String,
+        syncedAt: Date
+    ) throws {
+        if entityType == .contact {
+            let contact = try requireContact(id: recordID)
+            for sourceCapture in contact.sourceCaptures where (sourceCapture.remoteAssetID ?? "").isEmpty {
+                sourceCapture.remoteAssetID = "uploaded-\(sourceCapture.id.uuidString.lowercased())"
+            }
+        }
+        try updateSyncMetadata(for: recordID, entityType: entityType) { metadata in
+            metadata.state = .synced
+            metadata.remoteRecordID = remoteRecordID
+            metadata.lastAttemptedAt = syncedAt
+            metadata.lastSyncedAt = syncedAt
+            metadata.pendingAssetCount = 0
+            metadata.lastFailure = nil
+        }
+    }
+
+    func syncPayload(for recordID: UUID, assetRemoteIDs: [String]) throws -> SyncRecordPayload {
+        let contact = try requireContact(id: recordID)
+        let metadata = contact.syncMetadata ?? makeInitialSyncMetadata(for: contact)
+        return SyncRecordPayload(
+            recordID: contact.id,
+            entityType: .contact,
+            displayName: contact.fullName,
+            metadata: metadata,
+            assetRemoteIDs: assetRemoteIDs
+        )
     }
 
     func save(circle: Circle) throws {

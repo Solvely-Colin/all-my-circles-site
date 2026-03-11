@@ -4,6 +4,9 @@ import SwiftUI
 struct AllMyCirclesApp: App {
     @State private var launchConfiguration = AppLaunchConfiguration.current
     @State private var viewModel: CaptureFlowViewModel
+    @State private var sessionClient: AuthSessionClient
+    @State private var syncCoordinator: SyncCoordinator
+    @State private var syncStatusViewModel: SyncStatusViewModel
 
     init() {
         let launchConfiguration = AppLaunchConfiguration.current
@@ -27,12 +30,79 @@ struct AllMyCirclesApp: App {
         )
         _viewModel = State(initialValue: viewModel)
 
+        let sessionClient = AuthSessionClient(session: Self.makeSession(for: launchConfiguration.uiTestSeedScenario))
+        let syncBackend = SyncBackendClientFake()
+        let syncCoordinator = SyncCoordinator(store: store, backend: syncBackend)
+        let syncStatusViewModel = SyncStatusViewModel(session: sessionClient, store: store, coordinator: syncCoordinator)
+        _sessionClient = State(initialValue: sessionClient)
+        _syncCoordinator = State(initialValue: syncCoordinator)
+        _syncStatusViewModel = State(initialValue: syncStatusViewModel)
+
         try? viewModel.refreshState()
+        Self.applySeededSyncRuntimeState(for: launchConfiguration.uiTestSeedScenario, store: store, sessionClient: sessionClient, syncCoordinator: syncCoordinator)
+        Task { @MainActor in
+            await syncStatusViewModel.refresh()
+        }
     }
 
     var body: some Scene {
         WindowGroup {
-            RootView(launchConfiguration: launchConfiguration, viewModel: viewModel)
+            RootView(
+                launchConfiguration: launchConfiguration,
+                viewModel: viewModel,
+                sessionClient: sessionClient,
+                syncCoordinator: syncCoordinator,
+                syncStatusViewModel: syncStatusViewModel
+            )
+        }
+    }
+
+    @MainActor
+    private static func makeSession(for scenario: AppLaunchConfiguration.UITestSeedScenario?) -> AccountSession {
+        switch scenario {
+        case .syncHealthy, .syncNeedsAttention:
+            return AccountSession(status: .signedIn(email: "morgan@example.com"))
+        case .circlesAndHistory, .contextualRecall, .syncLocalOnly, nil:
+            return AccountSession(status: .signedOut)
+        }
+    }
+
+    @MainActor
+    private static func applySeededSyncRuntimeState(
+        for scenario: AppLaunchConfiguration.UITestSeedScenario?,
+        store: RelationshipMemoryStore,
+        sessionClient: AuthSessionClient,
+        syncCoordinator: SyncCoordinator
+    ) {
+        guard let scenario else { return }
+
+        switch scenario {
+        case .syncHealthy:
+            if let contact = try? store.fetchContacts().first {
+                try? store.markSyncSuccess(
+                    for: contact.id,
+                    entityType: .contact,
+                    remoteRecordID: "contact-healthy",
+                    syncedAt: Date(timeIntervalSince1970: 1_701_730_000)
+                )
+            }
+            syncCoordinator.simulatePhase(.idle)
+        case .syncNeedsAttention:
+            if let contact = try? store.fetchContacts().first {
+                try? store.recordSyncFailure(
+                    for: contact.id,
+                    entityType: .contact,
+                    phase: .assetUpload,
+                    code: "sync.asset.timeout",
+                    message: "Upload timed out",
+                    at: Date(timeIntervalSince1970: 1_701_740_000)
+                )
+            }
+            syncCoordinator.simulatePhase(.needsAttention)
+        case .syncLocalOnly:
+            syncCoordinator.simulatePhase(.idle)
+        case .circlesAndHistory, .contextualRecall:
+            sessionClient.session.status = .signedOut
         }
     }
 }

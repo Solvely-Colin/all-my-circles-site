@@ -1,9 +1,9 @@
 # GSD State
 
-**Active Milestone:** M001 — Core relationship memory foundation
+**Active Milestone:** none
 **Active Slice:** none
-**Active Task:** M001 complete
-**Phase:** S04 is complete. M001 now has completed seeded integrated proof across mobile sync state derivation and the running authenticated web companion, including visible attention-needed diagnostics and updated closeout artifacts.
+**Active Task:** Milestone closeout complete
+**Phase:** M001 is complete. Closeout artifacts, verified success-criteria evidence, and milestone-level requirement transitions are recorded; the project is ready for M002 planning.
 
 ## Recent Decisions
 - M001 is iPhone-led with a meaningful secondary web companion.
@@ -31,8 +31,8 @@
   - `testQuickAddReviewBlocksFinalizeUntilRequirementsPass`
 - One existing contextual recall UI path is still red in full UI-suite execution:
   - `AllMyCirclesUITests/People/ContextualRecallUITests.testPeopleTabShowsRecentPeopleBeforeRecallQueryAndAllowsResultNavigation`
-- Targeted `AllMyCirclesUITests/Sync/AccountSyncStatusUITests` selection still reports 0 executed tests in this environment even though the targeted S04 command succeeds.
+- Targeted `AllMyCirclesUITests/Sync/AccountSyncStatusUITests` and `AllMyCirclesUITests/People/ContextualRecallUITests` selection still report 0 executed tests in this environment even though the targeted commands succeed.
 - The web companion still uses deterministic synchronized seed data rather than a configured live hosted backend adapter.
 
 ## Next Action
-Plan milestone-close follow-up work: reconcile the targeted UI-test selector issue, fix the existing full-suite UI regressions, and wire the real hosted backend adapter behind the established S04 schema/read-model seams.
+Plan M002 and/or milestone follow-up work: reconcile targeted UI-test selector binding, fix the existing full-suite UI regressions, and wire the real hosted backend adapter behind the established S04 schema/read-model seams.

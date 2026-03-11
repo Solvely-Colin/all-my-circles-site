@@ -16,13 +16,13 @@ Guidelines:
 
 ### R005 — Circles as a primary organizing layer
 - Class: differentiator
-- Status: active
+- Status: validated
 - Description: Circles feel like a first-class way to organize people through manual and smart grouping rather than a buried metadata system.
 - Why it matters: Circles are one of the top v1 success features and a key part of product differentiation.
 - Source: user
 - Primary owning slice: M001/S02
 - Supporting slices: M001/S03
-- Validation: mapped
+- Validation: proven by passing relationship-memory persistence tests, PeopleOrganizationViewModel tests, and `CirclesAndHistoryUITests`, plus shipped People-tab recall filters that make circle context directly queryable.
 - Notes: Tags are supporting building blocks; circles are the main user-visible grouping concept.
 
 ### R006 — Baseline account-backed sync without blocking local use
@@ -226,7 +226,7 @@ Guidelines:
 | R002 | continuity | validated | M001/S01 | M001/S04 | proven |
 | R003 | core-capability | validated | M001/S01 | M001/S02, M001/S03 | proven |
 | R004 | core-capability | validated | M001/S03 | M001/S02 | proven-with-caveat |
-| R005 | differentiator | active | M001/S02 | M001/S03 | mapped |
+| R005 | differentiator | validated | M001/S02 | M001/S03 | proven |
 | R006 | launchability | validated | M001/S04 | M001/S01 | proven |
 | R007 | launchability | validated | M001/S04 | M001/S03 | proven |
 | R008 | quality-attribute | active | M002/S02 | M002/S01 | mapped |
@@ -243,7 +243,7 @@ Guidelines:
 
 ## Coverage Summary
 
-- Active requirements: 3
-- Mapped to slices: 3
-- Validated: 7
+- Active requirements: 2
+- Mapped to slices: 2
+- Validated: 8
 - Unmapped active requirements: 0

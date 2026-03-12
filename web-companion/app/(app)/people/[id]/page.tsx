@@ -24,6 +24,7 @@ export default async function PersonDetailPage() {
 
   return (
 <<<<<<< HEAD
+<<<<<<< HEAD
     <BentoShell
       eyebrow="Person detail"
       title={page.detail.name}
@@ -122,6 +123,8 @@ export default async function PersonDetailPage() {
       </section>
     </BentoShell>
 =======
+=======
+>>>>>>> gsd/M002/S04
     <main className="amc-shell">
       <section className="amc-hero">
         <div className="amc-eyebrow">Relationship memory</div>

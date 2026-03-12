@@ -175,11 +175,15 @@ struct PersonDetailView: View {
                         .padding(.vertical, 4)
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
                     }
                 }
             }
         }
+<<<<<<< HEAD
 <<<<<<< HEAD
     }
 
@@ -306,6 +310,8 @@ struct PersonDetailView: View {
             }
         }
 =======
+=======
+>>>>>>> gsd/M002/S04
         .scrollContentBackground(.hidden)
         .background(BentoTheme.canvas)
         .bentoScreenBackground()

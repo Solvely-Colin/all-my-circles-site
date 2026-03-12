@@ -4,6 +4,7 @@ parent: S04
 milestone: M002
 provides:
 <<<<<<< HEAD
+<<<<<<< HEAD
   - Shared Bento token/primitives foundations now exist on iOS and web, with the draft review status and confidence surfaces migrated onto them
 key_files:
   - AllMyCircles/Features/Shared/Bento/BentoTheme.swift
@@ -92,6 +93,8 @@ Regression inspection stays anchored to the existing surfaces documented in T01:
 - `web-companion/components/bento-shell.tsx` — added the reusable companion web hero/page shell primitive.
 - `web-companion/components/bento-primitives.tsx` — added reusable web Bento status/metric/list/section/pill primitives for upcoming route refreshes.
 =======
+=======
+>>>>>>> gsd/M002/S04
   - A shared SwiftUI Bento theme layer plus refreshed capture, review, sync, and lightweight people/detail hero surfaces that satisfy the current mobile premium-state proof wrapper
 key_files:
   - AllMyCircles/Design/BentoTheme.swift
@@ -188,4 +191,7 @@ This is truthful proof: the command executed real UI tests and did not rely on a
 - `AllMyCirclesUITests/People/ContextualRecallUITests.swift` — tightened people/detail premium-state assertions against stable detail anchors
 - `scripts/verify-m002-mobile-surfaces.sh` — updated mobile wrapper boundary to the T02-owned premium-state flows
 - `AllMyCircles.xcodeproj/project.pbxproj` — regenerated project after adding the new design source file
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04

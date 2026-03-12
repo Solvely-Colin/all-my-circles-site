@@ -4,6 +4,7 @@ parent: S04
 milestone: M002
 provides:
 <<<<<<< HEAD
+<<<<<<< HEAD
   - An explicit S04 proof boundary tied to executing hosted continuity, imported-source review, person-detail projection, and existing web continuity seams
 key_files:
   - .gsd/milestones/M002/slices/S04/S04-PLAN.md
@@ -75,6 +76,8 @@ The task plan named a web `.integration.tsx` test file that does not physically 
 - `AllMyCirclesTests/People/PeopleOrganizationViewModelTests.swift` — added a low-cost assertion that projected source-capture diagnostics remain present in the saved-detail contract.
 - `web-companion/src/__tests__/people-sync-continuity.contract.tsx` — added a low-cost source-capture kind assertion to protect person-detail shell semantics through the Bento refresh.
 =======
+=======
+>>>>>>> gsd/M002/S04
   - Failing-first mobile and web proof surfaces for the S04 premium refresh plus two truthful M002 verification scripts that reject false-green UI execution
 key_files:
   - AllMyCirclesUITests/Capture/CaptureReviewFlowUITests.swift
@@ -165,4 +168,7 @@ That is the intended T01 end state: the scripts exist, the proof surfaces are re
 - `scripts/verify-m002-mobile-surfaces.sh` — new truthful mobile proof wrapper with executed-test validation and named phases
 - `scripts/verify-m002-assembled.sh` — new milestone-close orchestrator for mobile, web, and hosted continuity phases
 - `.gsd/DECISIONS.md` — recorded the direct-suite selector decision for truthful UI proof
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04

@@ -9,6 +9,7 @@ struct ValidationStatusCard: View {
 
     var body: some View {
 <<<<<<< HEAD
+<<<<<<< HEAD
         BentoCard(tone: statusTone, emphasis: true) {
             HStack(alignment: .top, spacing: BentoTheme.Spacing.medium) {
                 Image(systemName: statusIcon)
@@ -38,6 +39,8 @@ struct ValidationStatusCard: View {
                                 .foregroundStyle(BentoTheme.Palette.inkPrimary)
                         }
 =======
+=======
+>>>>>>> gsd/M002/S04
         BentoCard(tone: statusTone, prominence: 22) {
             Label(statusTitle, systemImage: statusIcon)
                 .font(.headline)
@@ -57,6 +60,9 @@ struct ValidationStatusCard: View {
                     ForEach(validationResult.failures, id: \.rawValue) { failure in
                         Label(failure.description, systemImage: "exclamationmark.circle")
                             .foregroundStyle(BentoTheme.primaryText)
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
                     }
                     .accessibilityIdentifier("validationStatusCard")
@@ -64,6 +70,7 @@ struct ValidationStatusCard: View {
             }
 
             if let lastProcessingErrorCode, let lastProcessingErrorMessage {
+<<<<<<< HEAD
 <<<<<<< HEAD
                 BentoCard(tone: .danger) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -82,6 +89,8 @@ struct ValidationStatusCard: View {
                                 .foregroundStyle(BentoTheme.Palette.inkTertiary)
                         }
 =======
+=======
+>>>>>>> gsd/M002/S04
                 BentoCard(tone: .danger, prominence: 16) {
                     Text("Last processing issue")
                         .font(.subheadline.weight(.semibold))
@@ -96,6 +105,9 @@ struct ValidationStatusCard: View {
                         Text(lastProcessingErrorAt.formatted(date: .abbreviated, time: .shortened))
                             .font(.caption2)
                             .foregroundStyle(BentoTheme.tertiaryText)
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
                     }
                     .accessibilityIdentifier("draftProcessingErrorCard")
@@ -157,10 +169,17 @@ struct ValidationStatusCard: View {
     }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     private var statusTone: BentoTheme.StatusTone {
         switch processingState {
         case .processing:
             return .active
+=======
+    private var statusTone: BentoTone {
+        switch processingState {
+        case .processing:
+            return .support
+>>>>>>> gsd/M002/S04
 =======
     private var statusTone: BentoTone {
         switch processingState {

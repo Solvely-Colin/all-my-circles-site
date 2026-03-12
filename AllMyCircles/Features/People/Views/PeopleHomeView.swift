@@ -52,12 +52,18 @@ struct PeopleHomeView: View {
             .padding(BentoTheme.Spacing.large)
         }
 <<<<<<< HEAD
+<<<<<<< HEAD
         .background(BentoTheme.Palette.canvas.ignoresSafeArea())
 =======
+=======
+>>>>>>> gsd/M002/S04
         .scrollContentBackground(.hidden)
         .background(BentoTheme.canvas)
         .bentoScreenBackground()
         .tint(BentoTheme.accent)
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
         .navigationTitle("People")
         .task {
@@ -102,6 +108,7 @@ struct PeopleHomeView: View {
                 DraftReviewView(viewModel: viewModel)
             } label: {
 <<<<<<< HEAD
+<<<<<<< HEAD
                 HStack(alignment: .top, spacing: BentoTheme.Spacing.medium) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(recoveryTitle(for: draft))
@@ -118,6 +125,8 @@ struct PeopleHomeView: View {
                     Image(systemName: "arrow.right")
                         .foregroundStyle(BentoTheme.Palette.inkTertiary)
 =======
+=======
+>>>>>>> gsd/M002/S04
                 BentoCard(tone: .warm, prominence: 18) {
                     Text(recoveryTitle(for: draft))
                         .font(.headline)
@@ -128,6 +137,9 @@ struct PeopleHomeView: View {
                     Text("State: \(draft.processingState.rawValue)")
                         .font(.caption)
                         .foregroundStyle(BentoTheme.secondaryText)
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
                 }
                 .padding(BentoTheme.Spacing.medium)
@@ -151,6 +163,9 @@ struct PeopleHomeView: View {
                 Text("Recall people by company, event, location, notes, or interests.")
                     .font(.footnote)
                     .foregroundStyle(BentoTheme.secondaryText)
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 
             BentoFieldSurface {
@@ -165,6 +180,7 @@ struct PeopleHomeView: View {
                 .autocorrectionDisabled()
                 .foregroundStyle(BentoTheme.Palette.inkPrimary)
                 .accessibilityIdentifier("peopleRecallQueryField")
+<<<<<<< HEAD
 <<<<<<< HEAD
             }
 
@@ -184,6 +200,8 @@ struct PeopleHomeView: View {
                                     .foregroundStyle(selected ? Color.white : BentoTheme.Palette.inkPrimary)
                                     .clipShape(Capsule())
 =======
+=======
+>>>>>>> gsd/M002/S04
                 .bentoFieldBackground(tone: .support)
 
                 if !organizationViewModel.availableCircles.isEmpty {
@@ -331,10 +349,17 @@ struct PeopleHomeView: View {
 
             if let state = organizationViewModel.emptyRecallState {
 <<<<<<< HEAD
+<<<<<<< HEAD
                 VStack(alignment: .leading, spacing: BentoTheme.Spacing.small) {
                     Text(state.title)
                         .font(.headline)
                         .foregroundStyle(BentoTheme.Palette.inkPrimary)
+=======
+                BentoCard(tone: .support, prominence: 16) {
+                    Text(state.title)
+                        .font(.headline)
+                        .foregroundStyle(BentoTheme.primaryText)
+>>>>>>> gsd/M002/S04
 =======
                 BentoCard(tone: .support, prominence: 16) {
                     Text(state.title)
@@ -346,7 +371,11 @@ struct PeopleHomeView: View {
                         Text(state.message)
                             .font(.subheadline)
 <<<<<<< HEAD
+<<<<<<< HEAD
                             .foregroundStyle(BentoTheme.Palette.inkSecondary)
+=======
+                            .foregroundStyle(BentoTheme.secondaryText)
+>>>>>>> gsd/M002/S04
 =======
                             .foregroundStyle(BentoTheme.secondaryText)
 >>>>>>> gsd/M002/S04
@@ -356,7 +385,11 @@ struct PeopleHomeView: View {
                         Text(state.appliedFiltersSummary)
                             .font(.caption)
 <<<<<<< HEAD
+<<<<<<< HEAD
                             .foregroundStyle(BentoTheme.Palette.inkSecondary)
+=======
+                            .foregroundStyle(BentoTheme.secondaryText)
+>>>>>>> gsd/M002/S04
 =======
                             .foregroundStyle(BentoTheme.secondaryText)
 >>>>>>> gsd/M002/S04
@@ -378,6 +411,7 @@ struct PeopleHomeView: View {
                 .onAppear { viewModel.selectSavedContact(contact) }
             } label: {
 <<<<<<< HEAD
+<<<<<<< HEAD
                 VStack(alignment: .leading, spacing: BentoTheme.Spacing.small) {
                     Text(person.fullName)
                         .font(.headline)
@@ -396,12 +430,26 @@ struct PeopleHomeView: View {
                             .font(.subheadline)
                             .foregroundStyle(BentoTheme.secondaryText)
 >>>>>>> gsd/M002/S04
+=======
+                BentoCard(tone: .neutral, prominence: 16) {
+                    Text(person.fullName)
+                        .font(.headline)
+                        .foregroundStyle(BentoTheme.primaryText)
+                    if !person.organizationName.isEmpty {
+                        Text(person.organizationName)
+                            .font(.subheadline)
+                            .foregroundStyle(BentoTheme.secondaryText)
+>>>>>>> gsd/M002/S04
                     }
                     if !person.lastEncounterSummary.isEmpty {
                         Text(person.lastEncounterSummary)
                             .font(.caption)
 <<<<<<< HEAD
+<<<<<<< HEAD
                             .foregroundStyle(BentoTheme.Palette.inkSecondary)
+=======
+                            .foregroundStyle(BentoTheme.secondaryText)
+>>>>>>> gsd/M002/S04
 =======
                             .foregroundStyle(BentoTheme.secondaryText)
 >>>>>>> gsd/M002/S04

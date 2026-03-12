@@ -20,6 +20,7 @@ function shellDocument(title, body) {
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>${title}</title>
 <<<<<<< HEAD
+<<<<<<< HEAD
       <style>
         :root {
           color-scheme: dark;
@@ -349,6 +350,16 @@ function renderCirclesBody(page) {
 function pills(values) {
   return `<div class="amc-pill-row">${values.join('')}</div>`
 >>>>>>> gsd/M002/S04
+=======
+      <style>${globalStyles}</style>
+    </head>
+    <body>${body}</body>
+  </html>`
+}
+
+function pills(values) {
+  return `<div class="amc-pill-row">${values.join('')}</div>`
+>>>>>>> gsd/M002/S04
 }
 
 const server = http.createServer(async (req, res) => {
@@ -421,6 +432,9 @@ const server = http.createServer(async (req, res) => {
           </section>
         </main>`
 
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
       res.end(shellDocument('People — All My Circles', renderPeopleBody(page)))
@@ -457,6 +471,9 @@ const server = http.createServer(async (req, res) => {
           </section>
         </main>`
 
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
       res.end(shellDocument('Circles — All My Circles', renderCirclesBody(page)))
@@ -501,6 +518,9 @@ const server = http.createServer(async (req, res) => {
           </section>
         </main>`
 
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
       res.end(shellDocument(`${page.detail.name} — All My Circles`, renderPersonBody(page)))

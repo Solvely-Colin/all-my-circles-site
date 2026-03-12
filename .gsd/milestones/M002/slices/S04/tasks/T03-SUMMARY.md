@@ -4,6 +4,7 @@ parent: S04
 milestone: M002
 provides:
 <<<<<<< HEAD
+<<<<<<< HEAD
   - Refreshed the touched iOS M002 surfaces onto the shared Bento composition while preserving the existing import, match, detail, and sync truth surfaces in code.
 key_files:
   - AllMyCircles/Features/Capture/Views/CaptureHomeView.swift
@@ -60,6 +61,8 @@ I also touched the two targeted test files because the refreshed composition cha
 
 However, I did not reach a green verification state before recovery forced durable output.
 =======
+=======
+>>>>>>> gsd/M002/S04
   - A real Bento-styled web companion shell plus fuller People/Detail mobile surfaces that preserve the existing continuity/search/detail contracts while matching the refreshed mobile visual system
 key_files:
   - AllMyCircles/Features/People/Views/PeopleHomeView.swift
@@ -98,12 +101,16 @@ On mobile, this task finished the job that T02 only partially pulled forward. `P
 On the web side, I added a real styling seam through `web-companion/app/globals.css` and imported it from `app/layout.tsx`. The people, circles, and person-detail routes now render against the same warm-paper / restrained-accent vocabulary instead of bare headings and bullets. The local companion server was updated to inject that same CSS file into its raw HTTP layout, so the live browser preview reflects the same shell as the app route files instead of diverging into a second unstyled implementation.
 
 To keep the proof contract honest, I updated `renderPeopleSyncCompanion.{js,ts}` to expose a stable shell/section/detail-panel structure on top of the existing sync and people data. That satisfies the T01 failing contract without polluting the underlying data adapters with UI-only concerns.
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 
 ## Verification
 
 Ran:
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 - `xcodebuild test -scheme AllMyCircles -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:AllMyCirclesTests/CaptureFlowAdditionalSourcesTests -only-testing:AllMyCirclesTests/People/PeopleOrganizationViewModelTests -only-testing:AllMyCirclesTests/Persistence/ImportedSourcePersistenceTests -only-testing:AllMyCirclesUITests/AdditionalIngestionSourcesUITests`
 
@@ -160,6 +167,8 @@ High-confidence next debugging hypothesis:
 - `AllMyCirclesTests/Capture/CaptureFlowAdditionalSourcesTests.swift` — modified while attempting to keep the ambiguous-match proof aligned with the current runtime path; still failing.
 - `AllMyCirclesUITests/Capture/AdditionalIngestionSourcesUITests.swift` — modified while attempting to keep the ambiguous-match UI proof aligned with the refreshed composition/seeded launch path; still failing.
 =======
+=======
+>>>>>>> gsd/M002/S04
 - `cd web-companion && npm test -- --runInBand src/__tests__/people-sync-continuity.contract.tsx src/__tests__/people-live-continuity.test.js`
 - `bash scripts/verify-m002-mobile-surfaces.sh`
 - Browser verification on `http://127.0.0.1:3001/people`
@@ -200,4 +209,7 @@ Observed results:
 - `web-companion/src/support/renderPeopleSyncCompanion.js` — stable shell/section/detail-panel contract for executable web proof
 - `web-companion/src/support/renderPeopleSyncCompanion.ts` — TypeScript companion of the same render contract
 - `web-companion/server.mjs` — local browser server now injects the shared CSS and renders the refreshed shell
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04

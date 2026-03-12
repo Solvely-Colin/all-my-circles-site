@@ -20,6 +20,9 @@
 - ✅ **M001:** Core relationship memory foundation
 - 🔄 **M002:** Productionization, capture intelligence, and memory quality
 - ⬜ **M003:** M003
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 - ⬜ **M004:** M004
 - ⬜ **M005:** M005
@@ -33,7 +36,11 @@
 
 ## Next Action
 <<<<<<< HEAD
+<<<<<<< HEAD
 Plan slice S01 (Entitlement truth and over-limit access contract).
+=======
+All slices complete in M002. Write milestone summary.
+>>>>>>> gsd/M002/S04
 =======
 All slices complete in M002. Write milestone summary.
 >>>>>>> gsd/M002/S04

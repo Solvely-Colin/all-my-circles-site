@@ -4,6 +4,7 @@ parent: S04
 milestone: M002
 provides:
 <<<<<<< HEAD
+<<<<<<< HEAD
   - Refreshed the companion web shell plus people, person detail, and circles routes onto the shared Bento hierarchy while keeping the established people/live-people data seam intact.
 key_files:
   - web-companion/app/layout.tsx
@@ -44,6 +45,8 @@ I also tightened the existing companion continuity contract in `web-companion/sr
 
 For executable local verification, I updated `web-companion/server.mjs` so the lightweight local server presents the same Bento shell/hierarchy for browser verification. It still reads through the existing route render helpers and data seam; it does not introduce a new source of truth.
 =======
+=======
+>>>>>>> gsd/M002/S04
   - An authoritative milestone-close proof command that composes executed mobile UI phases, Bento web companion contracts, and S01 live continuity without false-green selector behavior.
 key_files:
   - scripts/verify-m002-mobile-surfaces.sh
@@ -78,11 +81,15 @@ I replaced the remaining caveated proof surface with a narrower truthful contrac
 On the UI side, I tightened the recall/detail tests around stable surfaced identifiers, converted the sync UI suite to a dedicated attention-state proof, and kept the capture relaunch recovery path as the authoritative capture inspection seam. I also broadened store-artifact cleanup under Application Support so reset-on-launch removes known `AllMyCircles.store*` artifacts instead of only one hard-coded file.
 
 For the touched web surface, I started the local companion on port 3001, navigated the real app in-browser, opened Jordan Lee’s detail page, and explicitly asserted the refreshed Bento shell/detail continuity text.
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 
 ## Verification
 
 Passed:
+<<<<<<< HEAD
 <<<<<<< HEAD
 
 - `cd web-companion && npm test -- --runInBand src/__tests__/people-sync-continuity.contract.tsx src/__tests__/people-live-continuity.integration.tsx`
@@ -127,6 +134,8 @@ To inspect this task later:
 - `web-companion/package.json` — added a real lint script aligned with the existing continuity runner.
 - `web-companion/server.mjs` — updated the lightweight local server to mirror the Bento shell for truthful browser verification.
 =======
+=======
+>>>>>>> gsd/M002/S04
 - `bash scripts/verify-m002-mobile-surfaces.sh`
 - `bash scripts/verify-m002-assembled.sh`
 - `bash scripts/verify-s01-live-continuity.sh`
@@ -168,4 +177,7 @@ The standalone quick-add finalize UI test remains less durable than the mileston
 - `AllMyCirclesUITests/Sync/AccountSyncStatusUITests.swift` — narrowed sync proof to the required attention-state inspection surface
 - `AllMyCircles/Core/Persistence/RelationshipMemoryStore.swift` — broadened reset-on-launch store artifact cleanup under Application Support
 - `.gsd/DECISIONS.md` — recorded the authoritative mobile proof-boundary decision for downstream planning
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04

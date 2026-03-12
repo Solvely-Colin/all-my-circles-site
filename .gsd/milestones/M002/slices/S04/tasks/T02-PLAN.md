@@ -1,16 +1,22 @@
 ---
 <<<<<<< HEAD
+<<<<<<< HEAD
 estimated_steps: 5
 estimated_files: 8
 ---
 
 # T02: Build shared Bento tokens and premium primitives across iOS and web
 =======
+=======
+>>>>>>> gsd/M002/S04
 estimated_steps: 6
 estimated_files: 6
 ---
 
 # T02: Introduce shared Bento styling primitives and refresh capture/review/sync mobile surfaces
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 
 **Slice:** S04 — Bento refresh and assembled milestone proof
@@ -18,6 +24,7 @@ estimated_files: 6
 
 ## Description
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 Create the cross-surface Bento foundation first so the rest of S04 composes real screens from shared design primitives instead of ad hoc local modifiers. This task establishes a restrained token set, reusable card/section/field primitives, and a root web shell/global CSS contract that can be reused by both mobile and web.
 
@@ -58,6 +65,8 @@ Create the cross-surface Bento foundation first so the rest of S04 composes real
 - `AllMyCircles/Features/Capture/Views/Components/ValidationStatusCard.swift` and `AllMyCircles/Features/Capture/Views/Components/ConfidenceFieldRow.swift` — migrated onto the Bento system.
 - `web-companion/app/globals.css`, `web-companion/app/layout.tsx`, `web-companion/components/bento-shell.tsx`, and `web-companion/components/bento-primitives.tsx` — shared web shell/token primitives.
 =======
+=======
+>>>>>>> gsd/M002/S04
 Create a reusable Bento-flavored visual seam for SwiftUI and apply it to the mobile surfaces most changed in M002: capture home, draft review, validation/confidence cards, and sync status. The task preserves all diagnostic and accessibility hooks while making those flows feel calmer, more premium, and more intentional.
 
 ## Steps
@@ -101,4 +110,7 @@ Create a reusable Bento-flavored visual seam for SwiftUI and apply it to the mob
 - `AllMyCircles/Features/Capture/Views/Components/ConfidenceFieldRow.swift` — shared field styling aligned to the new system.
 - `AllMyCircles/Features/Capture/Views/Components/ValidationStatusCard.swift` — calmer premium status card that still exposes failure detail.
 - `AllMyCircles/Features/Sync/Views/SyncStatusView.swift` — refreshed sync hero/details/attention surface on the same system.
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04

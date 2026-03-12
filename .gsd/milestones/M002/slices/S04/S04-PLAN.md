@@ -1,6 +1,7 @@
 # S04: Bento refresh and assembled milestone proof
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 **Goal:** Apply a shared Bento-guided design system across the touched M002 mobile and web surfaces, then close the milestone with truthful assembled proof for live continuity, additional ingestion, review quality, and conservative matching.
 **Demo:** A user can move through the refreshed capture, review, people, person detail, circles, sync, and companion web flows and experience one coherent premium Bento system while the milestone-close proof exercises the real hosted continuity seam plus the executing import/match review surfaces without hiding the remaining relaunch selector caveat.
 
@@ -13,6 +14,8 @@
 - Slice-close verification includes the trustworthy hosted continuity command plus actually executing mobile/web regression coverage for the refreshed ingestion/review/detail surfaces.
 - Milestone-close proof language remains honest about the unresolved `CaptureReviewFlowUITests.testFixtureScanReviewRecoversDraftStateAfterRelaunch` regression and the `-only-testing` selector quirk where commands can report `Executed 0 tests`.
 =======
+=======
+>>>>>>> gsd/M002/S04
 **Goal:** Apply a coherent Bento-guided visual system across the mobile and web surfaces touched in M002, while closing the milestone with one truthful assembled proof path for live continuity, imported-source review, conservative matching, and visible sync attention.
 **Demo:** A user can move through refreshed capture, review, people, detail, sync, and web companion flows that feel materially more premium and calm than M001, then run one milestone proof command that exercises the assembled M002 system and fails honestly if relaunch recovery, executed-test coverage, live continuity, or attention-state surfaces regress.
 
@@ -23,6 +26,9 @@
 - The web companion surfaces touched by M002 use the same product language and visibly reflect sync state, recent people, circles, and saved detail continuity rather than remaining bare scaffolding.
 - Milestone-close proof covers one happy path and one attention/failure path across live continuity, additional ingestion, conservative matching, and sync diagnostics.
 - The known targeted `xcodebuild -only-testing` false-green caveat is retired or truthfully replaced by a stronger executable proof contract that fails on `Executed 0 tests`.
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 
 ## Proof Level
@@ -33,6 +39,7 @@
 
 ## Verification
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 - `bash scripts/verify-s01-live-continuity.sh`
 - `xcodebuild test -scheme AllMyCircles -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:AllMyCirclesTests/CaptureFlowAdditionalSourcesTests -only-testing:AllMyCirclesTests/People/PeopleOrganizationViewModelTests -only-testing:AllMyCirclesTests/Persistence/ImportedSourcePersistenceTests -only-testing:AllMyCirclesUITests/AdditionalIngestionSourcesUITests`
@@ -127,6 +134,8 @@
 - `web-companion/src/__tests__/people-live-continuity.integration.tsx`
 - `web-companion/package.json`
 =======
+=======
+>>>>>>> gsd/M002/S04
 - `bash scripts/verify-m002-mobile-surfaces.sh`
 - `bash scripts/verify-m002-assembled.sh`
 - `cd web-companion && npm test -- --runInBand src/__tests__/people-sync-continuity.contract.tsx src/__tests__/people-live-continuity.test.js`
@@ -193,5 +202,8 @@
 - `web-companion/src/__tests__/people-live-continuity.test.js`
 - `scripts/verify-m002-mobile-surfaces.sh`
 - `scripts/verify-m002-assembled.sh`
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 - `scripts/verify-s01-live-continuity.sh`

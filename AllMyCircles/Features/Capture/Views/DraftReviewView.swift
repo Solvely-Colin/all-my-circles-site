@@ -24,7 +24,11 @@ struct DraftReviewView: View {
             if let draft = viewModel.currentDraft {
                 ScrollView {
 <<<<<<< HEAD
+<<<<<<< HEAD
                     VStack(alignment: .leading, spacing: BentoTheme.Spacing.xLarge) {
+=======
+                    VStack(alignment: .leading, spacing: 18) {
+>>>>>>> gsd/M002/S04
 =======
                     VStack(alignment: .leading, spacing: 18) {
 >>>>>>> gsd/M002/S04
@@ -66,9 +70,17 @@ struct DraftReviewView: View {
                         .accessibilityIdentifier("draftFinalizeCard")
                     }
 <<<<<<< HEAD
+<<<<<<< HEAD
                     .padding(BentoTheme.Spacing.large)
                 }
                 .background(BentoTheme.Palette.canvas.ignoresSafeArea())
+=======
+                    .padding(20)
+                }
+                .background(BentoTheme.canvas)
+                .bentoScreenBackground()
+                .tint(BentoTheme.accent)
+>>>>>>> gsd/M002/S04
 =======
                     .padding(20)
                 }
@@ -88,6 +100,7 @@ struct DraftReviewView: View {
     }
 
     private func header(for draft: ContactDraft) -> some View {
+<<<<<<< HEAD
 <<<<<<< HEAD
         BentoCard(tone: headerTone(for: draft), emphasis: true) {
             VStack(alignment: .leading, spacing: BentoTheme.Spacing.medium) {
@@ -122,6 +135,8 @@ struct DraftReviewView: View {
                     .accessibilityIdentifier("draftReviewProcessingState")
                     .accessibilityLabel("State: \(draft.processingState.rawValue)")
 =======
+=======
+>>>>>>> gsd/M002/S04
         BentoCard(tone: .accent, prominence: 24) {
             BentoSectionHeader(
                 eyebrow: "Review draft",
@@ -392,6 +407,9 @@ struct DraftReviewView: View {
                         Label(importDiagnosticMessage(for: diagnostic), systemImage: "exclamationmark.triangle")
                             .font(.footnote)
                             .foregroundStyle(BentoTheme.warning)
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
                     }
                     .accessibilityIdentifier("draftImportDiagnosticsCard")
@@ -451,6 +469,7 @@ struct DraftReviewView: View {
                 Text("No existing people look close enough to merge automatically.")
                     .font(.footnote)
 <<<<<<< HEAD
+<<<<<<< HEAD
                     .foregroundStyle(BentoTheme.Palette.inkSecondary)
                     .accessibilityIdentifier("draftMatchNoCandidatesMessage")
             } else {
@@ -483,6 +502,8 @@ struct DraftReviewView: View {
                                             .foregroundStyle(BentoTheme.Palette.inkSecondary)
                                     }
 =======
+=======
+>>>>>>> gsd/M002/S04
                     .foregroundStyle(BentoTheme.secondaryText)
                     .accessibilityIdentifier("draftMatchNoCandidatesMessage")
             } else {
@@ -496,6 +517,9 @@ struct DraftReviewView: View {
                                     Text(candidate.organizationName)
                                         .font(.footnote)
                                         .foregroundStyle(BentoTheme.secondaryText)
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
                                 }
                             }
@@ -512,6 +536,7 @@ struct DraftReviewView: View {
                                     Text("High-confidence match. Save will append this encounter to the existing person unless you keep it separate.")
                                         .font(.caption)
 <<<<<<< HEAD
+<<<<<<< HEAD
                                         .foregroundStyle(BentoTheme.Palette.inkSecondary)
                                         .accessibilityIdentifier("draftMatchAutoMergeMessage_\(index)")
                                 }
@@ -519,6 +544,8 @@ struct DraftReviewView: View {
                         }
                     }
 =======
+=======
+>>>>>>> gsd/M002/S04
                                         .foregroundStyle(BentoTheme.secondaryText)
                                 }
                             }
@@ -547,6 +574,9 @@ struct DraftReviewView: View {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .stroke(BentoTheme.toneStroke(candidate.autoMergeEligible ? .accent : .support), lineWidth: 1)
                     )
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
                     .accessibilityIdentifier("draftMatchCandidateCard_\(index)")
                 }
@@ -607,6 +637,9 @@ struct DraftReviewView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(matchAttentionColor(draft.matchAttentionState).opacity(0.28), lineWidth: 1)
         )
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
     }
 
@@ -615,7 +648,11 @@ struct DraftReviewView: View {
             Text(viewModel.diagnostics.phases.joined(separator: " → "))
                 .font(.caption.monospaced())
 <<<<<<< HEAD
+<<<<<<< HEAD
                 .foregroundStyle(BentoTheme.Palette.inkSecondary)
+=======
+                .foregroundStyle(BentoTheme.secondaryText)
+>>>>>>> gsd/M002/S04
 =======
                 .foregroundStyle(BentoTheme.secondaryText)
 >>>>>>> gsd/M002/S04
@@ -692,6 +729,9 @@ struct DraftReviewView: View {
                 Text("This draft stays local until the missing requirements are filled in.")
                     .font(.footnote)
                     .foregroundStyle(BentoTheme.secondaryText)
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
             }
         }
@@ -771,8 +811,12 @@ struct DraftReviewView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
 <<<<<<< HEAD
+<<<<<<< HEAD
         .buttonStyle(.bordered)
         .tint(isSelected ? BentoTheme.Palette.evergreen : BentoTheme.Palette.inkSecondary)
+=======
+        .buttonStyle(BentoSecondaryButtonStyle(tone: isSelected ? .accent : .support))
+>>>>>>> gsd/M002/S04
 =======
         .buttonStyle(BentoSecondaryButtonStyle(tone: isSelected ? .accent : .support))
 >>>>>>> gsd/M002/S04

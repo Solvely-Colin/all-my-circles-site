@@ -6,7 +6,11 @@ struct SyncStatusView: View {
     var body: some View {
         ScrollView {
 <<<<<<< HEAD
+<<<<<<< HEAD
             VStack(alignment: .leading, spacing: BentoTheme.Spacing.xLarge) {
+=======
+            VStack(alignment: .leading, spacing: 18) {
+>>>>>>> gsd/M002/S04
 =======
             VStack(alignment: .leading, spacing: 18) {
 >>>>>>> gsd/M002/S04
@@ -18,7 +22,11 @@ struct SyncStatusView: View {
                 retrySection
             }
 <<<<<<< HEAD
+<<<<<<< HEAD
             .padding(BentoTheme.Spacing.large)
+=======
+            .padding(20)
+>>>>>>> gsd/M002/S04
 =======
             .padding(20)
 >>>>>>> gsd/M002/S04
@@ -37,6 +45,7 @@ struct SyncStatusView: View {
     }
 
     private var statusHeroSection: some View {
+<<<<<<< HEAD
 <<<<<<< HEAD
         BentoCard(tone: heroTone, emphasis: true) {
             VStack(alignment: .leading, spacing: BentoTheme.Spacing.medium) {
@@ -67,10 +76,35 @@ struct SyncStatusView: View {
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(BentoTheme.primaryText)
 >>>>>>> gsd/M002/S04
+=======
+        BentoCard(tone: heroTone, prominence: 24) {
+            BentoSectionHeader(
+                eyebrow: "Continuity",
+                title: viewModel.status.badgeText,
+                detail: "Account-backed continuity stays visible without hiding local-first operation or failure context."
+            )
+
+            HStack(spacing: 10) {
+                BentoPill(text: viewModel.accountModeLabel, tone: .support)
+                BentoPill(text: viewModel.pendingCountLabel, tone: heroTone == .danger ? .warning : .accent)
+            }
+
+            Text(viewModel.statusSummary)
+                .font(.subheadline)
+                .foregroundStyle(BentoTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("syncSummaryLabel")
+
+            HStack(alignment: .firstTextBaseline) {
+                Text(viewModel.status.badgeText)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(BentoTheme.primaryText)
+>>>>>>> gsd/M002/S04
                     .accessibilityIdentifier("syncStatusBadge")
                 Spacer()
                 Text(viewModel.accountModeLabel)
                     .font(.subheadline.weight(.medium))
+<<<<<<< HEAD
 <<<<<<< HEAD
                     .foregroundStyle(BentoTheme.Palette.inkSecondary)
                     .accessibilityIdentifier("syncAccountModeLabel")
@@ -93,6 +127,10 @@ struct SyncStatusView: View {
                     .foregroundStyle(BentoTheme.secondaryText)
                     .accessibilityIdentifier("syncAccountModeLabel")
 >>>>>>> gsd/M002/S04
+=======
+                    .foregroundStyle(BentoTheme.secondaryText)
+                    .accessibilityIdentifier("syncAccountModeLabel")
+>>>>>>> gsd/M002/S04
             }
         }
         .accessibilityIdentifier("syncStatusHeroCard")
@@ -100,14 +138,20 @@ struct SyncStatusView: View {
 
     private var syncDetailsSection: some View {
 <<<<<<< HEAD
+<<<<<<< HEAD
         BentoSection(title: "Sync details", eyebrow: "Current state") {
 =======
+=======
+>>>>>>> gsd/M002/S04
         BentoCard(tone: .neutral) {
             BentoSectionHeader(
                 eyebrow: "Details",
                 title: "Sync details",
                 detail: "Operational state stays inspectable without opening logs or backend dashboards."
             )
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
             detailRow(title: "Pending", value: viewModel.pendingCountLabel, identifier: "syncPendingCountLabel")
             detailRow(title: "Last synced", value: viewModel.lastSyncedLabel, identifier: "syncLastSyncedLabel")
@@ -119,14 +163,20 @@ struct SyncStatusView: View {
 
     private var failureDetailsSection: some View {
 <<<<<<< HEAD
+<<<<<<< HEAD
         BentoSection(title: "Attention needed", eyebrow: "Failure summary") {
 =======
+=======
+>>>>>>> gsd/M002/S04
         BentoCard(tone: .danger) {
             BentoSectionHeader(
                 eyebrow: "Attention needed",
                 title: "Failure details stay explicit",
                 detail: "The app should explain what stalled and what to do next instead of silently retrying forever."
             )
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
             if let phase = viewModel.failurePhaseLabel {
                 detailRow(title: "Failure phase", value: phase, identifier: "syncFailurePhaseLabel")
@@ -157,6 +207,7 @@ struct SyncStatusView: View {
 
     private var retrySection: some View {
 <<<<<<< HEAD
+<<<<<<< HEAD
         BentoCard(tone: viewModel.isRetryDisabled ? .neutral : .active) {
             VStack(alignment: .leading, spacing: BentoTheme.Spacing.medium) {
                 Text("Retry")
@@ -181,6 +232,8 @@ struct SyncStatusView: View {
                     .foregroundStyle(BentoTheme.Palette.inkSecondary)
             }
 =======
+=======
+>>>>>>> gsd/M002/S04
         BentoCard(tone: .accent) {
             BentoSectionHeader(
                 eyebrow: "Recovery",
@@ -202,6 +255,9 @@ struct SyncStatusView: View {
             .buttonStyle(BentoPrimaryButtonStyle())
             .disabled(viewModel.isRetryDisabled)
             .accessibilityIdentifier("syncRetryButton")
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
         }
     }
@@ -240,6 +296,7 @@ struct SyncStatusView: View {
 >>>>>>> gsd/M002/S04
         }
         .padding(.vertical, 4)
+<<<<<<< HEAD
     }
 
     private var heroTone: BentoTheme.StatusTone {
@@ -253,6 +310,8 @@ struct SyncStatusView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(tone.fill, in: Capsule())
+=======
+>>>>>>> gsd/M002/S04
     }
 }
 

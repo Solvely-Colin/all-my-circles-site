@@ -8,56 +8,61 @@ struct ValidationStatusCard: View {
     let lastProcessingErrorAt: Date?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(statusTitle, systemImage: statusIcon)
-                .font(.headline)
-                .foregroundStyle(statusColor)
-                .accessibilityIdentifier("draftReviewStatusTitle")
+        BentoCard(tone: statusTone, emphasis: true) {
+            HStack(alignment: .top, spacing: BentoTheme.Spacing.medium) {
+                Image(systemName: statusIcon)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(statusTone.tint)
+                VStack(alignment: .leading, spacing: BentoTheme.Spacing.small) {
+                    Text(statusTitle)
+                        .font(.headline)
+                        .foregroundStyle(BentoTheme.Palette.inkPrimary)
+                        .accessibilityIdentifier("draftReviewStatusTitle")
 
-            Text(statusSummary)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .accessibilityIdentifier("draftReviewStatusSummary")
+                    Text(statusSummary)
+                        .font(.subheadline)
+                        .foregroundStyle(BentoTheme.Palette.inkSecondary)
+                        .accessibilityIdentifier("draftReviewStatusSummary")
+                }
+            }
 
             if !validationResult.isValid {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("To save this person:")
-                        .font(.subheadline.weight(.semibold))
-                    ForEach(validationResult.failures, id: \.rawValue) { failure in
-                        Label(failure.description, systemImage: "exclamationmark.circle")
-                            .foregroundStyle(.primary)
+                BentoCard(tone: statusTone) {
+                    VStack(alignment: .leading, spacing: BentoTheme.Spacing.small) {
+                        Text("To save this person:")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(BentoTheme.Palette.inkPrimary)
+                        ForEach(validationResult.failures, id: \.rawValue) { failure in
+                            Label(failure.description, systemImage: "exclamationmark.circle")
+                                .foregroundStyle(BentoTheme.Palette.inkPrimary)
+                        }
                     }
+                    .accessibilityIdentifier("validationStatusCard")
                 }
-                .accessibilityIdentifier("validationStatusCard")
             }
 
             if let lastProcessingErrorCode, let lastProcessingErrorMessage {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Last processing issue")
-                        .font(.subheadline.weight(.semibold))
-                    Text(lastProcessingErrorCode)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                    Text(lastProcessingErrorMessage)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    if let lastProcessingErrorAt {
-                        Text(lastProcessingErrorAt.formatted(date: .abbreviated, time: .shortened))
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                BentoCard(tone: .danger) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Last processing issue")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(BentoTheme.Palette.inkPrimary)
+                        Text(lastProcessingErrorCode)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(BentoTheme.Palette.inkSecondary)
+                        Text(lastProcessingErrorMessage)
+                            .font(.caption)
+                            .foregroundStyle(BentoTheme.Palette.inkSecondary)
+                        if let lastProcessingErrorAt {
+                            Text(lastProcessingErrorAt.formatted(date: .abbreviated, time: .shortened))
+                                .font(.caption2)
+                                .foregroundStyle(BentoTheme.Palette.inkTertiary)
+                        }
                     }
+                    .accessibilityIdentifier("draftProcessingErrorCard")
                 }
-                .padding(.top, 4)
-                .accessibilityIdentifier("draftProcessingErrorCard")
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(statusColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(statusColor.opacity(0.18), lineWidth: 1)
-        )
     }
 
     private var statusTitle: String {
@@ -112,18 +117,18 @@ struct ValidationStatusCard: View {
         }
     }
 
-    private var statusColor: Color {
+    private var statusTone: BentoTheme.StatusTone {
         switch processingState {
         case .processing:
-            return .blue
+            return .active
         case .failed, .blocked:
-            return .red
+            return .danger
         case .readyForReview:
-            return validationResult.isValid ? .green : .orange
+            return validationResult.isValid ? .success : .warning
         case .finalized:
-            return .green
+            return .success
         case .idle:
-            return .secondary
+            return .neutral
         }
     }
 }

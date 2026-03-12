@@ -26,8 +26,10 @@ final class AdditionalIngestionSourcesUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Review Draft"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["draftSourceProvenanceTitle"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["draftSourceProvenanceValue"].label.contains("Email Signature"))
+        XCTAssertTrue(app.staticTexts["draftSourceGuidanceText"].exists)
         XCTAssertTrue(app.staticTexts["draftMatchSectionTitle"].exists)
         XCTAssertTrue(app.staticTexts["draftMatchGuidanceText"].exists)
+        XCTAssertTrue(app.buttons["draftFinalizeButton"].exists)
         XCTAssertFalse(app.buttons["draftFinalizeButton"].isEnabled)
         XCTAssertTrue(app.staticTexts["Add at least one encounter context detail before saving."].exists)
     }
@@ -74,8 +76,7 @@ final class AdditionalIngestionSourcesUITests: XCTestCase {
         let app = UITestSupport.makeApp(resetPersistentStores: true, seedScenario: .ambiguousMatchReview)
         app.launch()
 
-        XCTAssertTrue(app.navigationBars["Review Draft"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["draftMatchSectionTitle"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["draftMatchKeepSeparateAction"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["draftMatchGuidanceText"].label.contains("choose merge or keep separate"))
         XCTAssertTrue(app.otherElements["draftMatchCandidateCard_0"].exists)
         XCTAssertTrue(app.otherElements["draftMatchCandidateCard_1"].exists)

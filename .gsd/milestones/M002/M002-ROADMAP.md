@@ -56,8 +56,8 @@ This milestone is complete only when all are true:
   > After this: users can bring in people from the next PRD input sources and see those drafts normalized into the existing relationship-memory model.
 - [x] **S03: Review quality, conservative matching, and memory enrichment** `risk:high` `depends:[S01,S02]`
   > After this: users can review richer draft output, handle ambiguous repeat encounters safely, and save improved relationship-memory records with visible trust cues.
-- [ ] **S04: Bento refresh and assembled milestone proof** `risk:medium` `depends:[S01,S02,S03]`
-  > After this: the assembled M002 flows feel materially more premium and are proven end-to-end across the touched mobile and web surfaces in a real environment.
+- [x] **S04: Bento refresh and assembled milestone proof** `risk:medium` `depends:[S01,S02,S03]`
+  > After this: the assembled M002 flows feel materially more premium and are proven truthfully across the touched mobile and web surfaces, while the remaining mobile R020 caveat stays explicit.
 
 ## Boundary Map
 

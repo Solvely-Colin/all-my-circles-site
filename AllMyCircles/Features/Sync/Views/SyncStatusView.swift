@@ -4,14 +4,18 @@ struct SyncStatusView: View {
     @Bindable var viewModel: SyncStatusViewModel
 
     var body: some View {
-        List {
-            statusHeroSection
-            syncDetailsSection
-            if viewModel.shouldShowFailureDetails {
-                failureDetailsSection
+        ScrollView {
+            VStack(alignment: .leading, spacing: BentoTheme.Spacing.xLarge) {
+                statusHeroSection
+                syncDetailsSection
+                if viewModel.shouldShowFailureDetails {
+                    failureDetailsSection
+                }
+                retrySection
             }
-            retrySection
+            .padding(BentoTheme.Spacing.large)
         }
+        .background(BentoTheme.Palette.canvas.ignoresSafeArea())
         .navigationTitle("Sync")
         .task {
             await viewModel.refresh()
@@ -22,31 +26,38 @@ struct SyncStatusView: View {
     }
 
     private var statusHeroSection: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 12) {
+        BentoCard(tone: heroTone, emphasis: true) {
+            VStack(alignment: .leading, spacing: BentoTheme.Spacing.medium) {
                 Text(viewModel.status.badgeText)
                     .font(.title2.weight(.semibold))
+                    .foregroundStyle(BentoTheme.Palette.inkPrimary)
                     .accessibilityIdentifier("syncStatusBadge")
 
                 Text(viewModel.accountModeLabel)
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(BentoTheme.Palette.inkSecondary)
                     .accessibilityIdentifier("syncAccountModeLabel")
 
                 Text(viewModel.statusSummary)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(BentoTheme.Palette.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("syncSummaryLabel")
+
+                HStack(spacing: BentoTheme.Spacing.small) {
+                    statusPill(title: viewModel.pendingCountLabel, tone: .active)
+                    if viewModel.shouldShowFailureDetails {
+                        statusPill(title: "Attention needed", tone: .danger)
+                    } else {
+                        statusPill(title: "Status healthy", tone: .success)
+                    }
+                }
             }
-            .padding(.vertical, 8)
-        } header: {
-            Text("Account")
         }
     }
 
     private var syncDetailsSection: some View {
-        Section("Sync details") {
+        BentoSection(title: "Sync details", eyebrow: "Current state") {
             detailRow(title: "Pending", value: viewModel.pendingCountLabel, identifier: "syncPendingCountLabel")
             detailRow(title: "Last synced", value: viewModel.lastSyncedLabel, identifier: "syncLastSyncedLabel")
             if let account = viewModel.status.accountLabel {
@@ -56,7 +67,7 @@ struct SyncStatusView: View {
     }
 
     private var failureDetailsSection: some View {
-        Section("Attention needed") {
+        BentoSection(title: "Attention needed", eyebrow: "Failure summary") {
             if let phase = viewModel.failurePhaseLabel {
                 detailRow(title: "Failure phase", value: phase, identifier: "syncFailurePhaseLabel")
             }
@@ -64,40 +75,69 @@ struct SyncStatusView: View {
                 detailRow(title: "Failure code", value: code, identifier: "syncFailureCodeLabel")
             }
             if let summary = viewModel.failureSummary {
-                Text(summary)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("syncFailureSummaryLabel")
+                BentoFieldSurface {
+                    Text(summary)
+                        .font(.footnote)
+                        .foregroundStyle(BentoTheme.Palette.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("syncFailureSummaryLabel")
+                }
             }
         }
     }
 
     private var retrySection: some View {
-        Section {
-            Button {
-                Task {
-                    await viewModel.retrySync()
+        BentoCard(tone: viewModel.isRetryDisabled ? .neutral : .active) {
+            VStack(alignment: .leading, spacing: BentoTheme.Spacing.medium) {
+                Text("Retry")
+                    .font(.headline)
+                    .foregroundStyle(BentoTheme.Palette.inkPrimary)
+
+                Button {
+                    Task {
+                        await viewModel.retrySync()
+                    }
+                } label: {
+                    Label(viewModel.retryButtonTitle, systemImage: "arrow.clockwise")
+                        .frame(maxWidth: .infinity)
                 }
-            } label: {
-                Label(viewModel.retryButtonTitle, systemImage: "arrow.clockwise")
+                .buttonStyle(.borderedProminent)
+                .tint(BentoTheme.Palette.support)
+                .disabled(viewModel.isRetryDisabled)
+                .accessibilityIdentifier("syncRetryButton")
+
+                Text(viewModel.retryFootnote)
+                    .font(.footnote)
+                    .foregroundStyle(BentoTheme.Palette.inkSecondary)
             }
-            .disabled(viewModel.isRetryDisabled)
-            .accessibilityIdentifier("syncRetryButton")
-        } footer: {
-            Text(viewModel.retryFootnote)
         }
     }
 
     private func detailRow(title: String, value: String, identifier: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title)
-                .foregroundStyle(.secondary)
-            Spacer()
-            Text(value)
-                .multilineTextAlignment(.trailing)
-                .accessibilityIdentifier(identifier)
+        BentoFieldSurface {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title)
+                    .foregroundStyle(BentoTheme.Palette.inkSecondary)
+                Spacer()
+                Text(value)
+                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(BentoTheme.Palette.inkPrimary)
+                    .accessibilityIdentifier(identifier)
+            }
         }
+    }
+
+    private var heroTone: BentoTheme.StatusTone {
+        viewModel.shouldShowFailureDetails ? .danger : .active
+    }
+
+    private func statusPill(title: String, tone: BentoTheme.StatusTone) -> some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(tone.tint)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(tone.fill, in: Capsule())
     }
 }
 

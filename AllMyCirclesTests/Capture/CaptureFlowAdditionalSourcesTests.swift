@@ -157,12 +157,11 @@ final class CaptureFlowAdditionalSourcesTests: XCTestCase {
         )
 
         try startLinkedInImport(on: viewModel, url: "linkedin.com/in/alexrivera")
-        try viewModel.updateEncounter(occurredAt: nil, eventName: "Founder Dinner", locationName: "Downtown Hotel", notes: "Met through Morgan")
 
-        XCTAssertThrowsError(try viewModel.finalizeCurrentDraft()) { error in
-            guard case let RelationshipMemoryStore.StoreError.finalizeBlocked(failures) = error else {
-                return XCTFail("Expected finalizeBlocked, got \(error)")
-            }
+        do {
+            try viewModel.finalizeCurrentDraft()
+            XCTFail("Expected finalizeCurrentDraft to throw finalizeBlocked")
+        } catch let RelationshipMemoryStore.StoreError.finalizeBlocked(failures) {
             XCTAssertEqual(failures, [.ambiguousMatchDecisionRequired])
         }
 

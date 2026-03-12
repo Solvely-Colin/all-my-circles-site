@@ -56,6 +56,8 @@
 		7BE6B3D251E9CE4F17BA9BDF /* EmailSignatureImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99A777783EEB77F7F5A34158 /* EmailSignatureImportService.swift */; };
 		7DF50324AE3B50AD94A6E431 /* LinkedInImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D28BC7C1CA37FCD0A31DB9 /* LinkedInImportService.swift */; };
 		7DFA838A07DD0746CD5D682A /* DraftReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E55A2930FE462E73077FCDC /* DraftReviewView.swift */; };
+		F0A94C041111111111111111 /* BentoCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A94C021111111111111111 /* BentoCard.swift */; };
+		F0A94C051111111111111111 /* BentoTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A94C031111111111111111 /* BentoTheme.swift */; };
 		7E190922372B7959BFFC354A /* QuickAddView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD934C6515D226F335B0C809 /* QuickAddView.swift */; };
 		7FCB68724AD987B0C8243679 /* EmailSignatureImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99A777783EEB77F7F5A34158 /* EmailSignatureImportService.swift */; };
 		80791C94C3F6413E47ACAFAF /* PersonDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E4C1E4769CC0E7CE6D4303 /* PersonDetailView.swift */; };
@@ -92,6 +94,8 @@
 		C1A1FC4BED2D9439DEE4F16B /* QuickAddView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD934C6515D226F335B0C809 /* QuickAddView.swift */; };
 		C6E337BA2EAAD14C284C36BF /* Contact.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223D2715D0354E80167260D3 /* Contact.swift */; };
 		CE119993AB6B232DEEA7C54D /* DraftReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E55A2930FE462E73077FCDC /* DraftReviewView.swift */; };
+		F0A94C061111111111111111 /* BentoCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A94C021111111111111111 /* BentoCard.swift */; };
+		F0A94C071111111111111111 /* BentoTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A94C031111111111111111 /* BentoTheme.swift */; };
 		CE31511B766EC210D4A7CFE5 /* TestSourceAssetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DF57C05C5E1181D3DD9828B /* TestSourceAssetStore.swift */; };
 		D135FE724DCDD27E97DA1D22 /* ContactDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357388530DAF85A8FB98D4C1 /* ContactDraft.swift */; };
 		D22DCC449ED5FA3CE1AE0BC4 /* ContactDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357388530DAF85A8FB98D4C1 /* ContactDraft.swift */; };
@@ -176,6 +180,8 @@
 		85A7B0CDAFAE41FBE88E0C43 /* SyncStatusViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStatusViewModelTests.swift; sourceTree = "<group>"; };
 		875F9DFDDF9E12F4E4AE188C /* ValidationStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValidationStatusCard.swift; sourceTree = "<group>"; };
 		8E55A2930FE462E73077FCDC /* DraftReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftReviewView.swift; sourceTree = "<group>"; };
+		F0A94C021111111111111111 /* BentoCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoCard.swift; sourceTree = "<group>"; };
+		F0A94C031111111111111111 /* BentoTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoTheme.swift; sourceTree = "<group>"; };
 		90D28BC7C1CA37FCD0A31DB9 /* LinkedInImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkedInImportService.swift; sourceTree = "<group>"; };
 		94421D2314EDA4AAF8EE227C /* CaptureFlowViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureFlowViewModel.swift; sourceTree = "<group>"; };
 		9936AB216E6589499B2C0E49 /* SyncCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoordinatorTests.swift; sourceTree = "<group>"; };
@@ -415,6 +421,7 @@
 			children = (
 				04DC6910CE417E24FA5623B0 /* Capture */,
 				F30D4F3CD2E239C72E651E72 /* People */,
+				F0A94C001111111111111111 /* Shared */,
 				276C4C22C50F6ECFA42F4679 /* Sync */,
 			);
 			path = Features;
@@ -460,6 +467,23 @@
 				875F9DFDDF9E12F4E4AE188C /* ValidationStatusCard.swift */,
 			);
 			path = Components;
+			sourceTree = "<group>";
+		};
+		F0A94C001111111111111111 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				F0A94C011111111111111111 /* Bento */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		F0A94C011111111111111111 /* Bento */ = {
+			isa = PBXGroup;
+			children = (
+				F0A94C021111111111111111 /* BentoCard.swift */,
+				F0A94C031111111111111111 /* BentoTheme.swift */,
+			);
+			path = Bento;
 			sourceTree = "<group>";
 		};
 		B89609546986AFF6C86D0389 /* Support */ = {
@@ -680,6 +704,8 @@
 				22344960DB7717F16214AD80 /* AuthSessionClient.swift in Sources */,
 				67F0A52D6B3798CA1C7C2029 /* CaptureFlowViewModel.swift in Sources */,
 				21B4C7986932346CF1968F0D /* CaptureHomeView.swift in Sources */,
+				F0A94C061111111111111111 /* BentoCard.swift in Sources */,
+				F0A94C071111111111111111 /* BentoTheme.swift in Sources */,
 				7AA572690A13ED333817CC2F /* Circle.swift in Sources */,
 				AE4A686B04A567B75EF828CC /* CircleDetailView.swift in Sources */,
 				9940F2B66161E95075ACA39B /* CirclesHomeView.swift in Sources */,
@@ -731,6 +757,8 @@
 				662D3F804ED3CC2553D78AAE /* CaptureFlowViewModel.swift in Sources */,
 				06645D8761A7D8DD4FF1EEB4 /* CaptureFlowViewModelTests.swift in Sources */,
 				D35A4539A6CE159EA3C193B2 /* CaptureHomeView.swift in Sources */,
+				F0A94C041111111111111111 /* BentoCard.swift in Sources */,
+				F0A94C051111111111111111 /* BentoTheme.swift in Sources */,
 				033822656E0D935EEBC2B625 /* Circle.swift in Sources */,
 				2E3C28ACB4C95BA31E8A47CE /* CircleDetailView.swift in Sources */,
 				83B9CD15B164D82515000B78 /* CirclesHomeView.swift in Sources */,

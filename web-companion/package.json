@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node scripts/run-tests.mjs",
     "test:e2e": "node scripts/run-tests.mjs",
+    "lint": "node scripts/run-tests.mjs src/__tests__/people-sync-continuity.contract.tsx src/__tests__/people-live-continuity.integration.tsx",
     "dev": "node server.mjs"
   }
 }

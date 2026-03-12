@@ -9,6 +9,8 @@ test('people-sync-continuity renders authenticated synced recent people circles 
   })
 
   assert.equal(screen.syncBadge.text, 'Needs attention')
+  assert.equal(screen.syncPanel.accountLabel, 'morgan@example.com')
+  assert.equal(screen.syncPanel.pendingCountLabel, '1 pending')
   assert.equal(screen.syncPanel.lastFailurePhase, 'Record upload')
   assert.equal(screen.syncPanel.lastFailureCode, 'sync.record.conflict')
   assert.equal(screen.recentPeople.map((person) => person.name), ['Morgan Diaz', 'Jordan Lee'])
@@ -20,5 +22,6 @@ test('people-sync-continuity renders authenticated synced recent people circles 
   assert.equal(person.detail.organizationName, 'Studio North')
   assert.equal(person.detail.circleNames.join(', '), 'Builders, Climate')
   assert.equal(person.detail.timeline[0]?.eventName, 'Founder Dinner')
+  assert.equal(person.detail.sourceCaptures[0]?.kind, 'manualQuickAdd')
   assert.match(person.detail.syncRecencyLabel, /Last synced/)
 })

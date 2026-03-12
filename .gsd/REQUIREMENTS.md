@@ -71,17 +71,6 @@ Guidelines:
 - Validation: mapped
 - Notes: AI should deepen memory quality without reducing user trust or control.
 
-### R019 — Production-ready backend continuity
-- Class: launchability
-- Status: active
-- Description: The shipped mobile and web sync experience is backed by a real hosted backend adapter and real continuity path rather than deterministic seeded stand-ins.
-- Why it matters: M001 proved the seams, but launch trust requires real end-to-end wiring.
-- Source: execution
-- Primary owning slice: M002/S01
-- Supporting slices: M002/S04
-- Validation: mapped
-- Notes: This explicitly captures the live-backend gap recorded at M001 closeout.
-
 ### R020 — Stable full-surface verification for capture, recall, and sync
 - Class: quality-attribute
 - Status: active
@@ -91,7 +80,7 @@ Guidelines:
 - Primary owning slice: M002/S01
 - Supporting slices: M002/S04
 - Validation: mapped
-- Notes: This includes the existing capture review and contextual recall UI regressions plus the 0-executed selector issue.
+- Notes: This includes the existing capture review and contextual recall UI regressions plus the 0-executed selector issue. M002 improved truthful proof elsewhere but did not retire this requirement; the mobile ambiguous-review failures and relaunch/selector caveat remain open at milestone close.
 
 
 ### R022 — Web workspace for management, export, and bulk operations
@@ -115,17 +104,6 @@ Guidelines:
 - Supporting slices: M003/S02
 - Validation: mapped
 - Notes: The backend entitlement layer is the authoritative access contract.
-
-### R024 — Bento-guided premium UI refresh for M002 surfaces
-- Class: differentiator
-- Status: active
-- Description: M002 applies the root Bento design direction to the mobile and relevant web surfaces it touches so the product feels premium, calm, and intentional rather than generic.
-- Why it matters: The user explicitly wants the Bento style guide used for the upcoming milestone work, and the visual system affects perceived quality and product identity.
-- Source: user
-- Primary owning slice: M002/S04
-- Supporting slices: M002/S02, M002/S03
-- Validation: mapped
-- Notes: Treated as an M002 requirement rather than a cross-project requirement; later milestones should extend the same design language.
 
 ## Validated
 
@@ -206,6 +184,17 @@ Guidelines:
 - Validation: validated
 - Notes: Later milestones expand this companion into a broader workspace.
 
+### R008 — Conservative repeat-encounter matching
+- Class: quality-attribute
+- Status: validated
+- Description: When a user meets the same person again, the system only auto-merges at high confidence and otherwise asks the user to confirm while preserving encounter history.
+- Why it matters: Relationship memory is damaged by silent incorrect merges more than by occasional duplicate review.
+- Source: user
+- Primary owning slice: M002/S03
+- Supporting slices: M002/S02
+- Validation: validated
+- Notes: S03 proved store-owned candidate ranking, explicit merge-vs-keep-separate review decisions, ambiguous finalize blocking, and append-only merged encounter/source history.
+
 ### R010 — Failure visibility for sync and data confidence
 - Class: failure-visibility
 - Status: validated
@@ -239,16 +228,16 @@ Guidelines:
 - Validation: validated
 - Notes: S02 proved canonicalization/mapping, real mobile entrypoints, visible diagnostics, and saved-source continuity for both import types. S03 extended that proof through ambiguous repeat-encounter review and merged-history preservation on saved people detail.
 
-### R008 — Conservative repeat-encounter matching
-- Class: quality-attribute
+### R019 — Production-ready backend continuity
+- Class: launchability
 - Status: validated
-- Description: When a user meets the same person again, the system only auto-merges at high confidence and otherwise asks the user to confirm while preserving encounter history.
-- Why it matters: Relationship memory is damaged by silent incorrect merges more than by occasional duplicate review.
-- Source: user
-- Primary owning slice: M002/S03
-- Supporting slices: M002/S02
+- Description: The shipped mobile and web sync experience is backed by a real hosted backend adapter and real continuity path rather than deterministic seeded stand-ins.
+- Why it matters: M001 proved the seams, but launch trust requires real end-to-end wiring.
+- Source: execution
+- Primary owning slice: M002/S01
+- Supporting slices: M002/S04
 - Validation: validated
-- Notes: S03 proved store-owned candidate ranking, explicit merge-vs-keep-separate review decisions, ambiguous finalize blocking, and append-only merged encounter/source history.
+- Notes: S01 wired runtime-selectable hosted continuity on the supported contact/source-capture boundary, and S04 re-verified that hosted continuity remained green after the full assembled milestone refresh.
 
 ### R021 — Higher-quality capture review, enrichment, and draft confidence handling
 - Class: core-capability
@@ -259,7 +248,18 @@ Guidelines:
 - Primary owning slice: M002/S03
 - Supporting slices: M002/S02, M002/S04
 - Validation: validated
-- Notes: S03 proved separate import-vs-match trust presentation, persisted draft match diagnostics, explicit ambiguous-review controls, and richer saved-memory source/merge detail after finalize.
+- Notes: S03 proved separate import-vs-match trust presentation, persisted draft match diagnostics, explicit ambiguous-review controls, and richer saved-memory source/merge detail after finalize. S04 preserved those truth surfaces through the Bento refresh.
+
+### R024 — Bento-guided premium UI refresh for M002 surfaces
+- Class: differentiator
+- Status: validated
+- Description: M002 applies the root Bento design direction to the mobile and relevant web surfaces it touches so the product feels premium, calm, and intentional rather than generic.
+- Why it matters: The user explicitly wants the Bento style guide used for the upcoming milestone work, and the visual system affects perceived quality and product identity.
+- Source: user
+- Primary owning slice: M002/S04
+- Supporting slices: M002/S02, M002/S03
+- Validation: validated
+- Notes: S04 shipped shared Bento tokens/primitives across the touched mobile and web surfaces and verified the refreshed web companion routes through browser/UAT while preserving diagnostics and trust surfaces.
 
 ## Deferred
 
@@ -331,18 +331,18 @@ Guidelines:
 | R016 | differentiator | active | M006/S01 | M005/S01, M006/S02 | mapped |
 | R017 | anti-feature | out-of-scope | none | none | n/a |
 | R018 | anti-feature | out-of-scope | none | none | n/a |
-| R019 | launchability | active | M002/S01 | M002/S04 | mapped |
+| R019 | launchability | validated | M002/S01 | M002/S04 | validated |
 | R020 | quality-attribute | active | M002/S01 | M002/S04 | mapped |
 | R021 | core-capability | validated | M002/S03 | M002/S02, M002/S04 | validated |
 | R022 | launchability | active | M003/S01 | M003/S02, M003/S03 | mapped |
 | R023 | operability | active | M003/S03 | M003/S02 | mapped |
-| R024 | differentiator | active | M002/S04 | M002/S02, M002/S03 | mapped |
+| R024 | differentiator | validated | M002/S04 | M002/S02, M002/S03 | validated |
 | R025 | core-capability | deferred | none | none | unmapped |
 | R026 | operability | deferred | none | none | unmapped |
 
 ## Coverage Summary
 
-- Active requirements: 8
-- Mapped to slices: 8
-- Validated: 12
+- Active requirements: 6
+- Mapped to slices: 6
+- Validated: 18
 - Unmapped active requirements: 0

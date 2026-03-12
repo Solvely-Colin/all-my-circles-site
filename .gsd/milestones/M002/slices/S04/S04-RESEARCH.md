@@ -4,157 +4,186 @@
 
 ## Summary
 
-S04 owns **R024** directly and supports **R019**, **R020**, and **R021**. The slice is not just a styling pass: it must prove the assembled M002 product feels coherently Bento-refreshed across the touched mobile and web flows **without breaking the already-proven continuity, import, review, matching, and detail truth surfaces** established in S01-S03. The core implementation constraint is that S04 must compose around existing persisted/view-model read models and diagnostics rather than inventing new page-local summary state.
+S04 owns **R024** directly and supports milestone-close proof for **R019** and **R020**, with secondary support for the already-validated **R021** trust/review surfaces. The slice is not greenfield design work: most of the Bento system already exists in both SwiftUI and the web companion. Research shows the core S04 job is to **assemble, preserve, and truthfully prove** that shared Bento hierarchy across the touched mobile and web surfaces without regressing the diagnostics and accessibility hooks established in S01-S03.
 
-The strongest current proof surfaces are already known and should remain the backbone of the slice: `scripts/verify-s01-live-continuity.sh`, `AllMyCirclesUITests/Capture/AdditionalIngestionSourcesUITests.swift`, `AllMyCirclesTests/People/PeopleOrganizationViewModelTests.swift`, and the web continuity tests under `web-companion/src/__tests__/`. The known caveat from S01/S03 still matters: some targeted `xcodebuild -only-testing` selectors can return false-green `Executed 0 tests`, and the older capture-relaunch regression remains an unresolved milestone-level honesty caveat unless explicitly retired or truthfully replaced in closeout.
+The most important implementation constraint is that S04 must not confuse visual completion with proof completion. The authoritative proof surfaces remain the same ones identified by S01-S03: `scripts/verify-s01-live-continuity.sh`, the mobile import/review/detail tests, and the web continuity tests. The known R020 caveats still matter: the relaunch regression in `CaptureReviewFlowUITests.testFixtureScanReviewRecoversDraftStateAfterRelaunch` remains open, and some targeted `xcodebuild -only-testing` selectors can still return false-green `Executed 0 tests`. S04 research therefore points to a finishing strategy of **preserve IDs, preserve semantics, style via shared primitives, and document caveats explicitly**.
 
-The codebase already contains substantial S04 implementation signals: shared Bento tokens/primitives exist on iOS and web, key mobile surfaces were refreshed, and the web companion routes/shell were rebuilt around Bento composition. However, T03 is only partially closed because an ambiguous-match unit/UI path remains red. That means S04 execution should focus on: (1) keeping R024 attached to **real touched surfaces**, (2) treating mobile ambiguous-match proof as the highest remaining execution risk, and (3) closing the milestone with an explicit truth-first proof narrative rather than overstating selector-targeted greens.
+Current code strongly suggests the slice should lean on the existing Bento foundation instead of inventing a bigger design system. SwiftUI already has `BentoTheme`, `BentoCard`, `BentoSection`, `BentoConfidenceBadge`, and `BentoFieldSurface`. The web companion already has `globals.css`, `BentoAppFrame`, `BentoShell`, and primitive card/pill/timeline components. The touched product surfaces named in the S04 plan are already using those primitives. That means the remaining risk is less “how do we design Bento?” and more “how do we keep the refreshed assembly coherent, premium, and verifiable across mobile + web while preserving live continuity and review truth surfaces?”
 
 ## Recommendation
 
-Take a **truth-surface-preserving refresh** approach:
+Take the **assembly-and-proof** approach, not a new-system approach:
 
-1. Treat existing persisted/view-model seams as authoritative and style around them.
-2. Use shared Bento primitives/tokens only; avoid new local one-off styling systems.
-3. Keep proof anchored to already-executing commands, especially the hosted continuity script and the additional-ingestion / people-detail tests.
-4. For mobile, resolve the ambiguous-match seeded entry/review path before claiming assembled proof. That path is the highest-value blocker because it intersects R020 honesty and the S03 review trust surfaces that S04 must visually preserve.
-5. For web, continue following App Router composition and the existing `people.ts` / `live-people.ts` read-model seam. Do not bypass it with page-specific shaping or a browser-only mock shell.
+1. Treat **R024** as a cross-surface composition problem built on the existing Bento primitives already in repo.
+2. Keep styling changes constrained to the touched M002 surfaces listed in `S04-PLAN.md`.
+3. Preserve the existing authoritative truth surfaces from S01-S03:
+   - `DraftReviewView` import trust vs match trust separation
+   - `PeopleOrganizationViewModel.PersonDetailSnapshot` source and merge projections
+   - sync failure summaries / retry metadata
+   - structured web continuity errors in `web-companion/lib/data/live-people.ts`
+4. Preserve stable accessibility/test hooks while refreshing layout and emphasis.
+5. Close the slice with truthful assembled proof language that clearly separates:
+   - what S04 proves for **R024**
+   - what it supports for **R019** and **R021**
+   - what still remains open under **R020**
 
-## Don’t Hand-Roll
+## Don't Hand-Roll
 
 | Problem | Existing Solution | Why Use It |
 |---------|------------------|------------|
-| Cross-surface Bento styling | `AllMyCircles/Features/Shared/Bento/BentoTheme.swift`, `AllMyCircles/Features/Shared/Bento/BentoCard.swift`, `web-companion/components/bento-shell.tsx`, `web-companion/components/bento-primitives.tsx`, `web-companion/app/globals.css` | These already encode the shared warm-paper / graphite / evergreen hierarchy and reduce visual drift between iOS and web. |
-| Mobile review/status semantics | Persisted `ContactDraft` match/import/diagnostic state projected through `CaptureFlowViewModel` and rendered by `DraftReviewView` | S03 deliberately made persisted draft state the source of truth; re-deriving display state in S04 would weaken trust and break verification. |
-| Saved person continuity display | `PeopleOrganizationViewModel.PersonDetailSnapshot` consumed by `PersonDetailView` and web `getPersonDetail` route composition | This is the established inspection surface for merged history, sources, circles, and timeline continuity. |
-| Hosted continuity verification | `scripts/verify-s01-live-continuity.sh` | This is the most trustworthy integrated proof surface because it runs real mobile + web hosted checks and reports phases separately. |
-| Web shell/page composition | `web-companion/app/layout.tsx` plus route modules under `web-companion/app/(app)/...` | The App Router files are the source of truth; `server.mjs` only mirrors them for local verification and should not become a parallel app model. |
+| Cross-surface Bento theme tokens | `AllMyCircles/Features/Shared/Bento/BentoTheme.swift` and `web-companion/app/globals.css` | These already encode the warm paper / evergreen / restrained support palette from `DESIGN_DIRECTION.md`. |
+| SwiftUI premium card/section primitives | `AllMyCircles/Features/Shared/Bento/BentoCard.swift` | Reusing them avoids ad hoc per-screen colors and preserves a single hierarchy. |
+| Web shell and hero structure | `web-companion/components/bento-shell.tsx` | Already provides shared app frame, top bar, hero shell, and page framing across routes. |
+| Web presentational primitives | `web-companion/components/bento-primitives.tsx` | Keeps list/status/metric/timeline UI consistent and easier to verify semantically. |
+| Truthful milestone continuity proof | `scripts/verify-s01-live-continuity.sh` | Highest-signal real continuity proof across mobile/backend/web; S01-S03 identify this as authoritative. |
+| Review trust surfaces | `AllMyCircles/Features/Capture/Views/DraftReviewView.swift` | Already separates import trust and match trust and contains the stable identifiers the proof surface depends on. |
+| Saved detail truth surfaces | `PeopleOrganizationViewModel.PersonDetailSnapshot` projected into `PersonDetailView.swift` | Prevents re-deriving merge/source state in the view and preserves the S03 authority boundary. |
+
+## Active Requirements This Slice Owns or Supports
+
+### Direct owner
+- **R024 — Bento-guided premium UI refresh for M002 surfaces**
+  - Primary owner: `M002/S04`
+  - Research focus: confirm what surfaces are touched, what tokens/primitives already exist, and what could break premium consistency or turn the work into cosmetic churn.
+
+### Supporting requirements
+- **R019 — Production-ready backend continuity**
+  - S04 support role: assembled proof must continue to exercise the real hosted mobile/backend/web continuity seam rather than seed-only visual demos.
+- **R020 — Stable full-surface verification for capture, recall, and sync**
+  - S04 support role: preserve the real proof surfaces and state the unresolved caveat honestly instead of hiding it behind styling work.
+- **R021 — Higher-quality capture review, enrichment, and draft confidence handling**
+  - Already validated in S03, but S04 must preserve and present those trust surfaces cleanly across refreshed flows.
 
 ## Existing Code and Patterns
 
-- `AllMyCircles/Features/Shared/Bento/BentoTheme.swift` — shared SwiftUI palette, spacing, radii, field-confidence, and status-tone contract. Reuse this instead of view-local colors.
-- `AllMyCircles/Features/Shared/Bento/BentoCard.swift` — shared SwiftUI premium surfaces (`BentoCard`, `BentoSection`, `BentoConfidenceBadge`, `BentoFieldSurface`) for consistent hierarchy.
-- `AllMyCircles/Features/Capture/Views/CaptureHomeView.swift` — already refreshed into a Bento launcher with hero + grouped entry cards. This is the pattern for “one hero/status moment, then calmer support sections.”
-- `AllMyCircles/Features/Capture/Views/DraftReviewView.swift` — authoritative example of preserving separate **Import trust**, **Match trust**, **Diagnostics**, and **Finalize** sections under Bento composition. Do not collapse these sections.
-- `AllMyCircles/Features/People/Views/PeopleHomeView.swift` — uses `recoveredDraftRow`, recall filters, and recent/results grouping with Bento cards while preserving recall/recovery semantics.
-- `AllMyCircles/Features/People/Views/PersonDetailView.swift` — should remain driven by projected person-detail snapshot state; source/merge continuity must stay inspectable.
-- `AllMyCircles/Features/People/Views/CirclesHomeView.swift` — demonstrates Bento hero plus calmer card summaries for circles.
-- `AllMyCircles/Features/Sync/Views/SyncStatusView.swift` — good pattern for a premium status dashboard that still exposes `syncStatusBadge`, pending/failure labels, and retry controls.
-- `web-companion/components/bento-shell.tsx` — top-level companion frame and shared hero shell. Keep route pages thin and compositional.
-- `web-companion/components/bento-primitives.tsx` — route-level reusable panels, status cards, metric cards, list cards, pills, and timeline primitives.
-- `web-companion/app/(app)/people/page.tsx` — trustworthy example of Bento composition layered around `getRecentPeople`, `getSyncPanel`, and `searchPeople` without new local truth.
-- `web-companion/app/(app)/people/[id]/page.tsx` — preserves detail continuity via `getPersonDetail`; timeline/source/circle sections should keep reading from that seam.
-- `web-companion/app/(app)/circles/page.tsx` — preserves `getCircles`/`getSyncPanel` seam while matching the shared shell.
-- `web-companion/lib/data/live-people.ts` — authoritative structured live-continuity error surface for web. S04 should preserve visibility of these errors, not hide them behind decorative empty states.
-- `web-companion/src/__tests__/people-sync-continuity.contract.tsx` — existing low-cost semantic contract around authenticated sync/read-model behavior; good place for light shell-preserving assertions.
-
-## Requirements This Slice Owns or Supports
-
-### Owned
-- **R024 — Bento-guided premium UI refresh for M002 surfaces**
-  - S04 is the primary owning slice.
-  - Research implication: success depends on using shared tokens/components across both mobile and web touched surfaces, preserving product calm/premium feel without cosmetic churn.
-
-### Supports
-- **R019 — Production-ready backend continuity**
-  - S04 must not regress the live mobile/backend/web continuity seams or hide live failure state behind refreshed UI.
-- **R020 — Stable full-surface verification for capture, recall, and sync**
-  - S04 must use truthful proof surfaces and explicitly account for the selector/0-executed caveat and older relaunch instability.
-- **R021 — Higher-quality capture review, enrichment, and draft confidence handling**
-  - S04 must preserve the distinct review trust surfaces introduced in S03 and avoid flattening them into a pretty but less-informative UI.
+- `DESIGN_DIRECTION.md` — canonical Bento visual direction: warm editorial light theme, graphite dark theme, restrained evergreen accent, one hero area per screen, premium not flashy.
+- `AllMyCircles/Features/Shared/Bento/BentoTheme.swift` — iOS token layer already mirrors the design direction with semantic palette, spacing, radius, field confidence, and status tones.
+- `AllMyCircles/Features/Shared/Bento/BentoCard.swift` — reusable SwiftUI card/section/field primitives; the correct base for S04 screen composition.
+- `AllMyCircles/Features/Capture/Views/DraftReviewView.swift` — authoritative review surface; already structured into header, validation, identity, encounter, source trust, match trust, diagnostics, and finalize sections.
+- `AllMyCircles/Features/People/Views/PeopleHomeView.swift` — refreshed people home is already Bento-composed and contains the recovery row (`recoveredDraftRow`) that still matters for the unresolved relaunch caveat.
+- `AllMyCircles/Features/People/Views/PersonDetailView.swift` — premium detail composition around merge continuity, encounter history, and source captures; should continue to read projected snapshot data rather than store internals.
+- `AllMyCircles/Features/Sync/Views/SyncStatusView.swift` — sync status is already expressed as Bento hero/details/failure/retry sections; key for preserving R010/R019 visibility.
+- `web-companion/app/layout.tsx` — root App Router layout correctly imports `./globals.css` and wraps pages with `BentoAppFrame`; matches Next.js App Router best practice.
+- `web-companion/app/globals.css` — web token layer already mirrors the warm Bento system with root CSS variables, dark mode, shell, card, timeline, and list primitives.
+- `web-companion/components/bento-shell.tsx` — reusable app frame + per-page hero shell; right seam for keeping the companion consistent.
+- `web-companion/components/bento-primitives.tsx` — small semantic React primitives for status/list/metric/timeline surfaces; should stay lightweight.
+- `web-companion/app/(app)/people/page.tsx` — web people overview already composes live sync panel, recent people, and search results through the Bento shell while staying on `getRecentPeople` / `getSyncPanel` / `searchPeople`.
+- `web-companion/app/(app)/people/[id]/page.tsx` — web detail already preserves the established `getPersonDetail` seam and projects timeline/source continuity through semantic cards.
+- `web-companion/app/(app)/circles/page.tsx` — circles page already uses the same shell and data seam; good example of route-level consistency.
+- `.gsd/milestones/M002/slices/S01/S01-SUMMARY.md` — authoritative source for the still-open relaunch regression and selector quirk.
+- `.gsd/milestones/M002/slices/S02/S02-SUMMARY.md` — establishes import entrypoints and `AdditionalIngestionSourcesUITests` as a real proof surface.
+- `.gsd/milestones/M002/slices/S03/S03-SUMMARY.md` — establishes persisted match state and projected person-detail snapshots as the authority boundary for review/detail truth.
 
 ## Constraints
 
-- **Local-first remains non-negotiable.** No S04 design work can assume hosted availability as a prerequisite for useful capture or review.
-- **Do not replace authoritative state boundaries.** `RelationshipMemoryStore`, `CaptureFlowViewModel`, `PeopleOrganizationViewModel`, `SyncStatusViewModel`, and web `people.ts`/`live-people.ts` remain the truth seams.
-- **Do not hide failure/attention state.** R010 is already validated and must remain preserved through sync panels, match warnings, diagnostics, and live continuity error messaging.
-- **Use shared Bento primitives.** New styling should route through `BentoTheme`, `BentoCard`, `BentoSection`, `BentoFieldSurface`, and matching web primitives instead of one-off modifiers/classes.
-- **Proof must stay honest.** Avoid relying on broken `-only-testing` selector shapes as standalone evidence. Commands that return `Executed 0 tests` are not sufficient proof.
-- **Web local verification is mirrored.** `web-companion/server.mjs` exists to mirror route composition for local browser verification, but the App Router route modules remain the shipped source of truth.
+- **Do not replace the proof boundary with visual proof.** `scripts/verify-s01-live-continuity.sh` remains the most trustworthy executed integration proof.
+- **Do not treat false-green `-only-testing` output as enough.** S01 and S03 both record that some selectors can pass with `Executed 0 tests`.
+- **Do not collapse import trust and match trust.** `DraftReviewView` must continue to keep them in separate review cards/surfaces.
+- **Do not bypass read-model seams on web.** Route pages must continue using `web-companion/lib/data/people.ts` and `live-people.ts`.
+- **Do not re-derive merge/source data in views.** Use persisted/projection boundaries from `CaptureFlowViewModel` and `PeopleOrganizationViewModel.PersonDetailSnapshot`.
+- **Do not sacrifice accessibility IDs.** SwiftUI docs confirm `accessibilityIdentifier(_:)` is the correct stable hook for testing; S04 must preserve these anchors.
+- **Keep global CSS imported from root layout only.** Next.js App Router docs confirm `globals.css` belongs in the root layout.
+- **Keep semantic HTML structure on web.** React component composition guidance supports reusable `section`/`article`/header/list structure; this also helps contract tests and accessibility.
 
 ## Common Pitfalls
 
-- **Collapsing separate trust surfaces into one summary card** — Avoid merging import confidence, match ambiguity, diagnostics, and finalize status into one “smart” panel. S03 intentionally separated them for trust and testability.
-- **Re-deriving view-local state for layout convenience** — Avoid computing alternate “summary” truth in views/pages when persisted draft/detail/read-model fields already exist.
-- **Treating browser/UAT shell as the source of truth** — `server.mjs` is a mirror for local verification, not a replacement route architecture.
-- **Using false-green selectors in milestone proof** — If targeted Xcode selectors say success but executed zero tests, do not cite them as proof without an actually executed companion command.
-- **Breaking stable identifiers during restyle** — Existing accessibility identifiers on draft review, people home, detail, and sync surfaces are critical verification hooks.
-- **Turning Bento into card spam** — The task plans and existing code already bias toward a single hero/status moment per screen plus calmer supporting sections. Preserve that restraint.
+- **Mistaking “already themed” for “done”** — The repo already has Bento primitives; the real risk is inconsistent emphasis and hierarchy across screens. Keep one hero/status moment per screen and calmer secondary sections.
+- **Over-styling status pills/cards** — `DESIGN_DIRECTION.md` explicitly warns against too many colored pills and toy-like cards. Use color as emphasis, not wallpaper.
+- **Breaking test hooks while cleaning up layout** — Many SwiftUI views already expose IDs like `draftReviewTitle`, `recoveredDraftRow`, `syncFailureCodeLabel`, etc. Preserve them during refactors.
+- **Re-deriving saved detail truth in UI** — S03 moved authority into store + projected snapshot. Don’t duplicate merge/source logic in `PersonDetailView` or web detail routes.
+- **Adding page-local web styles** — The web companion already has a root token system in `globals.css`; local inline style drift would weaken R024 consistency.
+- **Overstating R020 progress** — The relaunch regression and selector quirk remain known caveats unless directly retired by real execution.
 
 ## Open Risks
 
-- **Ambiguous-match mobile proof remains the highest S04 execution risk.** T03 reported a failing unit path (`ambiguousMatchDecisionRequired`) and a seeded UI path that no longer reliably lands on the intended review surface. This can block truthful mobile assembled proof.
-- **Milestone closeout may still inherit the S01 relaunch caveat** if the unfinished scan-draft recovery anchor after relaunch is not repaired or explicitly replaced by stronger truthful proof.
-- **Visual refresh could drift from reusable system work** if new styling bypasses Bento primitives and starts accumulating screen-local colors, spacings, or wrappers.
-- **Web shell parity can become misleading** if `server.mjs` drifts from route-module composition over time.
+- The mobile relaunch recovery path remains the biggest milestone-close proof risk because `testFixtureScanReviewRecoversDraftStateAfterRelaunch` is still explicitly unresolved in S01.
+- Because many touched surfaces are already Bento-styled, S04 work can accidentally become mostly documentation/prose unless final proof explicitly ties styling to real product surfaces and executed commands.
+- Web companion pages currently rely on a custom warm shell and CSS variables; if later edits bypass `BentoShell`/`BentoAppFrame`, product consistency will drift quickly.
+- The iOS theme is custom-color based, while `DESIGN_DIRECTION.md` recommends semantic Apple colors/materials where feasible. Future refinement may be needed if accessibility/contrast issues appear in real device testing.
+- Any cleanup of `PeopleHomeView` recovery UI risks obscuring the very relaunch-state anchor needed to eventually retire the S01 caveat.
 
 ## Skill Discovery
 
-Installed skills directly relevant to this slice:
+Directly relevant installed skills already available in system context:
 
 | Technology | Skill | Status |
 |------------|-------|--------|
 | SwiftUI | `swiftui` | installed |
-| Web UI / design systems | `frontend-design` | installed |
-| Next.js / React performance | `vercel-react-best-practices` | installed |
-| Playwright / browser tooling | `playwright-dev` | installed |
+| Frontend/UI design | `frontend-design` | installed |
+| Component systems | `building-components` | installed |
+| React / Next.js performance | `vercel-react-best-practices` | installed |
 
-Promising additional skills discovered (not installed):
+Promising external skills found via `npx skills find` (not installed):
 
 | Technology | Skill | Status |
 |------------|-------|--------|
-| SwiftUI | `avdlee/swiftui-agent-skill@swiftui-expert-skill` | available — `npx skills add avdlee/swiftui-agent-skill@swiftui-expert-skill` |
-| SwiftUI | `twostraws/swiftui-agent-skill@swiftui-pro` | available — `npx skills add twostraws/swiftui-agent-skill@swiftui-pro` |
-| Next.js App Router | `wshobson/agents@nextjs-app-router-patterns` | available — `npx skills add wshobson/agents@nextjs-app-router-patterns` |
-| Next.js | `sickn33/antigravity-awesome-skills@nextjs-best-practices` | available — `npx skills add sickn33/antigravity-awesome-skills@nextjs-best-practices` |
-| Playwright | `currents-dev/playwright-best-practices-skill@playwright-best-practices` | available — `npx skills add currents-dev/playwright-best-practices-skill@playwright-best-practices` |
+| SwiftUI | `avdlee/swiftui-agent-skill@swiftui-expert-skill` | available — install with `npx skills add avdlee/swiftui-agent-skill@swiftui-expert-skill` |
+| SwiftUI | `twostraws/swiftui-agent-skill@swiftui-pro` | available — install with `npx skills add twostraws/swiftui-agent-skill@swiftui-pro` |
+| Next.js App Router | `wshobson/agents@nextjs-app-router-patterns` | available — install with `npx skills add wshobson/agents@nextjs-app-router-patterns` |
+| Next.js | `sickn33/antigravity-awesome-skills@nextjs-best-practices` | available — install with `npx skills add sickn33/antigravity-awesome-skills@nextjs-best-practices` |
+| Design systems | `refoundai/lenny-skills@design-systems` | available — install with `npx skills add refoundai/lenny-skills@design-systems` |
 
-## Relevant Technology Notes
+## Library / Framework Notes
 
-### SwiftUI / iOS
-- The current iOS Bento system is already centralized and lightweight. S04 work should expand via these primitives, not by introducing another theming layer.
-- The strongest mobile verification surfaces are still XCTest/XCUITest-driven, not visual snapshots.
-- Because UI-test discovery is fragile in this project, any new mobile proof should prefer commands already known to execute real tests.
+### SwiftUI
+- Best doc match: `/websites/developer_apple_swiftui`
+- Relevant guidance confirmed:
+  - `accessibilityIdentifier(_:)` is the correct stable testing hook for preserved UI identifiers.
+  - SwiftUI composition supports custom reusable wrappers like the existing Bento card/section primitives.
+  - Text field and text styling APIs reinforce keeping a shared field surface rather than local one-off variants.
 
-### Next.js / React web companion
-- The web companion uses route modules and small compositional components, which aligns with good App Router practice: keep pages thin, preserve server-side data seams, avoid page-local duplicate fetching/state.
-- The existing web Bento shell/primitives are enough for route consistency; avoid introducing separate page-scoped layout systems.
+### Next.js App Router
+- Best doc match: `/vercel/next.js`
+- Relevant guidance confirmed:
+  - Global CSS should be imported from the root App Router layout.
+  - Shared app framing through root layout is the right place for shell UI like `BentoAppFrame`.
+  - Sticky/shared navigation patterns belong in the root layout, which matches the existing top-bar frame.
 
-## Best Proof Surfaces for S04
+### React
+- Best doc match: `/websites/react_dev`
+- Relevant guidance confirmed:
+  - Semantic reusable section/article wrappers are preferred for composition.
+  - Preserve accessible labels and semantic structures when extracting shared components.
+  - The current `BentoShell` / `BentoListCard` / `BentoStatusCard` approach is aligned with component composition best practice.
 
-Use these first when validating or investigating regressions:
+## Slice-Specific Research Findings
 
-1. `bash scripts/verify-s01-live-continuity.sh`
-   - Best integrated signal for R019-supporting continuity.
-2. `xcodebuild test -scheme AllMyCircles -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:AllMyCirclesUITests/AdditionalIngestionSourcesUITests -only-testing:AllMyCirclesTests/People/PeopleOrganizationViewModelTests`
-   - Best low-cost mobile signal for refreshed review/detail semantics, provided the run executes real tests.
-3. `cd web-companion && npm test -- --runInBand src/__tests__/people-sync-continuity.contract.tsx src/__tests__/people-live-continuity.integration.tsx`
-   - Best route/data-shell semantic signal for web.
-4. `cd web-companion && npm run test:e2e -- live-continuity`
-   - Truthful named continuity command for the repo’s current node-based web test harness.
-5. Local browser verification against the mirrored companion server
-   - Good for human premium-feel/UAT confirmation, but not a substitute for semantic/test proof.
+### What S04 appears to need most
+- Final artifact-quality research should emphasize that the core work is **consistency + truthful proof**, not fresh feature design.
+- The strongest finish is to tie the visual system explicitly to:
+  - `CaptureHomeView`
+  - `DraftReviewView`
+  - `PeopleHomeView`
+  - `PersonDetailView`
+  - `CirclesHomeView`
+  - `SyncStatusView`
+  - web layout + people + people detail + circles routes
+- The slice should explicitly document that these surfaces already consume shared Bento primitives, which materially lowers implementation risk but raises the importance of keeping verification honest.
 
-## What to Inspect First During Execution
+### What is fragile
+- `recoveredDraftRow` in `PeopleHomeView` is critical because it intersects both UI refresh work and the still-open relaunch recovery caveat.
+- `DraftReviewView` is long and dense; styling churn here could easily break source/match/finalize identifiers or action-aware CTA language.
+- Web routes currently hardcode demo session values in page files while still using protected data seams. This is acceptable for the current contract, but future changes should avoid mixing presentational cleanup with runtime seam changes.
 
-- `AllMyCircles/Features/Capture/Views/DraftReviewView.swift` — confirm import trust, match trust, diagnostics, and finalize identifiers are preserved.
-- `AllMyCircles/App/UITestSeeder.swift` plus `AllMyCirclesUITests/Capture/AdditionalIngestionSourcesUITests.swift` — inspect the ambiguous-match seeded launch path before touching assertions.
-- `AllMyCirclesTests/Capture/CaptureFlowAdditionalSourcesTests.swift` — inspect expected finalize blocking vs explicit decision flow for the ambiguous path.
-- `AllMyCircles/Features/People/Views/PersonDetailView.swift` and `AllMyCircles/Features/Sync/Views/SyncStatusView.swift` — confirm saved continuity and sync failure surfaces remain inspectable after refresh.
-- `web-companion/app/layout.tsx`, `web-companion/components/bento-shell.tsx`, `web-companion/components/bento-primitives.tsx` — confirm shell parity and token reuse.
-- `web-companion/lib/data/people.ts` and `web-companion/lib/data/live-people.ts` — ensure refreshed pages still depend on existing data seams and structured error surfaces.
+### Best proof posture for S04
+- Continue to use:
+  - `bash scripts/verify-s01-live-continuity.sh`
+  - targeted mobile tests around import/review/detail
+  - targeted web contract + continuity tests
+  - web lint
+- Add only lightweight semantic assertions where needed.
+- Do not add screenshot baselines or fake Bento preview harnesses.
 
 ## Sources
 
-- M002 roadmap/context/requirements and S01-S03 summaries (preloaded project context)
-- `.gsd/milestones/M002/slices/S04/tasks/T01-PLAN.md`
-- `.gsd/milestones/M002/slices/S04/tasks/T02-PLAN.md`
-- `.gsd/milestones/M002/slices/S04/tasks/T03-SUMMARY.md`
-- `.gsd/milestones/M002/slices/S04/tasks/T04-SUMMARY.md`
-- `AllMyCircles/Features/Shared/Bento/BentoTheme.swift`
-- `AllMyCircles/Features/People/Views/PeopleHomeView.swift`
-- `AllMyCircles/Features/Sync/Views/SyncStatusView.swift`
-- `web-companion/components/bento-shell.tsx`
-- `web-companion/src/__tests__/people-sync-continuity.contract.tsx`
-- Installed skill docs: `frontend-design`, `vercel-react-best-practices`
-- Skill discovery results via `npx skills find "SwiftUI"`, `npx skills find "Next.js"`, `npx skills find "Playwright"`
+- Bento direction, palette, hierarchy, and anti-patterns from `DESIGN_DIRECTION.md`.
+- Existing S04 execution boundary and touched files from `.gsd/milestones/M002/slices/S04/S04-PLAN.md` and task plans.
+- Live continuity caveat and authoritative proof notes from `.gsd/milestones/M002/slices/S01/S01-SUMMARY.md`.
+- Imported-source proof surfaces and persisted provenance/diagnostics from `.gsd/milestones/M002/slices/S02/S02-SUMMARY.md`.
+- Persisted match-state and person-detail projection authority from `.gsd/milestones/M002/slices/S03/S03-SUMMARY.md`.
+- Existing SwiftUI Bento tokens/primitives from `AllMyCircles/Features/Shared/Bento/BentoTheme.swift` and `AllMyCircles/Features/Shared/Bento/BentoCard.swift`.
+- Existing mobile touched surfaces from `AllMyCircles/Features/Capture/Views/DraftReviewView.swift`, `AllMyCircles/Features/People/Views/PeopleHomeView.swift`, `AllMyCircles/Features/Sync/Views/SyncStatusView.swift`, and related S04 target files.
+- Existing web touched surfaces from `web-companion/app/layout.tsx`, `web-companion/app/globals.css`, `web-companion/components/bento-shell.tsx`, `web-companion/components/bento-primitives.tsx`, and the app route files.
+- Next.js App Router global CSS/root layout guidance from Context7 docs for `/vercel/next.js`.
+- React semantic composition guidance from Context7 docs for `/websites/react_dev`.
+- SwiftUI `accessibilityIdentifier` and view composition guidance from Context7 docs for `/websites/developer_apple_swiftui`.

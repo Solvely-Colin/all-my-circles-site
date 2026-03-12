@@ -76,10 +76,14 @@ final class AdditionalIngestionSourcesUITests: XCTestCase {
         let app = UITestSupport.makeApp(resetPersistentStores: true, seedScenario: .ambiguousMatchReview)
         app.launch()
 
+        app.tabBars.buttons["People"].tap()
+        XCTAssertTrue(app.navigationBars["People"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["recoveredDraftRow"].waitForExistence(timeout: 5))
+        app.buttons["recoveredDraftRow"].tap()
+
         XCTAssertTrue(app.buttons["draftMatchKeepSeparateAction"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["draftMatchGuidanceText"].label.contains("choose merge or keep separate"))
-        XCTAssertTrue(app.otherElements["draftMatchCandidateCard_0"].exists)
-        XCTAssertTrue(app.otherElements["draftMatchCandidateCard_1"].exists)
+        XCTAssertTrue(app.staticTexts["draftMatchReviewStateValue"].label.contains("needsDecision"))
         XCTAssertTrue(app.staticTexts["draftMatchAmbiguousMessage"].exists)
         XCTAssertFalse(app.buttons["draftFinalizeButton"].isEnabled)
 

@@ -2,6 +2,7 @@
 id: S04
 parent: M002
 milestone: M002
+<<<<<<< HEAD
 provides:
   - Shared Bento-guided mobile and web refresh across the touched M002 surfaces, plus a truthful milestone-close proof boundary that keeps hosted continuity green while recording the still-open mobile regression and selector caveat.
 requires:
@@ -133,3 +134,54 @@ The slice plan expected milestone-close proof to be fully green. Execution showe
 - `web-companion/app/(app)/people/[id]/page.tsx` — refreshed person detail route while preserving merged timeline/source continuity.
 - `web-companion/app/(app)/circles/page.tsx` — refreshed circles route on the same session/read-model seam.
 - `.gsd/milestones/M002/slices/S04/S04-SUMMARY.md` — truthful slice closeout with executed proof results and remaining caveats.
+=======
+provides: []
+requires: []
+affects: []
+key_files: []
+key_decisions: []
+patterns_established: []
+observability_surfaces:
+  - none yet — doctor created placeholder summary; replace with real diagnostics before treating as complete
+drill_down_paths: []
+duration: unknown
+verification_result: unknown
+completed_at: 2026-03-12T19:47:33.730Z
+---
+
+# S04: Recovery placeholder summary
+
+**Doctor-created placeholder.**
+
+## What Happened
+Doctor detected that all tasks were complete but the slice summary was missing. Replace this with a real compressed slice summary before relying on it.
+
+## Verification
+Not re-run by doctor.
+
+## Deviations
+Recovery placeholder created to restore required artifact shape.
+
+## Known Limitations
+This file is intentionally incomplete and should be replaced by a real summary.
+
+## Follow-ups
+- Regenerate this summary from task summaries.
+
+## Files Created/Modified
+- `.gsd/milestones/M002/slices/S04/S04-SUMMARY.md` — doctor-created placeholder summary
+
+## Forward Intelligence
+
+### What the next slice should know
+- Doctor had to reconstruct completion artifacts; inspect task summaries before continuing.
+
+### What's fragile
+- Placeholder summary exists solely to unblock invariant checks.
+
+### Authoritative diagnostics
+- Task summaries in the slice tasks/ directory — they are the actual authoritative source until this summary is rewritten.
+
+### What assumptions changed
+- The system assumed completion would always write a slice summary; in practice doctor may need to restore missing artifacts.
+>>>>>>> gsd/M002/S04

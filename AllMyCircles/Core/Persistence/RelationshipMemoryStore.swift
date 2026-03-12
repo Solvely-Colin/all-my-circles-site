@@ -1243,11 +1243,34 @@ final class RelationshipMemoryStore {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appending(path: "AllMyCircles.store")
 
-        if resetOnLaunch, FileManager.default.fileExists(atPath: url.path()) {
-            try FileManager.default.removeItem(at: url)
+        if resetOnLaunch {
+            try resetDiskStoreArtifacts(in: supportDirectory, preferredStoreURL: url)
         }
 
         return ModelConfiguration(schema: schema, url: url)
+    }
+
+    private static func resetDiskStoreArtifacts(in supportDirectory: URL, preferredStoreURL: URL) throws {
+        let fileManager = FileManager.default
+        var candidateURLs = Set<URL>([
+            preferredStoreURL,
+            preferredStoreURL.appendingPathExtension("shm"),
+            preferredStoreURL.appendingPathExtension("wal")
+        ])
+
+        if let enumerator = fileManager.enumerator(
+            at: supportDirectory,
+            includingPropertiesForKeys: [.isRegularFileKey],
+            options: [.skipsHiddenFiles]
+        ) {
+            for case let fileURL as URL in enumerator where fileURL.lastPathComponent.hasPrefix("AllMyCircles.store") {
+                candidateURLs.insert(fileURL)
+            }
+        }
+
+        for candidateURL in candidateURLs.sorted(by: { $0.path.count > $1.path.count }) where fileManager.fileExists(atPath: candidateURL.path()) {
+            try fileManager.removeItem(at: candidateURL)
+        }
     }
 
     private static func applicationSupportDirectory() throws -> URL {

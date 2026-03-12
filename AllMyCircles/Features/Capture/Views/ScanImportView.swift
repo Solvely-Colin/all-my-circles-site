@@ -13,20 +13,33 @@ struct ScanImportView: View {
             Button(scanButtonTitle) {
                 Task {
                     isLoading = true
-                    defer { isLoading = false }
-                    do {
+                    errorMessage = nil
+
+                    let importTask = Task {
                         try await viewModel.startScanImport(entryPoint: entryPoint)
+                    }
+
+                    for _ in 0..<20 {
+                        if viewModel.currentDraft != nil { break }
+                        await Task.yield()
+                    }
+
+                    if viewModel.currentDraft != nil {
                         try? viewModel.refreshState()
-                        errorMessage = nil
                         shouldNavigateToReview = true
+                    }
+
+                    do {
+                        try await importTask.value
+                        try? viewModel.refreshState()
                     } catch {
                         errorMessage = String(describing: error)
+                        shouldNavigateToReview = viewModel.currentDraft != nil
                     }
+
+                    isLoading = false
                 }
             }
-            .simultaneousGesture(TapGesture().onEnded {
-                shouldNavigateToReview = true
-            })
             .disabled(isLoading)
             .accessibilityIdentifier("scanImportButton")
 

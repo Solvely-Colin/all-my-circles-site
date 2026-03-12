@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { getPersonDetail, getRecentPeople, getSyncPanel } from '../../lib/data/people.js'
+import { getSyncPanel } from '../../lib/data/people.js'
 import { requireSession } from '../../lib/auth/session.js'
 import { LivePeopleDataError, resetLivePeopleRuntime, setLivePeopleRuntime } from '../../lib/data/live-people.js'
+import { renderPeopleSyncCompanion } from '../support/renderPeopleSyncCompanion.js'
 
 const liveSession = { userId: 'user-live-123', email: 'live@example.com' }
 
@@ -73,7 +74,7 @@ test.afterEach(() => {
   delete process.env.AMC_WEB_CONTINUITY_URL
 })
 
-test('people live continuity reads the hosted runtime path instead of seeded companion fixtures', async () => {
+test('people live continuity renders the hosted runtime path instead of seeded companion fixtures', async () => {
   setLivePeopleRuntime({
     async fetchSnapshot({ session }) {
       assert.equal(session.userId, 'user-live-123')
@@ -81,12 +82,22 @@ test('people live continuity reads the hosted runtime path instead of seeded com
     }
   })
 
-  const recentPeople = await getRecentPeople({ session: liveSession, seed: 'live-continuity' })
-  assert.deepEqual(recentPeople.map((person) => person.name), ['Ava Stone'])
+  const screen = await renderPeopleSyncCompanion({
+    session: liveSession,
+    seed: 'live-continuity'
+  })
 
-  const detail = await getPersonDetail({ session: liveSession, seed: 'live-continuity', id: 'person-live-ava' })
-  assert.equal(detail.organizationName, 'Continuity Labs')
-  assert.equal(detail.timeline[0]?.eventName, 'Founder Session')
+  assert.equal(screen.shell.productName, 'All My Circles')
+  assert.equal(screen.shell.themeTone, 'bento')
+  assert.deepEqual(screen.circles.map((circle) => circle.name), ['Founders'])
+  assert.equal(screen.syncBadge.text, 'Up to date')
+
+  const person = await screen.openPerson('Ava Stone')
+  assert.equal(person.detailPanels.identity.title, 'Relationship memory')
+  assert.equal(person.detailPanels.timeline.title, 'Encounter history')
+  assert.equal(person.detailPanels.continuity.title, 'Continuity')
+  assert.equal(person.detail.organizationName, 'Continuity Labs')
+  assert.equal(person.detail.timeline[0]?.eventName, 'Founder Session')
 })
 
 test('people live continuity reports structured auth and continuity errors when the hosted path is unavailable', async () => {

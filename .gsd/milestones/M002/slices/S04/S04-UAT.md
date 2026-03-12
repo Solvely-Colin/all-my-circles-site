@@ -1,7 +1,11 @@
 # S04: Recovery placeholder UAT
 
 **Milestone:** M002
+<<<<<<< HEAD
 **Written:** 2026-03-12T02:55:21.697Z
+=======
+**Written:** 2026-03-12T19:47:33.730Z
+>>>>>>> gsd/M002/S04
 
 ## Preconditions
 - Doctor created this placeholder because the expected UAT file was missing.

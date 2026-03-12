@@ -8,6 +8,7 @@ struct ValidationStatusCard: View {
     let lastProcessingErrorAt: Date?
 
     var body: some View {
+<<<<<<< HEAD
         BentoCard(tone: statusTone, emphasis: true) {
             HStack(alignment: .top, spacing: BentoTheme.Spacing.medium) {
                 Image(systemName: statusIcon)
@@ -36,12 +37,34 @@ struct ValidationStatusCard: View {
                             Label(failure.description, systemImage: "exclamationmark.circle")
                                 .foregroundStyle(BentoTheme.Palette.inkPrimary)
                         }
+=======
+        BentoCard(tone: statusTone, prominence: 22) {
+            Label(statusTitle, systemImage: statusIcon)
+                .font(.headline)
+                .foregroundStyle(BentoTheme.toneColor(statusTone))
+                .accessibilityIdentifier("draftReviewStatusTitle")
+
+            Text(statusSummary)
+                .font(.subheadline)
+                .foregroundStyle(BentoTheme.secondaryText)
+                .accessibilityIdentifier("draftReviewStatusSummary")
+
+            if !validationResult.isValid {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("To save this person")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(BentoTheme.primaryText)
+                    ForEach(validationResult.failures, id: \.rawValue) { failure in
+                        Label(failure.description, systemImage: "exclamationmark.circle")
+                            .foregroundStyle(BentoTheme.primaryText)
+>>>>>>> gsd/M002/S04
                     }
                     .accessibilityIdentifier("validationStatusCard")
                 }
             }
 
             if let lastProcessingErrorCode, let lastProcessingErrorMessage {
+<<<<<<< HEAD
                 BentoCard(tone: .danger) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Last processing issue")
@@ -58,6 +81,22 @@ struct ValidationStatusCard: View {
                                 .font(.caption2)
                                 .foregroundStyle(BentoTheme.Palette.inkTertiary)
                         }
+=======
+                BentoCard(tone: .danger, prominence: 16) {
+                    Text("Last processing issue")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(BentoTheme.primaryText)
+                    Text(lastProcessingErrorCode)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(BentoTheme.secondaryText)
+                    Text(lastProcessingErrorMessage)
+                        .font(.caption)
+                        .foregroundStyle(BentoTheme.secondaryText)
+                    if let lastProcessingErrorAt {
+                        Text(lastProcessingErrorAt.formatted(date: .abbreviated, time: .shortened))
+                            .font(.caption2)
+                            .foregroundStyle(BentoTheme.tertiaryText)
+>>>>>>> gsd/M002/S04
                     }
                     .accessibilityIdentifier("draftProcessingErrorCard")
                 }
@@ -117,10 +156,17 @@ struct ValidationStatusCard: View {
         }
     }
 
+<<<<<<< HEAD
     private var statusTone: BentoTheme.StatusTone {
         switch processingState {
         case .processing:
             return .active
+=======
+    private var statusTone: BentoTone {
+        switch processingState {
+        case .processing:
+            return .support
+>>>>>>> gsd/M002/S04
         case .failed, .blocked:
             return .danger
         case .readyForReview:

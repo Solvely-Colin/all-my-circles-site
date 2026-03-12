@@ -47,6 +47,7 @@
 		61246D89B4DB8F692BE85072 /* PersonDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E4C1E4769CC0E7CE6D4303 /* PersonDetailView.swift */; };
 		6183F00BBACC7900BEE220EB /* DraftFinalizeValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1948E35E409BB33FDB33473E /* DraftFinalizeValidator.swift */; };
 		662D3F804ED3CC2553D78AAE /* CaptureFlowViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94421D2314EDA4AAF8EE227C /* CaptureFlowViewModel.swift */; };
+		67CF861B803045EB8E433D7F /* ContactDraftMatchingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9098D3238581C47F63F7FA /* ContactDraftMatchingTests.swift */; };
 		67F0A52D6B3798CA1C7C2029 /* CaptureFlowViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94421D2314EDA4AAF8EE227C /* CaptureFlowViewModel.swift */; };
 		69E657A86F47478D62DA9C72 /* EncounterDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEAF9E771274B39260B2A28E /* EncounterDraft.swift */; };
 		6D4CF622DD009DF8888B89C0 /* AccountSyncStatusUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C8231C2F19B370FCBD84B5 /* AccountSyncStatusUITests.swift */; };
@@ -84,6 +85,7 @@
 		AE4A686B04A567B75EF828CC /* CircleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BF7F72D9F1BFDA5A79EF1B6 /* CircleDetailView.swift */; };
 		AEDA6606D4E5097D4AEE2A3A /* DraftFinalizeValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DE83CD4202CF4D9851D3A74 /* DraftFinalizeValidatorTests.swift */; };
 		B1BC327115483BAA58F5EAEB /* DraftFinalizeValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1948E35E409BB33FDB33473E /* DraftFinalizeValidator.swift */; };
+		B519C4850DE8366AC8627497 /* BentoTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 916658BA161F9CD6655E9496 /* BentoTheme.swift */; };
 		B644E8118A098D5730EFACBF /* ScanImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 399CBD148FC19B9A9D34911C /* ScanImportView.swift */; };
 		B7CD5D1F8A01F4EBEEA7A00D /* Encounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DDAA2189489C64581B393C6 /* Encounter.swift */; };
 		B929BB24831DCCC6EFB3DBEF /* LinkedInImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38C4C3E4A34A6C9CD312C37B /* LinkedInImportView.swift */; };
@@ -93,6 +95,7 @@
 		C15CBCF5A46738FEEE1BEC52 /* CaptureReviewFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F1A1868FB4D535CCE8F095 /* CaptureReviewFlowUITests.swift */; };
 		C1A1FC4BED2D9439DEE4F16B /* QuickAddView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD934C6515D226F335B0C809 /* QuickAddView.swift */; };
 		C6E337BA2EAAD14C284C36BF /* Contact.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223D2715D0354E80167260D3 /* Contact.swift */; };
+		C75C74AF4DD583500786F242 /* BentoTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 916658BA161F9CD6655E9496 /* BentoTheme.swift */; };
 		CE119993AB6B232DEEA7C54D /* DraftReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E55A2930FE462E73077FCDC /* DraftReviewView.swift */; };
 		F0A94C061111111111111111 /* BentoCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A94C021111111111111111 /* BentoCard.swift */; };
 		F0A94C071111111111111111 /* BentoTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A94C031111111111111111 /* BentoTheme.swift */; };
@@ -179,10 +182,12 @@
 		8480D15A36C85529BDA70ECC /* SourceAssetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceAssetStore.swift; sourceTree = "<group>"; };
 		85A7B0CDAFAE41FBE88E0C43 /* SyncStatusViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStatusViewModelTests.swift; sourceTree = "<group>"; };
 		875F9DFDDF9E12F4E4AE188C /* ValidationStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValidationStatusCard.swift; sourceTree = "<group>"; };
+		8A9098D3238581C47F63F7FA /* ContactDraftMatchingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactDraftMatchingTests.swift; sourceTree = "<group>"; };
 		8E55A2930FE462E73077FCDC /* DraftReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftReviewView.swift; sourceTree = "<group>"; };
 		F0A94C021111111111111111 /* BentoCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoCard.swift; sourceTree = "<group>"; };
 		F0A94C031111111111111111 /* BentoTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoTheme.swift; sourceTree = "<group>"; };
 		90D28BC7C1CA37FCD0A31DB9 /* LinkedInImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkedInImportService.swift; sourceTree = "<group>"; };
+		916658BA161F9CD6655E9496 /* BentoTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoTheme.swift; sourceTree = "<group>"; };
 		94421D2314EDA4AAF8EE227C /* CaptureFlowViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureFlowViewModel.swift; sourceTree = "<group>"; };
 		9936AB216E6589499B2C0E49 /* SyncCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoordinatorTests.swift; sourceTree = "<group>"; };
 		99A777783EEB77F7F5A34158 /* EmailSignatureImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailSignatureImportService.swift; sourceTree = "<group>"; };
@@ -231,6 +236,14 @@
 				722B06C1E8BC11249BB73E14 /* SourceCapture.swift */,
 			);
 			path = Models;
+			sourceTree = "<group>";
+		};
+		155A07E45AF004EFB1588DAA /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				916658BA161F9CD6655E9496 /* BentoTheme.swift */,
+			);
+			path = Design;
 			sourceTree = "<group>";
 		};
 		1857B226D5DD9E427A49DD19 /* Core */ = {
@@ -305,6 +318,7 @@
 			children = (
 				A0DE777248079C8C21862E3F /* App */,
 				1857B226D5DD9E427A49DD19 /* Core */,
+				155A07E45AF004EFB1588DAA /* Design */,
 				96F0752B761EE0B98031F245 /* Features */,
 				D719CD5F5CDDF74E2F6807D9 /* Resources */,
 			);
@@ -510,6 +524,7 @@
 			children = (
 				C31F9FFF71ACD6DC136A3F69 /* Capture */,
 				FE7AE15ED0A6D99EFC81DBE8 /* CaptureDomain */,
+				E6213DD6AC170EC41BBB369A /* Matching */,
 				50C0FE2487E50E0FE6BBD7D2 /* People */,
 				441AD7FB83E31421C094C81A /* Persistence */,
 				B89609546986AFF6C86D0389 /* Support */,
@@ -542,6 +557,14 @@
 			children = (
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		E6213DD6AC170EC41BBB369A /* Matching */ = {
+			isa = PBXGroup;
+			children = (
+				8A9098D3238581C47F63F7FA /* ContactDraftMatchingTests.swift */,
+			);
+			path = Matching;
 			sourceTree = "<group>";
 		};
 		ECAB6FAAA77F3287C6CDCD15 /* Support */ = {
@@ -702,6 +725,7 @@
 				1B2A7FD34D6DC3611DC1D097 /* AllMyCirclesApp.swift in Sources */,
 				2D179B1242E55749646DE026 /* AppLaunchConfiguration.swift in Sources */,
 				22344960DB7717F16214AD80 /* AuthSessionClient.swift in Sources */,
+				C75C74AF4DD583500786F242 /* BentoTheme.swift in Sources */,
 				67F0A52D6B3798CA1C7C2029 /* CaptureFlowViewModel.swift in Sources */,
 				21B4C7986932346CF1968F0D /* CaptureHomeView.swift in Sources */,
 				F0A94C061111111111111111 /* BentoCard.swift in Sources */,
@@ -753,6 +777,7 @@
 				AD4D82C0D1FC1F131DDC1A02 /* AllMyCirclesApp.swift in Sources */,
 				4C1427D3D7D345129795E1B7 /* AppLaunchConfiguration.swift in Sources */,
 				4FD429FF860437841CEE9A74 /* AuthSessionClient.swift in Sources */,
+				B519C4850DE8366AC8627497 /* BentoTheme.swift in Sources */,
 				98153108066C34F319C67355 /* CaptureFlowAdditionalSourcesTests.swift in Sources */,
 				662D3F804ED3CC2553D78AAE /* CaptureFlowViewModel.swift in Sources */,
 				06645D8761A7D8DD4FF1EEB4 /* CaptureFlowViewModelTests.swift in Sources */,
@@ -765,6 +790,7 @@
 				3C09835E2658653E41BA2CA0 /* ConfidenceFieldRow.swift in Sources */,
 				C6E337BA2EAAD14C284C36BF /* Contact.swift in Sources */,
 				D135FE724DCDD27E97DA1D22 /* ContactDraft.swift in Sources */,
+				67CF861B803045EB8E433D7F /* ContactDraftMatchingTests.swift in Sources */,
 				6183F00BBACC7900BEE220EB /* DraftFinalizeValidator.swift in Sources */,
 				AEDA6606D4E5097D4AEE2A3A /* DraftFinalizeValidatorTests.swift in Sources */,
 				0BB2DECD1FF3B443E0E8B226 /* DraftPersistenceRecoveryTests.swift in Sources */,

@@ -32,6 +32,7 @@ export default async function CirclesPage() {
   const totalMembers = page.circles.reduce((sum, circle) => sum + circle.memberCount, 0)
 
   return (
+<<<<<<< HEAD
     <BentoShell
       eyebrow="Companion circles"
       title="See the circle map the same way across surfaces."
@@ -108,5 +109,34 @@ export default async function CirclesPage() {
         </div>
       </section>
     </BentoShell>
+=======
+    <main className="amc-shell">
+      <section className="amc-hero">
+        <div className="amc-eyebrow">Circles</div>
+        <h1 className="amc-title">Circles stay visible as the main organizing layer</h1>
+        <p className="amc-subtitle">
+          The web companion keeps grouping and sync attention in the same calm premium shell rather than burying circles as metadata.
+        </p>
+        <div className="amc-pill-row">
+          <span className="amc-pill amc-pill--accent">{page.syncPanel.badgeText}</span>
+          {page.syncPanel.lastFailurePhase ? <span className="amc-pill amc-pill--danger">{page.syncPanel.lastFailurePhase}</span> : null}
+        </div>
+      </section>
+
+      <section className="amc-card">
+        <div className="amc-eyebrow">Organization</div>
+        <h2 className="amc-section-title">Circle membership at a glance</h2>
+        <ul className="amc-list">
+          {page.circles.map((circle) => (
+            <li key={circle.id} className="amc-list-item">
+              <span className="amc-row-title">{circle.name}</span>
+              <span className="amc-meta">{circle.memberCount} members</span>
+              <span className="amc-kicker">{circle.smartRuleSeedSummary}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+>>>>>>> gsd/M002/S04
   )
 }

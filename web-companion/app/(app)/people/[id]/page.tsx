@@ -23,6 +23,7 @@ export default async function PersonDetailPage() {
   const groupedTimeline = groupTimeline(page.detail.timeline)
 
   return (
+<<<<<<< HEAD
     <BentoShell
       eyebrow="Person detail"
       title={page.detail.name}
@@ -120,5 +121,45 @@ export default async function PersonDetailPage() {
         </div>
       </section>
     </BentoShell>
+=======
+    <main className="amc-shell">
+      <section className="amc-hero">
+        <div className="amc-eyebrow">Relationship memory</div>
+        <h1 className="amc-title">{page.detail.name}</h1>
+        <p className="amc-subtitle">{page.detail.organizationName}</p>
+        <div className="amc-pill-row">
+          <span className="amc-pill amc-pill--accent">{page.detail.syncRecencyLabel}</span>
+        </div>
+      </section>
+
+      <section className="amc-detail-grid">
+        <article className="amc-card">
+          <div className="amc-eyebrow">Identity</div>
+          <h2 className="amc-section-title">Circles</h2>
+          <ul className="amc-list">
+            {page.detail.circleNames.map((circle) => (
+              <li key={circle} className="amc-list-item">
+                <span className="amc-row-title">{circle}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <article className="amc-card">
+          <div className="amc-eyebrow">Encounter history</div>
+          <h2 className="amc-section-title">Timeline</h2>
+          <ul className="amc-list">
+            {page.detail.timeline.map((entry) => (
+              <li key={entry.id} className="amc-list-item">
+                <span className="amc-row-title">{entry.eventName}</span>
+                <span className="amc-meta">{entry.locationName}</span>
+                <span className="amc-kicker">{entry.occurredAt}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      </section>
+    </main>
+>>>>>>> gsd/M002/S04
   )
 }

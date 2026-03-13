@@ -35,6 +35,7 @@ export default async function CirclesPage() {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     <BentoShell
       eyebrow="Companion circles"
       title="See the circle map the same way across surfaces."
@@ -112,6 +113,8 @@ export default async function CirclesPage() {
       </section>
     </BentoShell>
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======

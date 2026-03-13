@@ -8,7 +8,11 @@ struct SyncStatusView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
             VStack(alignment: .leading, spacing: BentoTheme.Spacing.xLarge) {
+=======
+            VStack(alignment: .leading, spacing: 18) {
+>>>>>>> gsd/M002/S04
 =======
             VStack(alignment: .leading, spacing: 18) {
 >>>>>>> gsd/M002/S04
@@ -28,7 +32,11 @@ struct SyncStatusView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
             .padding(BentoTheme.Spacing.large)
+=======
+            .padding(20)
+>>>>>>> gsd/M002/S04
 =======
             .padding(20)
 >>>>>>> gsd/M002/S04
@@ -53,6 +61,7 @@ struct SyncStatusView: View {
     }
 
     private var statusHeroSection: some View {
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -133,10 +142,35 @@ struct SyncStatusView: View {
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(BentoTheme.primaryText)
 >>>>>>> gsd/M002/S04
+=======
+        BentoCard(tone: heroTone, prominence: 24) {
+            BentoSectionHeader(
+                eyebrow: "Continuity",
+                title: viewModel.status.badgeText,
+                detail: "Account-backed continuity stays visible without hiding local-first operation or failure context."
+            )
+
+            HStack(spacing: 10) {
+                BentoPill(text: viewModel.accountModeLabel, tone: .support)
+                BentoPill(text: viewModel.pendingCountLabel, tone: heroTone == .danger ? .warning : .accent)
+            }
+
+            Text(viewModel.statusSummary)
+                .font(.subheadline)
+                .foregroundStyle(BentoTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("syncSummaryLabel")
+
+            HStack(alignment: .firstTextBaseline) {
+                Text(viewModel.status.badgeText)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(BentoTheme.primaryText)
+>>>>>>> gsd/M002/S04
                     .accessibilityIdentifier("syncStatusBadge")
                 Spacer()
                 Text(viewModel.accountModeLabel)
                     .font(.subheadline.weight(.medium))
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -169,6 +203,10 @@ struct SyncStatusView: View {
                     .foregroundStyle(BentoTheme.secondaryText)
                     .accessibilityIdentifier("syncAccountModeLabel")
 >>>>>>> gsd/M002/S04
+=======
+                    .foregroundStyle(BentoTheme.secondaryText)
+                    .accessibilityIdentifier("syncAccountModeLabel")
+>>>>>>> gsd/M002/S04
             }
         }
         .accessibilityIdentifier("syncStatusHeroCard")
@@ -178,8 +216,11 @@ struct SyncStatusView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
         BentoSection(title: "Sync details", eyebrow: "Current state") {
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======
@@ -192,6 +233,9 @@ struct SyncStatusView: View {
             )
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -209,8 +253,11 @@ struct SyncStatusView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
         BentoSection(title: "Attention needed", eyebrow: "Failure summary") {
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======
@@ -223,6 +270,9 @@ struct SyncStatusView: View {
             )
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -259,6 +309,7 @@ struct SyncStatusView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
         BentoCard(tone: viewModel.isRetryDisabled ? .neutral : .active) {
             VStack(alignment: .leading, spacing: BentoTheme.Spacing.medium) {
                 Text("Retry")
@@ -287,6 +338,8 @@ struct SyncStatusView: View {
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
         BentoCard(tone: .accent) {
             BentoSectionHeader(
                 eyebrow: "Recovery",
@@ -310,6 +363,9 @@ struct SyncStatusView: View {
             .accessibilityIdentifier("syncRetryButton")
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -354,6 +410,7 @@ struct SyncStatusView: View {
         .padding(.vertical, 4)
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     }
 
     private var heroTone: BentoTheme.StatusTone {
@@ -367,6 +424,8 @@ struct SyncStatusView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(tone.fill, in: Capsule())
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======

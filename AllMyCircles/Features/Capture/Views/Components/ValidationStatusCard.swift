@@ -11,6 +11,7 @@ struct ValidationStatusCard: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
         BentoCard(tone: statusTone, emphasis: true) {
             HStack(alignment: .top, spacing: BentoTheme.Spacing.medium) {
                 Image(systemName: statusIcon)
@@ -44,6 +45,8 @@ struct ValidationStatusCard: View {
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
         BentoCard(tone: statusTone, prominence: 22) {
             Label(statusTitle, systemImage: statusIcon)
                 .font(.headline)
@@ -65,6 +68,9 @@ struct ValidationStatusCard: View {
                             .foregroundStyle(BentoTheme.primaryText)
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -76,6 +82,7 @@ struct ValidationStatusCard: View {
             }
 
             if let lastProcessingErrorCode, let lastProcessingErrorMessage {
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -100,6 +107,8 @@ struct ValidationStatusCard: View {
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
                 BentoCard(tone: .danger, prominence: 16) {
                     Text("Last processing issue")
                         .font(.subheadline.weight(.semibold))
@@ -116,6 +125,9 @@ struct ValidationStatusCard: View {
                             .foregroundStyle(BentoTheme.tertiaryText)
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -183,10 +195,17 @@ struct ValidationStatusCard: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     private var statusTone: BentoTheme.StatusTone {
         switch processingState {
         case .processing:
             return .active
+=======
+    private var statusTone: BentoTone {
+        switch processingState {
+        case .processing:
+            return .support
+>>>>>>> gsd/M002/S04
 =======
     private var statusTone: BentoTone {
         switch processingState {

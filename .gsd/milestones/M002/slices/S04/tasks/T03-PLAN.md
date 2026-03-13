@@ -2,12 +2,15 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 estimated_steps: 5
 estimated_files: 8
 ---
 
 # T03: Refresh the touched mobile flows with Bento composition while preserving truth surfaces
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======
@@ -19,6 +22,9 @@ estimated_files: 6
 # T03: Refresh people/detail and web companion surfaces on the same Bento system
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -30,6 +36,7 @@ estimated_files: 6
 
 ## Description
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -70,6 +77,8 @@ Apply the Bento system to the real M002 mobile flows: capture launcher, draft re
 - `AllMyCircles/Features/Capture/Views/CaptureHomeView.swift`, `DraftReviewView.swift`, `AllMyCircles/Features/People/Views/PeopleHomeView.swift`, `PersonDetailView.swift`, `CirclesHomeView.swift`, and `AllMyCircles/Features/Sync/Views/SyncStatusView.swift` — refreshed real mobile surfaces using shared Bento composition.
 - `AllMyCirclesUITests/Capture/AdditionalIngestionSourcesUITests.swift` and `AllMyCirclesTests/People/PeopleOrganizationViewModelTests.swift` — still passing and, if needed, lightly tightened for preserved semantics.
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======
@@ -120,6 +129,9 @@ Carry the same design language into the people/recall/detail flows and the web c
 - `web-companion/app/(app)/circles/page.tsx` — real circles workspace surface on the new web system.
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

@@ -3,6 +3,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
   --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
   --font-body: "SF Pro Text", "Segoe UI", sans-serif;
   --bg-canvas: #f5f3ee;
@@ -269,6 +270,8 @@ button, input, textarea, select { font: inherit; }
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
   --amc-bg: #f5f3ee;
   --amc-surface: #fffcf8;
   --amc-surface-soft: #ece8e1;
@@ -361,6 +364,9 @@ body {
 }
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -370,6 +376,7 @@ body {
 .amc-pill {
   display: inline-flex;
   align-items: center;
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -423,6 +430,8 @@ body {
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
   padding: 8px 12px;
   border-radius: 999px;
   font-size: 13px;
@@ -458,6 +467,9 @@ body {
   font-size: 1.35rem;
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -474,6 +486,7 @@ body {
 }
 
 .amc-list-item {
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -622,6 +635,8 @@ body {
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
   display: grid;
   gap: 4px;
   padding: 14px 16px;
@@ -650,6 +665,9 @@ body {
   color: var(--amc-text-tertiary);
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

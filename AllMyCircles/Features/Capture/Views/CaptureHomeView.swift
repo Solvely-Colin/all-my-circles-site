@@ -9,6 +9,7 @@ struct CaptureHomeView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
             VStack(alignment: .leading, spacing: BentoTheme.Spacing.xLarge) {
                 heroSection
 
@@ -29,6 +30,8 @@ struct CaptureHomeView: View {
             }
             .padding(BentoTheme.Spacing.large)
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
             VStack(alignment: .leading, spacing: 18) {
@@ -123,6 +126,7 @@ struct CaptureHomeView: View {
                         }
                     }
                 }
+<<<<<<< HEAD
 <<<<<<< HEAD
             }
             .padding(20)
@@ -362,6 +366,8 @@ struct CaptureHomeView: View {
                 ScanImportView(viewModel: viewModel, entryPoint: .eventBadge)
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
             }
             .padding(20)
         }
@@ -491,6 +497,9 @@ struct CaptureHomeView: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

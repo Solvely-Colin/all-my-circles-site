@@ -2,12 +2,15 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 estimated_steps: 5
 estimated_files: 8
 ---
 
 # T02: Build shared Bento tokens and premium primitives across iOS and web
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======
@@ -19,6 +22,9 @@ estimated_files: 6
 # T02: Introduce shared Bento styling primitives and refresh capture/review/sync mobile surfaces
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -30,6 +36,7 @@ estimated_files: 6
 
 ## Description
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -72,6 +79,8 @@ Create the cross-surface Bento foundation first so the rest of S04 composes real
 - `AllMyCircles/Features/Capture/Views/Components/ValidationStatusCard.swift` and `AllMyCircles/Features/Capture/Views/Components/ConfidenceFieldRow.swift` — migrated onto the Bento system.
 - `web-companion/app/globals.css`, `web-companion/app/layout.tsx`, `web-companion/components/bento-shell.tsx`, and `web-companion/components/bento-primitives.tsx` — shared web shell/token primitives.
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======
@@ -121,6 +130,9 @@ Create a reusable Bento-flavored visual seam for SwiftUI and apply it to the mob
 - `AllMyCircles/Features/Sync/Views/SyncStatusView.swift` — refreshed sync hero/details/attention surface on the same system.
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

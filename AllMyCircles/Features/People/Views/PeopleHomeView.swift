@@ -54,8 +54,11 @@ struct PeopleHomeView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
         .background(BentoTheme.Palette.canvas.ignoresSafeArea())
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======
@@ -66,6 +69,9 @@ struct PeopleHomeView: View {
         .tint(BentoTheme.accent)
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -116,6 +122,7 @@ struct PeopleHomeView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                 HStack(alignment: .top, spacing: BentoTheme.Spacing.medium) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(recoveryTitle(for: draft))
@@ -136,6 +143,8 @@ struct PeopleHomeView: View {
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
                 BentoCard(tone: .warm, prominence: 18) {
                     Text(recoveryTitle(for: draft))
                         .font(.headline)
@@ -148,6 +157,9 @@ struct PeopleHomeView: View {
                         .foregroundStyle(BentoTheme.secondaryText)
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -177,6 +189,9 @@ struct PeopleHomeView: View {
                     .foregroundStyle(BentoTheme.secondaryText)
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -198,6 +213,7 @@ struct PeopleHomeView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
             }
 
             if !organizationViewModel.availableCircles.isEmpty {
@@ -216,6 +232,8 @@ struct PeopleHomeView: View {
                                     .foregroundStyle(selected ? Color.white : BentoTheme.Palette.inkPrimary)
                                     .clipShape(Capsule())
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======
@@ -369,10 +387,17 @@ struct PeopleHomeView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                 VStack(alignment: .leading, spacing: BentoTheme.Spacing.small) {
                     Text(state.title)
                         .font(.headline)
                         .foregroundStyle(BentoTheme.Palette.inkPrimary)
+=======
+                BentoCard(tone: .support, prominence: 16) {
+                    Text(state.title)
+                        .font(.headline)
+                        .foregroundStyle(BentoTheme.primaryText)
+>>>>>>> gsd/M002/S04
 =======
                 BentoCard(tone: .support, prominence: 16) {
                     Text(state.title)
@@ -398,7 +423,11 @@ struct PeopleHomeView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                             .foregroundStyle(BentoTheme.Palette.inkSecondary)
+=======
+                            .foregroundStyle(BentoTheme.secondaryText)
+>>>>>>> gsd/M002/S04
 =======
                             .foregroundStyle(BentoTheme.secondaryText)
 >>>>>>> gsd/M002/S04
@@ -416,7 +445,11 @@ struct PeopleHomeView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                             .foregroundStyle(BentoTheme.Palette.inkSecondary)
+=======
+                            .foregroundStyle(BentoTheme.secondaryText)
+>>>>>>> gsd/M002/S04
 =======
                             .foregroundStyle(BentoTheme.secondaryText)
 >>>>>>> gsd/M002/S04
@@ -446,6 +479,7 @@ struct PeopleHomeView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                 VStack(alignment: .leading, spacing: BentoTheme.Spacing.small) {
                     Text(person.fullName)
                         .font(.headline)
@@ -454,6 +488,16 @@ struct PeopleHomeView: View {
                         Text(person.organizationName)
                             .font(.subheadline)
                             .foregroundStyle(BentoTheme.Palette.inkSecondary)
+=======
+                BentoCard(tone: .neutral, prominence: 16) {
+                    Text(person.fullName)
+                        .font(.headline)
+                        .foregroundStyle(BentoTheme.primaryText)
+                    if !person.organizationName.isEmpty {
+                        Text(person.organizationName)
+                            .font(.subheadline)
+                            .foregroundStyle(BentoTheme.secondaryText)
+>>>>>>> gsd/M002/S04
 =======
                 BentoCard(tone: .neutral, prominence: 16) {
                     Text(person.fullName)
@@ -491,7 +535,11 @@ struct PeopleHomeView: View {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                             .foregroundStyle(BentoTheme.Palette.inkSecondary)
+=======
+                            .foregroundStyle(BentoTheme.secondaryText)
+>>>>>>> gsd/M002/S04
 =======
                             .foregroundStyle(BentoTheme.secondaryText)
 >>>>>>> gsd/M002/S04

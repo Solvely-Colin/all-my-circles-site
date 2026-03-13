@@ -22,6 +22,9 @@
 - ⬜ **M003:** M003
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -41,7 +44,11 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 Plan slice S01 (Entitlement truth and over-limit access contract).
+=======
+All slices complete in M002. Write milestone summary.
+>>>>>>> gsd/M002/S04
 =======
 All slices complete in M002. Write milestone summary.
 >>>>>>> gsd/M002/S04

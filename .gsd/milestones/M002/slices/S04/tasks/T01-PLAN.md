@@ -2,12 +2,15 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 estimated_steps: 4
 estimated_files: 7
 ---
 
 # T01: Lock the assembled proof boundary and Bento system contract
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======
@@ -19,6 +22,9 @@ estimated_files: 6
 # T01: Add failing assembled-proof coverage and truthful verification scripts
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -30,6 +36,7 @@ estimated_files: 6
 
 ## Description
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -72,6 +79,8 @@ Define the truthful finishing boundary for S04 before visual work expands. This 
 - `AllMyCirclesUITests/Capture/AdditionalIngestionSourcesUITests.swift` and/or `AllMyCirclesTests/People/PeopleOrganizationViewModelTests.swift` — only if lightweight semantic guards are needed for the refresh.
 - `web-companion/src/__tests__/people-sync-continuity.contract.tsx` and/or `web-companion/src/__tests__/people-live-continuity.integration.tsx` — only if the refreshed shell needs an extra low-cost contract assertion.
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======
@@ -121,6 +130,9 @@ Define the real stopping condition for the final M002 slice before visual work s
 - `web-companion/src/__tests__/people-sync-continuity.contract.tsx` — richer shell/detail continuity assertions for the refreshed web companion.
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

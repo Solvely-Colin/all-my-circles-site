@@ -6,6 +6,7 @@ provides:
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
   - Shared Bento token/primitives foundations now exist on iOS and web, with the draft review status and confidence surfaces migrated onto them
 key_files:
   - AllMyCircles/Features/Shared/Bento/BentoTheme.swift
@@ -94,6 +95,8 @@ Regression inspection stays anchored to the existing surfaces documented in T01:
 - `web-companion/components/bento-shell.tsx` — added the reusable companion web hero/page shell primitive.
 - `web-companion/components/bento-primitives.tsx` — added reusable web Bento status/metric/list/section/pill primitives for upcoming route refreshes.
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======
@@ -196,6 +199,9 @@ This is truthful proof: the command executed real UI tests and did not rely on a
 - `AllMyCircles.xcodeproj/project.pbxproj` — regenerated project after adding the new design source file
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

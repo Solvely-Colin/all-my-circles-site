@@ -60,8 +60,11 @@ This milestone is complete only when all are true:
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
   > After this: the assembled M002 flows feel materially more premium and are proven truthfully across the touched mobile and web surfaces, while the remaining mobile R020 caveat stays explicit.
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======

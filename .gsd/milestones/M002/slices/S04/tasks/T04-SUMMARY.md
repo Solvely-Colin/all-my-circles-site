@@ -6,6 +6,7 @@ provides:
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
   - Refreshed the companion web shell plus people, person detail, and circles routes onto the shared Bento hierarchy while keeping the established people/live-people data seam intact.
 key_files:
   - web-companion/app/layout.tsx
@@ -50,6 +51,8 @@ For executable local verification, I updated `web-companion/server.mjs` so the l
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
   - An authoritative milestone-close proof command that composes executed mobile UI phases, Bento web companion contracts, and S01 live continuity without false-green selector behavior.
 key_files:
   - scripts/verify-m002-mobile-surfaces.sh
@@ -86,6 +89,9 @@ On the UI side, I tightened the recall/detail tests around stable surfaced ident
 For the touched web surface, I started the local companion on port 3001, navigated the real app in-browser, opened Jordan Lee’s detail page, and explicitly asserted the refreshed Bento shell/detail continuity text.
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -95,6 +101,7 @@ For the touched web surface, I started the local companion on port 3001, navigat
 ## Verification
 
 Passed:
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -145,6 +152,8 @@ To inspect this task later:
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
 - `bash scripts/verify-m002-mobile-surfaces.sh`
 - `bash scripts/verify-m002-assembled.sh`
 - `bash scripts/verify-s01-live-continuity.sh`
@@ -188,6 +197,9 @@ The standalone quick-add finalize UI test remains less durable than the mileston
 - `.gsd/DECISIONS.md` — recorded the authoritative mobile proof-boundary decision for downstream planning
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

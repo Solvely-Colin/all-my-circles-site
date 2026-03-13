@@ -1,7 +1,10 @@
 import './globals.css'
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { BentoAppFrame } from '../components/bento-shell'
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 =======

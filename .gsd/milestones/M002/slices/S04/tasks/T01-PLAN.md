@@ -1,6 +1,7 @@
 ---
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 estimated_steps: 4
 estimated_files: 7
 ---
@@ -9,12 +10,17 @@ estimated_files: 7
 =======
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
 estimated_steps: 6
 estimated_files: 6
 ---
 
 # T01: Add failing assembled-proof coverage and truthful verification scripts
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -24,6 +30,7 @@ estimated_files: 6
 
 ## Description
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 Define the truthful finishing boundary for S04 before visual work expands. This task confirms the executing regression surfaces that S04 can rely on, tightens any missing low-cost assertions for refreshed shells/semantics, and records the verification honesty rules that the rest of the slice must preserve.
@@ -65,6 +72,8 @@ Define the truthful finishing boundary for S04 before visual work expands. This 
 - `AllMyCirclesUITests/Capture/AdditionalIngestionSourcesUITests.swift` and/or `AllMyCirclesTests/People/PeopleOrganizationViewModelTests.swift` — only if lightweight semantic guards are needed for the refresh.
 - `web-companion/src/__tests__/people-sync-continuity.contract.tsx` and/or `web-companion/src/__tests__/people-live-continuity.integration.tsx` — only if the refreshed shell needs an extra low-cost contract assertion.
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 Define the real stopping condition for the final M002 slice before visual work starts. This task encodes the assembled mobile/web demo in tests and verification scripts, and makes false-green UI runs impossible by treating `Executed 0 tests` as failure.
@@ -111,6 +120,9 @@ Define the real stopping condition for the final M002 slice before visual work s
 - `AllMyCirclesUITests/Sync/AccountSyncStatusUITests.swift` — extended assertions for refreshed sync hierarchy and attention surfaces.
 - `web-companion/src/__tests__/people-sync-continuity.contract.tsx` — richer shell/detail continuity assertions for the refreshed web companion.
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

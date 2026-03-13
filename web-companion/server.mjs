@@ -21,6 +21,7 @@ function shellDocument(title, body) {
       <title>${title}</title>
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       <style>
         :root {
           color-scheme: dark;
@@ -360,6 +361,16 @@ function pills(values) {
 function pills(values) {
   return `<div class="amc-pill-row">${values.join('')}</div>`
 >>>>>>> gsd/M002/S04
+=======
+      <style>${globalStyles}</style>
+    </head>
+    <body>${body}</body>
+  </html>`
+}
+
+function pills(values) {
+  return `<div class="amc-pill-row">${values.join('')}</div>`
+>>>>>>> gsd/M002/S04
 }
 
 const server = http.createServer(async (req, res) => {
@@ -433,6 +444,9 @@ const server = http.createServer(async (req, res) => {
         </main>`
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -472,6 +486,9 @@ const server = http.createServer(async (req, res) => {
         </main>`
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -519,6 +536,9 @@ const server = http.createServer(async (req, res) => {
         </main>`
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

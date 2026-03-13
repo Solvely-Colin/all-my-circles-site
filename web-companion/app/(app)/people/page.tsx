@@ -42,6 +42,7 @@ export default async function PeoplePage() {
   return (
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     <BentoShell
       eyebrow="Companion people"
       title="Keep the live circle memory legible at a glance."
@@ -85,6 +86,8 @@ export default async function PeoplePage() {
 =======
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
     <main className="amc-shell">
       <section className="amc-hero">
         <div className="amc-eyebrow">People</div>
@@ -98,7 +101,58 @@ export default async function PeoplePage() {
           <span className="amc-pill amc-pill--warm">{page.syncPanel.lastSyncedLabel}</span>
         </div>
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+      </section>
+
+      <section className="amc-two-up">
+        <article className="amc-card">
+          <div className="amc-eyebrow">Recent relationships</div>
+          <h2 className="amc-section-title">The people you are most likely to need next</h2>
+          <ul className="amc-list">
+            {page.recentPeople.map((person) => (
+              <li key={person.id} className="amc-list-item">
+                <span className="amc-row-title">{person.name}</span>
+                <span className="amc-meta">{person.organizationName}</span>
+                <span className="amc-kicker">{person.lastEncounterSummary}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <article className="amc-card">
+          <div className="amc-eyebrow">Continuity</div>
+          <h2 className="amc-section-title">Sync state stays explicit</h2>
+          <div className="amc-stack">
+            <p className="amc-copy">{page.syncPanel.lastSyncedLabel}</p>
+            {page.syncPanel.lastFailureCode ? <p className="amc-copy">Failure code: {page.syncPanel.lastFailureCode}</p> : null}
+            {page.syncPanel.lastFailurePhase ? <p className="amc-copy">Failure phase: {page.syncPanel.lastFailurePhase}</p> : null}
+          </div>
+        </article>
+      </section>
+
+      <section className="amc-grid">
+        <article className="amc-card">
+          <div className="amc-eyebrow">Recall</div>
+          <h2 className="amc-section-title">Search by context, not just name</h2>
+          <ul className="amc-list">
+            {page.searchResults.map((person) => (
+              <li key={person.id} className="amc-list-item">
+                <span className="amc-row-title">{person.name}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <article className="amc-card">
+          <div className="amc-eyebrow">Workspace</div>
+          <h2 className="amc-section-title">Cross-surface continuity</h2>
+          <p className="amc-copy">
+            The web companion stays aligned with the mobile relationship model and keeps sync attention, recent people, and search results in the same visual language.
+          </p>
+        </article>
+>>>>>>> gsd/M002/S04
       </section>
 
       <section className="amc-two-up">

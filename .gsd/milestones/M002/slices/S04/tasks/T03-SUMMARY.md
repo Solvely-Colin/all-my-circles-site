@@ -5,6 +5,7 @@ milestone: M002
 provides:
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
   - Refreshed the touched iOS M002 surfaces onto the shared Bento composition while preserving the existing import, match, detail, and sync truth surfaces in code.
 key_files:
   - AllMyCircles/Features/Capture/Views/CaptureHomeView.swift
@@ -63,6 +64,8 @@ However, I did not reach a green verification state before recovery forced durab
 =======
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
   - A real Bento-styled web companion shell plus fuller People/Detail mobile surfaces that preserve the existing continuity/search/detail contracts while matching the refreshed mobile visual system
 key_files:
   - AllMyCircles/Features/People/Views/PeopleHomeView.swift
@@ -102,6 +105,9 @@ On the web side, I added a real styling seam through `web-companion/app/globals.
 
 To keep the proof contract honest, I updated `renderPeopleSyncCompanion.{js,ts}` to expose a stable shell/section/detail-panel structure on top of the existing sync and people data. That satisfies the T01 failing contract without polluting the underlying data adapters with UI-only concerns.
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -110,6 +116,7 @@ To keep the proof contract honest, I updated `renderPeopleSyncCompanion.{js,ts}`
 
 Ran:
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 - `xcodebuild test -scheme AllMyCircles -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:AllMyCirclesTests/CaptureFlowAdditionalSourcesTests -only-testing:AllMyCirclesTests/People/PeopleOrganizationViewModelTests -only-testing:AllMyCirclesTests/Persistence/ImportedSourcePersistenceTests -only-testing:AllMyCirclesUITests/AdditionalIngestionSourcesUITests`
@@ -169,6 +176,8 @@ High-confidence next debugging hypothesis:
 =======
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
 - `cd web-companion && npm test -- --runInBand src/__tests__/people-sync-continuity.contract.tsx src/__tests__/people-live-continuity.test.js`
 - `bash scripts/verify-m002-mobile-surfaces.sh`
 - Browser verification on `http://127.0.0.1:3001/people`
@@ -210,6 +219,9 @@ Observed results:
 - `web-companion/src/support/renderPeopleSyncCompanion.ts` — TypeScript companion of the same render contract
 - `web-companion/server.mjs` — local browser server now injects the shared CSS and renders the refreshed shell
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

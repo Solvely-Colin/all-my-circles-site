@@ -5,6 +5,7 @@
 ## Summary
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 S04 owns **R024** directly and supports milestone-close proof for **R019** and the already-validated-but-still-fragile proof surfaces around **R021**. This slice should not invent new product behavior. Its job is to assemble the milestone into one coherent premium system across the touched iOS and web surfaces while preserving the truthful runtime seams, trust-state separation, and diagnostics established in S01-S03.
 
 The strongest approach is to treat S04 as a **composition and proof-hardening slice**, not a visual rewrite. The design direction is already explicit: warm editorial paper in light mode, graphite/emerald restraint in dark mode, one dominant hero/status moment per screen, and premium feel coming from hierarchy, spacing, materials, and restraint rather than gradients or color noise. The implementation should therefore centralize shared Bento tokens/primitives first, then recompose the touched mobile and web screens around those primitives while keeping existing accessibility IDs, persisted truth surfaces, and continuity contracts intact.
@@ -27,6 +28,8 @@ Take a **shared-system-first Bento refresh** approach:
 
 This is the right approach because the repo already has the right architectural seams. S04 does not need a new design framework or a parallel verification harness; it needs disciplined reuse of the existing boundaries with a higher-quality visual composition layer.
 =======
+=======
+>>>>>>> gsd/M002/S04
 S04 is the primary owner of **R024 (Bento-guided premium UI refresh for M002 surfaces)** and a supporting slice for the still-active milestone-close requirements **R019 (production-ready backend continuity)**, **R020 (stable full-surface verification for capture, recall, and sync)**, and **R021 (higher-quality capture review, enrichment, and draft confidence handling)**. After inspecting the repo and running the current proof scripts, this slice is not a greenfield design/proof effort anymore. The codebase already contains a real Bento theme layer on iOS, refreshed mobile capture/review/people/detail/sync surfaces, refreshed web companion pages, and milestone-close proof wrappers that now pass on this machine with real executed tests.
 
 The actual research finding is that S04’s biggest remaining risk is **truthfulness and closure hygiene**, not missing core implementation. The decision log and task summaries for S04 are current and coherent, but the slice-level summary and UAT files are still doctor placeholders, and `.gsd/STATE.md` / `.gsd/PROJECT.md` are stale relative to the observed repo state. There is also a smaller but real product-quality gap: several entry screens (`QuickAddView`, `ScanImportView`, `EmailSignatureImportView`, `LinkedInImportView`, `PhoneContactImportView`) and `CirclesHomeView` still use stock `Form`/`List` styling, and `RootView` still wraps the refreshed capture surface in a plain diagnostic shell. So the Bento system exists, but the premium feel is not fully end-to-end.
@@ -42,12 +45,16 @@ If the next execution pass is meant to finish S04, the best path is:
 4. avoid over-claiming what the web and live-continuity tests prove.
 
 Concretely: keep `scripts/verify-m002-mobile-surfaces.sh`, `scripts/verify-m002-assembled.sh`, and `scripts/verify-s01-live-continuity.sh` as the authoritative proof surface; replace placeholder `S04-SUMMARY.md` and `S04-UAT.md`; update `.gsd/STATE.md` and `.gsd/PROJECT.md`; and, if additional polish is warranted before close, extend the existing Bento primitives into the remaining stock import/scan/quick-add/circles/root-shell views instead of inventing another styling path. Do **not** rewrite the proof harness or pretend the web coverage is browser E2E or a full production-hosted round-trip when it is actually a truthful render/data-contract surface plus local-server preview.
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 
 ## Don't Hand-Roll
 
 | Problem | Existing Solution | Why Use It |
 |---------|------------------|------------|
+<<<<<<< HEAD
 <<<<<<< HEAD
 | Cross-surface premium styling | Existing Bento direction in `DESIGN_DIRECTION.md` plus shared Bento token files/primitives | Keeps iOS and web visually aligned without ad hoc per-screen styling drift |
 | Mobile truth-state rendering | `CaptureFlowViewModel`, `PeopleOrganizationViewModel.PersonDetailSnapshot`, `SyncStatusViewModel`, and store-owned diagnostics | Avoids re-deriving trust or merge state in views and preserves prior proof surfaces |
@@ -90,6 +97,8 @@ Concretely: keep `scripts/verify-m002-mobile-surfaces.sh`, `scripts/verify-m002-
 - Web/browser verification can drift from route truth if `server.mjs` falls behind the App Router composition, so any local verification mirror must stay deliberately aligned.
 - If new Bento wrappers introduce subtle semantic or hierarchy drift, the UI may feel more premium while actually weakening inspectability or accessibility.
 =======
+=======
+>>>>>>> gsd/M002/S04
 | Mobile Bento styling primitives | `AllMyCircles/Design/BentoTheme.swift` | Already defines the shared palette, card, pill, button, and field seams used across refreshed screens. |
 | Milestone-close executed-test enforcement | `scripts/verify-m002-mobile-surfaces.sh` | Already rejects `Executed 0 tests` and names failing phases directly. |
 | Assembled mobile + web + continuity proof | `scripts/verify-m002-assembled.sh` | Already composes mobile premium surface proof, web companion contract proof, and S01 continuity regression. |
@@ -147,12 +156,16 @@ Concretely: keep `scripts/verify-m002-mobile-surfaces.sh`, `scripts/verify-m002-
 - The hardcoded light Bento palette may create later friction if M003+ expects dark mode, semantic Apple colors, or accessibility contrast behavior from the design system.
 - The authoritative mobile proof boundary intentionally excludes the flaky quick-add finalize gate. That is a valid truthful choice, but future agents could misread it as full coverage of every capture path unless it is written down clearly.
 - The web companion’s current “premium” shell is real, but still relatively thin. If later workspace work expands rapidly, the current helper-based `shell` / `sections` / `detailPanels` contract may need a stronger shared view-model or server-component seam.
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 
 ## Skills Discovered
 
 | Technology | Skill | Status |
 |------------|-------|--------|
+<<<<<<< HEAD
 <<<<<<< HEAD
 | Web/mobile UI refresh | `frontend-design` | installed |
 | Shared component/system work | `building-components` | installed |
@@ -174,6 +187,8 @@ Concretely: keep `scripts/verify-m002-mobile-surfaces.sh`, `scripts/verify-m002-
 - Web refresh must preserve route/data seams and may mirror the shell in `server.mjs` only for local verification (source: `.gsd/milestones/M002/slices/S04/tasks/T04-SUMMARY.md`)
 - Final assembled milestone proof boundary: hosted continuity/web green, mobile ambiguous-review + relaunch/selector caveats still open (source: `.gsd/milestones/M002/slices/S04/tasks/T05-SUMMARY.md`)
 =======
+=======
+>>>>>>> gsd/M002/S04
 | SwiftUI / iOS app + XCTest | `swiftui` | installed |
 | React / Next-style web workspace UI | `frontend-design` | installed |
 | React / Next performance/review guidance | `vercel-react-best-practices` | installed |
@@ -191,4 +206,7 @@ Concretely: keep `scripts/verify-m002-mobile-surfaces.sh`, `scripts/verify-m002-
 - The web verification surface is a render/data-contract test layer plus optional local browser preview, not broad browser E2E (source: `web-companion/src/support/renderPeopleSyncCompanion.ts`, `people-sync-continuity.contract.tsx`, `people-live-continuity.test.js`, `server.mjs`)
 - S04 decisions are current through D048–D054 and already encode the right proof and design boundaries (source: `.gsd/DECISIONS.md`)
 - Slice/project/state artifacts are stale relative to the observed repo state (source: `.gsd/milestones/M002/slices/S04/S04-SUMMARY.md`, `.gsd/milestones/M002/slices/S04/S04-UAT.md`, `.gsd/STATE.md`, `.gsd/PROJECT.md`)
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04

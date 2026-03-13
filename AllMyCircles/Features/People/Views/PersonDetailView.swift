@@ -176,6 +176,9 @@ struct PersonDetailView: View {
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -183,6 +186,7 @@ struct PersonDetailView: View {
                 }
             }
         }
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
     }
@@ -310,6 +314,8 @@ struct PersonDetailView: View {
             }
         }
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
         .scrollContentBackground(.hidden)

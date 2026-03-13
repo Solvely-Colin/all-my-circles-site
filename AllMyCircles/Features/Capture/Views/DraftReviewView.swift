@@ -25,7 +25,11 @@ struct DraftReviewView: View {
                 ScrollView {
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                     VStack(alignment: .leading, spacing: BentoTheme.Spacing.xLarge) {
+=======
+                    VStack(alignment: .leading, spacing: 18) {
+>>>>>>> gsd/M002/S04
 =======
                     VStack(alignment: .leading, spacing: 18) {
 >>>>>>> gsd/M002/S04
@@ -71,9 +75,17 @@ struct DraftReviewView: View {
                     }
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                     .padding(BentoTheme.Spacing.large)
                 }
                 .background(BentoTheme.Palette.canvas.ignoresSafeArea())
+=======
+                    .padding(20)
+                }
+                .background(BentoTheme.canvas)
+                .bentoScreenBackground()
+                .tint(BentoTheme.accent)
+>>>>>>> gsd/M002/S04
 =======
                     .padding(20)
                 }
@@ -100,6 +112,7 @@ struct DraftReviewView: View {
     }
 
     private func header(for draft: ContactDraft) -> some View {
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
         BentoCard(tone: headerTone(for: draft), emphasis: true) {
@@ -135,6 +148,8 @@ struct DraftReviewView: View {
                     .accessibilityIdentifier("draftReviewProcessingState")
                     .accessibilityLabel("State: \(draft.processingState.rawValue)")
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
         BentoCard(tone: .accent, prominence: 24) {
@@ -408,6 +423,9 @@ struct DraftReviewView: View {
                             .font(.footnote)
                             .foregroundStyle(BentoTheme.warning)
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -470,6 +488,7 @@ struct DraftReviewView: View {
                     .font(.footnote)
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                     .foregroundStyle(BentoTheme.Palette.inkSecondary)
                     .accessibilityIdentifier("draftMatchNoCandidatesMessage")
             } else {
@@ -504,6 +523,8 @@ struct DraftReviewView: View {
 =======
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
                     .foregroundStyle(BentoTheme.secondaryText)
                     .accessibilityIdentifier("draftMatchNoCandidatesMessage")
             } else {
@@ -518,6 +539,9 @@ struct DraftReviewView: View {
                                         .font(.footnote)
                                         .foregroundStyle(BentoTheme.secondaryText)
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -537,6 +561,7 @@ struct DraftReviewView: View {
                                         .font(.caption)
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                                         .foregroundStyle(BentoTheme.Palette.inkSecondary)
                                         .accessibilityIdentifier("draftMatchAutoMergeMessage_\(index)")
                                 }
@@ -544,6 +569,8 @@ struct DraftReviewView: View {
                         }
                     }
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
                                         .foregroundStyle(BentoTheme.secondaryText)
@@ -575,6 +602,9 @@ struct DraftReviewView: View {
                             .stroke(BentoTheme.toneStroke(candidate.autoMergeEligible ? .accent : .support), lineWidth: 1)
                     )
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -638,6 +668,9 @@ struct DraftReviewView: View {
                 .stroke(matchAttentionColor(draft.matchAttentionState).opacity(0.28), lineWidth: 1)
         )
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -649,7 +682,11 @@ struct DraftReviewView: View {
                 .font(.caption.monospaced())
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                 .foregroundStyle(BentoTheme.Palette.inkSecondary)
+=======
+                .foregroundStyle(BentoTheme.secondaryText)
+>>>>>>> gsd/M002/S04
 =======
                 .foregroundStyle(BentoTheme.secondaryText)
 >>>>>>> gsd/M002/S04
@@ -730,6 +767,9 @@ struct DraftReviewView: View {
                     .font(.footnote)
                     .foregroundStyle(BentoTheme.secondaryText)
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -812,8 +852,12 @@ struct DraftReviewView: View {
         }
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
         .buttonStyle(.bordered)
         .tint(isSelected ? BentoTheme.Palette.evergreen : BentoTheme.Palette.inkSecondary)
+=======
+        .buttonStyle(BentoSecondaryButtonStyle(tone: isSelected ? .accent : .support))
+>>>>>>> gsd/M002/S04
 =======
         .buttonStyle(BentoSecondaryButtonStyle(tone: isSelected ? .accent : .support))
 >>>>>>> gsd/M002/S04

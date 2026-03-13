@@ -8,6 +8,7 @@ struct CaptureHomeView: View {
         ScrollView {
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
             VStack(alignment: .leading, spacing: BentoTheme.Spacing.xLarge) {
                 heroSection
 
@@ -28,6 +29,8 @@ struct CaptureHomeView: View {
             }
             .padding(BentoTheme.Spacing.large)
 =======
+=======
+>>>>>>> gsd/M002/S04
             VStack(alignment: .leading, spacing: 18) {
                 BentoCard(tone: .accent, prominence: 24) {
                     BentoSectionHeader(
@@ -120,6 +123,7 @@ struct CaptureHomeView: View {
                         }
                     }
                 }
+<<<<<<< HEAD
             }
             .padding(20)
 >>>>>>> gsd/M002/S04
@@ -356,7 +360,10 @@ struct CaptureHomeView: View {
                 identifier: "eventBadgeEntryLink"
             ) {
                 ScanImportView(viewModel: viewModel, entryPoint: .eventBadge)
+=======
+>>>>>>> gsd/M002/S04
             }
+            .padding(20)
         }
     }
 
@@ -483,6 +490,9 @@ struct CaptureHomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
     }
 }

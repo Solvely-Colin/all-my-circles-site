@@ -1,6 +1,7 @@
 ---
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 estimated_steps: 5
 estimated_files: 8
 ---
@@ -9,12 +10,17 @@ estimated_files: 8
 =======
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
 estimated_steps: 6
 estimated_files: 6
 ---
 
 # T03: Refresh people/detail and web companion surfaces on the same Bento system
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -24,6 +30,7 @@ estimated_files: 6
 
 ## Description
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 Apply the Bento system to the real M002 mobile flows: capture launcher, draft review, people home, person detail, circles, and sync. The work must improve hierarchy and feel while preserving the persisted trust/diagnostic surfaces and stable accessibility hooks that S02/S03 proof already depends on.
@@ -63,6 +70,8 @@ Apply the Bento system to the real M002 mobile flows: capture launcher, draft re
 - `AllMyCircles/Features/Capture/Views/CaptureHomeView.swift`, `DraftReviewView.swift`, `AllMyCircles/Features/People/Views/PeopleHomeView.swift`, `PersonDetailView.swift`, `CirclesHomeView.swift`, and `AllMyCircles/Features/Sync/Views/SyncStatusView.swift` — refreshed real mobile surfaces using shared Bento composition.
 - `AllMyCirclesUITests/Capture/AdditionalIngestionSourcesUITests.swift` and `AllMyCirclesTests/People/PeopleOrganizationViewModelTests.swift` — still passing and, if needed, lightly tightened for preserved semantics.
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 Carry the same design language into the people/recall/detail flows and the web companion so M002 reads as one assembled product rather than a refreshed capture flow bolted onto older shells.
@@ -110,6 +119,9 @@ Carry the same design language into the people/recall/detail flows and the web c
 - `web-companion/app/(app)/people/page.tsx` — real people workspace surface on the new web system.
 - `web-companion/app/(app)/circles/page.tsx` — real circles workspace surface on the new web system.
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

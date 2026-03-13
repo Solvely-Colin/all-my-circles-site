@@ -4,6 +4,7 @@ parent: M002
 milestone: M002
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 provides:
   - Shared Bento-guided mobile and web refresh across the touched M002 surfaces, plus a truthful milestone-close proof boundary that keeps hosted continuity green while recording the still-open mobile regression and selector caveat.
 requires:
@@ -138,6 +139,8 @@ The slice plan expected milestone-close proof to be fully green. Execution showe
 =======
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
 provides: []
 requires: []
 affects: []
@@ -188,6 +191,9 @@ This file is intentionally incomplete and should be replaced by a real summary.
 ### What assumptions changed
 - The system assumed completion would always write a slice summary; in practice doctor may need to restore missing artifacts.
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

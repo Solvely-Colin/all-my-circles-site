@@ -14,11 +14,19 @@ struct ConfidenceFieldRow: View {
     var body: some View {
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
         VStack(alignment: .leading, spacing: BentoTheme.Spacing.small) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(BentoTheme.Palette.inkPrimary)
+=======
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(BentoTheme.primaryText)
+>>>>>>> gsd/M002/S04
 =======
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
@@ -55,6 +63,9 @@ struct ConfidenceFieldRow: View {
                 .accessibilityIdentifier(accessibilityIdentifier ?? "")
                 .bentoFieldBackground(tone: confidenceTone)
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -64,6 +75,7 @@ struct ConfidenceFieldRow: View {
     @ViewBuilder
     private var confidenceBadge: some View {
         if let confidence {
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
             BentoConfidenceBadge(
@@ -84,6 +96,26 @@ struct ConfidenceFieldRow: View {
             return .medium
         default:
             return .tentative
+=======
+            BentoPill(
+                text: confidence.formatted(.percent.precision(.fractionLength(0))),
+                tone: confidenceTone
+            )
+        } else {
+            BentoPill(text: "Manual", tone: .support)
+        }
+    }
+
+    private var confidenceTone: BentoTone {
+        guard let confidence else { return .support }
+        switch confidence {
+        case 0.85...:
+            return .success
+        case 0.6..<0.85:
+            return .warning
+        default:
+            return .danger
+>>>>>>> gsd/M002/S04
 =======
             BentoPill(
                 text: confidence.formatted(.percent.precision(.fractionLength(0))),

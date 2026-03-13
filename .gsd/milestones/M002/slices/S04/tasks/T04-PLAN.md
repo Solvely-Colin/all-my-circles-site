@@ -1,6 +1,7 @@
 ---
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 estimated_steps: 5
 estimated_files: 8
 ---
@@ -9,12 +10,17 @@ estimated_files: 8
 =======
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M002/S04
 estimated_steps: 6
 estimated_files: 5
 ---
 
 # T04: Retire the proof caveat and close the assembled M002 runtime path
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
@@ -24,6 +30,7 @@ estimated_files: 5
 
 ## Description
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 Bring the web companion up to the same product quality level as the refreshed mobile flows. This task adds the warm Bento shell at the root layout and reworks the people overview, person detail, and circles pages into premium list/detail/status compositions while staying on the existing live/seed continuity seam.
@@ -66,6 +73,8 @@ Bring the web companion up to the same product quality level as the refreshed mo
 - `web-companion/app/(app)/people/page.tsx`, `web-companion/app/(app)/people/[id]/page.tsx`, and `web-companion/app/(app)/circles/page.tsx` — refreshed real companion routes that still sit on the established continuity seam.
 - `web-companion/src/__tests__/people-sync-continuity.contract.tsx` and `web-companion/src/__tests__/people-live-continuity.integration.tsx` — passing after the route refresh, with any necessary low-cost semantic assertions updated.
 =======
+=======
+>>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04
 Finish the final M002 slice by making the assembled proof path truthful. This task closes the remaining relaunch/selector caveat, verifies the full mobile/web continuity path on the refreshed surfaces, and leaves one milestone-close command that future agents can trust.
@@ -111,6 +120,9 @@ Finish the final M002 slice by making the assembled proof path truthful. This ta
 - `AllMyCirclesUITests/People/ContextualRecallUITests.swift` — final assembled recall/detail proof surface.
 - `AllMyCirclesUITests/Sync/AccountSyncStatusUITests.swift` — final assembled sync attention proof surface.
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> gsd/M002/S04
+=======
 >>>>>>> gsd/M002/S04
 =======
 >>>>>>> gsd/M002/S04

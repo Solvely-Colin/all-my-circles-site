@@ -5,21 +5,11 @@ struct PersonDetailView: View {
     var organizationViewModel: PeopleOrganizationViewModel?
 
     var body: some View {
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> gsd/M003/S01
         ZStack {
             BentoTheme.canvas.ignoresSafeArea()
 
             List {
-<<<<<<< HEAD
-=======
-        List {
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M003/S01
-            Section {
+                Section {
                 BentoCard(tone: .accent, prominence: 22) {
                     BentoSectionHeader(
                         eyebrow: "Relationship memory",
@@ -47,15 +37,7 @@ struct PersonDetailView: View {
                         identifier: "personDetailCircleMembershipsValue"
                     )
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-                    if organizationViewModel != nil, !detail.membershipOptions.isEmpty {
-=======
                     if let organizationViewModel, !detail.membershipOptions.isEmpty {
->>>>>>> gsd/M002/S04
-=======
-                    if let organizationViewModel, !detail.membershipOptions.isEmpty {
->>>>>>> gsd/M003/S01
                         ForEach(detail.membershipOptions) { option in
                             Toggle(isOn: membershipBinding(for: option)) {
                                 Text([option.emoji, option.name].filter { !$0.isEmpty }.joined(separator: " "))
@@ -156,20 +138,10 @@ struct PersonDetailView: View {
                     }
                 }
             }
-        }
-<<<<<<< HEAD
-<<<<<<< HEAD
+            }
             .scrollContentBackground(.hidden)
             .background(Color.clear)
         }
-=======
-        .scrollContentBackground(.hidden)
->>>>>>> gsd/M002/S04
-=======
-            .scrollContentBackground(.hidden)
-            .background(Color.clear)
-        }
->>>>>>> gsd/M003/S01
         .background(BentoTheme.canvas)
         .bentoScreenBackground()
         .tint(BentoTheme.accent)

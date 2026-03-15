@@ -222,3 +222,93 @@ union all
 select 'source_capture'::text, id, user_id, last_failure_phase, last_failure_code, last_failure_summary, retry_count, last_attempted_at
 from source_captures
 where last_failure_code is not null;
+
+alter table if exists contacts
+  add column if not exists circle_memberships jsonb not null default '[]'::jsonb;
+
+alter table if exists contacts
+  add column if not exists encounter_context jsonb not null default '[]'::jsonb;
+
+alter table if exists contacts
+  add column if not exists source_capture_references jsonb not null default '[]'::jsonb;
+
+create or replace view workspace_contact_projection as
+select
+  c.user_id,
+  c.id as contact_id,
+  c.full_name as display_name,
+  c.organization_name,
+  c.role_title,
+  c.notes,
+  c.interest_tags,
+  coalesce(c.circle_memberships, '[]'::jsonb) as circle_memberships,
+  coalesce(c.encounter_context, '[]'::jsonb) as encounter_context,
+  coalesce(c.source_capture_references, '[]'::jsonb) as source_capture_references,
+  (
+    select max(nullif(entry->>'occurred_at', '')::timestamptz)
+    from jsonb_array_elements(coalesce(c.encounter_context, '[]'::jsonb)) entry
+    where nullif(entry->>'occurred_at', '') is not null
+  ) as last_encounter_at,
+  (
+    select coalesce(nullif(entry->>'event_name', ''), nullif(entry->>'linked_event_name', ''))
+    from jsonb_array_elements(coalesce(c.encounter_context, '[]'::jsonb)) entry
+    order by nullif(entry->>'occurred_at', '')::timestamptz desc nulls last, coalesce(entry->>'event_name', entry->>'linked_event_name') asc
+    limit 1
+  ) as last_event_name,
+  (
+    select nullif(entry->>'location_name', '')
+    from jsonb_array_elements(coalesce(c.encounter_context, '[]'::jsonb)) entry
+    order by nullif(entry->>'occurred_at', '')::timestamptz desc nulls last, entry->>'location_name' asc
+    limit 1
+  ) as last_location_name,
+  trim(both ' ' from concat_ws(
+    ' ',
+    c.full_name,
+    c.organization_name,
+    c.role_title,
+    c.notes,
+    (
+      select string_agg(coalesce(nullif(entry->>'circle_name', ''), ''), ' ')
+      from jsonb_array_elements(coalesce(c.circle_memberships, '[]'::jsonb)) entry
+    ),
+    (
+      select string_agg(coalesce(nullif(entry->>'event_name', ''), nullif(entry->>'linked_event_name', ''), ''), ' ')
+      from jsonb_array_elements(coalesce(c.encounter_context, '[]'::jsonb)) entry
+    ),
+    (
+      select string_agg(coalesce(nullif(entry->>'location_name', ''), ''), ' ')
+      from jsonb_array_elements(coalesce(c.encounter_context, '[]'::jsonb)) entry
+    ),
+    (
+      select string_agg(coalesce(nullif(entry->>'original_filename', ''), ''), ' ')
+      from jsonb_array_elements(coalesce(c.source_capture_references, '[]'::jsonb)) entry
+    )
+  )) as workspace_search_document,
+  c.remote_record_id,
+  c.sync_state,
+  c.pending_asset_count,
+  c.last_attempted_at,
+  c.last_synced_at,
+  c.retry_count,
+  c.last_failure_phase,
+  c.last_failure_code,
+  c.last_failure_summary,
+  c.created_at,
+  c.updated_at
+from contacts c;
+
+create or replace view workspace_contact_timeline_projection as
+select
+  c.user_id,
+  c.id as contact_id,
+  nullif(entry->>'encounter_id', '')::uuid as encounter_id,
+  nullif(entry->>'event_id', '')::uuid as event_id,
+  coalesce(nullif(entry->>'event_name', ''), nullif(entry->>'linked_event_name', ''), '') as event_name,
+  nullif(entry->>'linked_event_name', '') as linked_event_name,
+  coalesce(entry->>'location_name', '') as location_name,
+  coalesce(entry->>'notes', '') as notes,
+  nullif(entry->>'occurred_at', '')::timestamptz as occurred_at,
+  coalesce(entry->'interest_tags', '[]'::jsonb) as interest_tags,
+  coalesce(c.source_capture_references, '[]'::jsonb) as source_capture_references
+from contacts c
+cross join lateral jsonb_array_elements(coalesce(c.encounter_context, '[]'::jsonb)) entry;

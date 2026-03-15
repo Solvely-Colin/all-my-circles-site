@@ -25,10 +25,6 @@ struct PeopleHomeView: View {
                 .accessibilityIdentifier("peopleRecallHeroCard")
             }
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> gsd/M003/S01
             Section {
                 EntitlementStatusView(
                     viewModel: entitlementStatusViewModel,
@@ -36,15 +32,10 @@ struct PeopleHomeView: View {
                     showsDetailsCard: false,
                     showsBlockedCreateCard: false
                 )
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
 
-<<<<<<< HEAD
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M003/S01
             if let draft = viewModel.currentDraft {
                 recoverySection(draft)
             }

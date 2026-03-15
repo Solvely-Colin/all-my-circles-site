@@ -26,6 +26,68 @@ export type LivePeopleDataErrorCode =
   | 'sync.live.invalid_payload'
   | 'sync.live.continuity_unavailable'
 
+type LiveWorkspaceRow = {
+  id: string
+  name: string
+  displayName: string
+  organizationName: string
+  sortValue?: string | null
+}
+
+type LiveWorkspaceQuerySummary = {
+  query: string
+  appliedFilters: {
+    circleIds: string[]
+    eventIds: string[]
+  }
+  sort: string
+  page: number
+  pageSize: number
+  totalCount: number
+  selectedPersonId: string | null
+}
+
+type LiveWorkspacePagination = {
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}
+
+type LiveWorkspaceEmptyState = {
+  reasonCode: string
+  summary: string
+  appliedFilters: {
+    circleIds: string[]
+    eventIds: string[]
+  }
+}
+
+type LiveWorkspaceContinuity = {
+  sourceCaptures: Array<{
+    id: string
+    originalFilename: string
+    kind?: string
+    remoteAssetID?: string
+  }>
+}
+
+type LiveWorkspaceSnapshot = {
+  rows: LiveWorkspaceRow[]
+  querySummary: LiveWorkspaceQuerySummary
+  pagination: LiveWorkspacePagination
+  emptyState: LiveWorkspaceEmptyState | null
+  selectedPersonId: string | null
+  selectedPersonTimeline: PersonDetail['timeline']
+  selectedPersonContinuity: LiveWorkspaceContinuity
+}
+
+type LiveCompanionSnapshot = CompanionSnapshot & {
+  workspace: LiveWorkspaceSnapshot
+}
+
 export class LivePeopleDataError extends Error {
   code: LivePeopleDataErrorCode
   status: number
@@ -54,7 +116,7 @@ function getConfiguredEndpoint() {
   return process.env.AMC_WEB_CONTINUITY_URL?.trim() ?? ''
 }
 
-function validateSnapshotShape(snapshot: CompanionSnapshot): CompanionSnapshot {
+function validateSnapshotShape(snapshot: CompanionSnapshot): LiveCompanionSnapshot {
   if (!snapshot?.session?.userId || !Array.isArray(snapshot.recentPeople) || !snapshot.peopleById || !snapshot.syncPanel) {
     throw new LivePeopleDataError({
       code: 'sync.live.invalid_payload',
@@ -63,9 +125,161 @@ function validateSnapshotShape(snapshot: CompanionSnapshot): CompanionSnapshot {
     })
   }
 
+  const workspaceInput = (snapshot as CompanionSnapshot & { workspace?: unknown }).workspace
+  if (workspaceInput == null) {
+    throw new LivePeopleDataError({
+      code: 'sync.live.invalid_payload',
+      status: 502,
+      message: 'Live continuity payload was missing the all-contacts workspace projection.'
+    })
+  }
+
   return {
     ...snapshot,
-    entitlement: normalizeEntitlementSnapshot(snapshot.entitlement)
+    entitlement: normalizeEntitlementSnapshot(snapshot.entitlement),
+    workspace: normalizeWorkspaceSnapshot(workspaceInput, snapshot.peopleById)
+  }
+}
+
+function normalizeWorkspaceSnapshot(value: unknown, peopleById: Record<string, PersonDetail>): LiveWorkspaceSnapshot {
+  const record = requireRecord(value, 'all-contacts workspace')
+  const rows = requireArray(record.rows, 'workspace.rows').map((entry, index) => normalizeWorkspaceRow(entry, index))
+  const querySummary = record.querySummary == null
+    ? deriveDefaultWorkspaceQuerySummary(rows, requireNullableText(record.selectedPersonId, 'workspace.selectedPersonId'))
+    : normalizeWorkspaceQuerySummary(record.querySummary)
+  const pagination = record.pagination == null
+    ? derivePagination(querySummary)
+    : normalizeWorkspacePagination(record.pagination)
+  const emptyState = record.emptyState == null ? null : normalizeWorkspaceEmptyState(record.emptyState)
+  const selectedPersonId = requireNullableText(record.selectedPersonId ?? querySummary.selectedPersonId, 'workspace.selectedPersonId')
+  const selectedPersonDetail = selectedPersonId ? peopleById[selectedPersonId] : undefined
+
+  return {
+    rows,
+    querySummary,
+    pagination,
+    emptyState,
+    selectedPersonId,
+    selectedPersonTimeline: record.selectedPersonTimeline == null
+      ? (selectedPersonDetail?.timeline ?? [])
+      : normalizeTimeline(record.selectedPersonTimeline, 'workspace.selectedPersonTimeline'),
+    selectedPersonContinuity: record.selectedPersonContinuity == null
+      ? { sourceCaptures: (selectedPersonDetail?.sourceCaptures ?? []).map(normalizeSourceCaptureSummary) }
+      : normalizeSelectedPersonContinuity(record.selectedPersonContinuity)
+  }
+}
+
+function normalizeWorkspaceRow(value: unknown, index: number): LiveWorkspaceRow {
+  const record = requireRecord(value, `workspace.rows[${index}]`)
+  const displayName = requireText(record.displayName ?? record.name, `workspace.rows[${index}].displayName`)
+  return {
+    id: requireText(record.id, `workspace.rows[${index}].id`),
+    name: displayName,
+    displayName,
+    organizationName: requireText(record.organizationName ?? '', `workspace.rows[${index}].organizationName`),
+    sortValue: requireNullableText(record.sortValue, `workspace.rows[${index}].sortValue`)
+  }
+}
+
+function deriveDefaultWorkspaceQuerySummary(rows: LiveWorkspaceRow[], selectedPersonId: string | null): LiveWorkspaceQuerySummary {
+  return {
+    query: '',
+    appliedFilters: {
+      circleIds: [],
+      eventIds: []
+    },
+    sort: 'lastEncounterDesc',
+    page: 1,
+    pageSize: rows.length,
+    totalCount: rows.length,
+    selectedPersonId
+  }
+}
+
+function normalizeWorkspaceQuerySummary(value: unknown): LiveWorkspaceQuerySummary {
+  const record = requireRecord(value, 'workspace.querySummary')
+  return {
+    query: requireText(record.query ?? '', 'workspace.querySummary.query'),
+    appliedFilters: normalizeAppliedFilters(record.appliedFilters),
+    sort: requireText(record.sort, 'workspace.querySummary.sort'),
+    page: requireNumber(record.page, 'workspace.querySummary.page'),
+    pageSize: requireNumber(record.pageSize, 'workspace.querySummary.pageSize'),
+    totalCount: requireNumber(record.totalCount, 'workspace.querySummary.totalCount'),
+    selectedPersonId: requireNullableText(record.selectedPersonId, 'workspace.querySummary.selectedPersonId')
+  }
+}
+
+function normalizeWorkspacePagination(value: unknown): LiveWorkspacePagination {
+  const record = requireRecord(value, 'workspace.pagination')
+  return {
+    page: requireNumber(record.page, 'workspace.pagination.page'),
+    pageSize: requireNumber(record.pageSize, 'workspace.pagination.pageSize'),
+    totalCount: requireNumber(record.totalCount, 'workspace.pagination.totalCount'),
+    totalPages: requireNumber(record.totalPages, 'workspace.pagination.totalPages'),
+    hasPreviousPage: requireBoolean(record.hasPreviousPage, 'workspace.pagination.hasPreviousPage'),
+    hasNextPage: requireBoolean(record.hasNextPage, 'workspace.pagination.hasNextPage')
+  }
+}
+
+function normalizeWorkspaceEmptyState(value: unknown): LiveWorkspaceEmptyState {
+  const record = requireRecord(value, 'workspace.emptyState')
+  return {
+    reasonCode: requireText(record.reasonCode, 'workspace.emptyState.reasonCode'),
+    summary: requireText(record.summary, 'workspace.emptyState.summary'),
+    appliedFilters: normalizeAppliedFilters(record.appliedFilters)
+  }
+}
+
+function normalizeAppliedFilters(value: unknown) {
+  const record = requireRecord(value ?? {}, 'workspace.appliedFilters')
+  return {
+    circleIds: requireStringArray(record.circleIds ?? [], 'workspace.appliedFilters.circleIds'),
+    eventIds: requireStringArray(record.eventIds ?? [], 'workspace.appliedFilters.eventIds')
+  }
+}
+
+function derivePagination(querySummary: LiveWorkspaceQuerySummary): LiveWorkspacePagination {
+  const totalPages = querySummary.totalCount === 0 ? 0 : Math.ceil(querySummary.totalCount / Math.max(querySummary.pageSize, 1))
+  return {
+    page: querySummary.page,
+    pageSize: querySummary.pageSize,
+    totalCount: querySummary.totalCount,
+    totalPages,
+    hasPreviousPage: querySummary.page > 1,
+    hasNextPage: totalPages > 0 && querySummary.page < totalPages
+  }
+}
+
+function normalizeTimeline(value: unknown, field: string): PersonDetail['timeline'] {
+  return requireArray(value, field).map((entry, index) => {
+    const record = requireRecord(entry, `${field}[${index}]`)
+    return {
+      id: requireText(record.id, `${field}[${index}].id`),
+      eventName: requireText(record.eventName ?? '', `${field}[${index}].eventName`),
+      locationName: requireText(record.locationName ?? '', `${field}[${index}].locationName`),
+      notes: requireText(record.notes ?? '', `${field}[${index}].notes`),
+      occurredAt: requireText(record.occurredAt ?? '', `${field}[${index}].occurredAt`),
+      linkedEventName: requireNullableText(record.linkedEventName, `${field}[${index}].linkedEventName`) ?? undefined,
+      sourceLabel: requireNullableText(record.sourceLabel, `${field}[${index}].sourceLabel`) ?? undefined
+    }
+  })
+}
+
+function normalizeSelectedPersonContinuity(value: unknown): LiveWorkspaceContinuity {
+  const record = requireRecord(value, 'workspace.selectedPersonContinuity')
+  return {
+    sourceCaptures: requireArray(record.sourceCaptures ?? [], 'workspace.selectedPersonContinuity.sourceCaptures')
+      .map((entry, index) => normalizeSourceCaptureSummary(entry, index))
+  }
+}
+
+function normalizeSourceCaptureSummary(value: unknown, index = 0) {
+  const record = requireRecord(value, `sourceCapture[${index}]`)
+  return {
+    id: requireText(record.id, `sourceCapture[${index}].id`),
+    originalFilename: requireText(record.originalFilename, `sourceCapture[${index}].originalFilename`),
+    kind: requireNullableText(record.kind, `sourceCapture[${index}].kind`) ?? undefined,
+    remoteAssetID: requireNullableText(record.remoteAssetID, `sourceCapture[${index}].remoteAssetID`) ?? undefined
   }
 }
 
@@ -93,7 +307,7 @@ function normalizeSource(value: unknown): EntitlementSource {
   if (value === 'backendAuthenticated' || value === 'backend_authenticated') {
     return 'backendAuthenticated'
   }
-  throw invalidPayload('entitlement.source must be a supported provider-neutral source.')
+  throw invalidEntitlementPayload('entitlement.source must be a supported provider-neutral source.')
 }
 
 function normalizeContactUsage(value: unknown) {
@@ -117,8 +331,8 @@ function normalizeFeatureGates(value: unknown): EntitlementFeatureGates {
 function normalizeRefresh(value: unknown): EntitlementRefreshMetadata {
   const record = requireRecord(value, 'entitlement.refresh')
   return {
-    fetchedAt: requireString(record.fetchedAt, 'entitlement.refresh.fetchedAt'),
-    lastSuccessfulAt: requireNullableString(record.lastSuccessfulAt, 'entitlement.refresh.lastSuccessfulAt'),
+    fetchedAt: requireText(record.fetchedAt, 'entitlement.refresh.fetchedAt'),
+    lastSuccessfulAt: requireNullableText(record.lastSuccessfulAt, 'entitlement.refresh.lastSuccessfulAt'),
     staleAfterSeconds: requireNumber(record.staleAfterSeconds, 'entitlement.refresh.staleAfterSeconds'),
     isStale: requireBoolean(record.isStale, 'entitlement.refresh.isStale')
   }
@@ -128,7 +342,7 @@ function normalizeAttention(value: unknown, refresh: EntitlementRefreshMetadata)
   const record = requireRecord(value, 'entitlement.attention')
   const state = requireEnum<'ok' | 'needsAttention'>(record.state, ['ok', 'needsAttention'], 'entitlement.attention.state')
   const code = normalizeAttentionCode(record.code)
-  const summary = requireNullableString(record.summary, 'entitlement.attention.summary')
+  const summary = requireNullableText(record.summary, 'entitlement.attention.summary')
 
   if (refresh.isStale && code == null) {
     return {
@@ -164,18 +378,29 @@ function requireRecord(value: unknown, field: string): Record<string, unknown> {
   throw invalidPayload(`${field} was missing or not an object.`)
 }
 
-function requireString(value: unknown, field: string): string {
-  if (typeof value === 'string' && value.trim().length > 0) {
+function requireArray(value: unknown, field: string): unknown[] {
+  if (Array.isArray(value)) {
     return value
   }
-  throw invalidPayload(`${field} must be a non-empty string.`)
+  throw invalidPayload(`${field} must be an array.`)
 }
 
-function requireNullableString(value: unknown, field: string): string | null {
+function requireText(value: unknown, field: string): string {
+  if (typeof value === 'string') {
+    return value
+  }
+  throw invalidPayload(`${field} must be a string.`)
+}
+
+function requireNullableText(value: unknown, field: string): string | null {
   if (value == null) {
     return null
   }
-  return requireString(value, field)
+  return requireText(value, field)
+}
+
+function requireStringArray(value: unknown, field: string): string[] {
+  return requireArray(value, field).map((entry, index) => requireText(entry, `${field}[${index}]`))
 }
 
 function requireNumber(value: unknown, field: string): number {
@@ -206,12 +431,35 @@ function requireEnum<T extends string>(value: unknown, allowed: readonly T[], fi
   throw invalidPayload(`${field} must be one of ${allowed.join(', ')}.`)
 }
 
-function invalidPayload(message: string) {
+function invalidEntitlementPayload(message: string) {
   return new LivePeopleDataError({
     code: 'sync.live.invalid_payload',
     status: 502,
     message: `Live continuity entitlement payload is invalid: ${message}`
   })
+}
+
+function invalidPayload(message: string) {
+  return new LivePeopleDataError({
+    code: 'sync.live.invalid_payload',
+    status: 502,
+    message: `Live continuity payload is invalid: ${message}`
+  })
+}
+
+function resolveContinuityAuth(session: WebSession) {
+  const continuityUserId = session.continuityUserId?.trim() ?? ''
+  const continuityBearerToken = session.continuityBearerToken?.trim() ?? ''
+
+  if (!continuityUserId || !continuityBearerToken) {
+    throw new LivePeopleDataError({
+      code: 'sync.live.auth_missing',
+      status: 401,
+      message: 'Live continuity reads require continuity session credentials.'
+    })
+  }
+
+  return { continuityUserId, continuityBearerToken }
 }
 
 async function fetchSnapshotFromHttp(input: { session: WebSession }) {
@@ -224,13 +472,15 @@ async function fetchSnapshotFromHttp(input: { session: WebSession }) {
     })
   }
 
+  const { continuityUserId, continuityBearerToken } = resolveContinuityAuth(input.session)
+
   let response: Response
   try {
     response = await fetch(endpoint, {
       headers: {
         accept: 'application/json',
-        authorization: `Bearer ${input.session.userId}`,
-        'x-amc-user-id': input.session.userId,
+        authorization: `Bearer ${continuityBearerToken}`,
+        'x-amc-user-id': continuityUserId,
         'x-amc-session-email': input.session.email
       },
       cache: 'no-store'
@@ -283,6 +533,8 @@ export async function getLiveCompanionSnapshot(input: { session: WebSession }) {
     })
   }
 
+  resolveContinuityAuth(input.session)
+
   if (runtime.fetchSnapshot) {
     try {
       return validateSnapshotShape(await runtime.fetchSnapshot(input))
@@ -303,20 +555,17 @@ export async function getLiveCompanionSnapshot(input: { session: WebSession }) {
   return fetchSnapshotFromHttp(input)
 }
 
-export function searchLivePeople(snapshot: CompanionSnapshot, query: string): SearchResult[] {
-  const normalized = query.trim().toLowerCase()
-  if (!normalized) {
-    return []
+function containsPositiveMatch(value: string, normalized: string) {
+  const haystack = value.toLowerCase()
+  if (!haystack.includes(normalized)) {
+    return false
   }
 
-  return snapshot.recentPeople
-    .map((person): SearchResult => ({
-      id: person.id,
-      name: person.name,
-      organizationName: person.organizationName,
-      matchReasons: deriveMatchReasons(snapshot.peopleById[person.id], normalized)
-    }))
-    .filter((person) => person.matchReasons.length > 0)
+  return [
+    `no ${normalized}`,
+    `not ${normalized}`,
+    `without ${normalized}`
+  ].every((negatedPhrase) => haystack.includes(negatedPhrase) === false)
 }
 
 function deriveMatchReasons(detail: PersonDetail | undefined, normalized: string) {
@@ -325,17 +574,37 @@ function deriveMatchReasons(detail: PersonDetail | undefined, normalized: string
   }
 
   const reasons = new Set<string>()
-  const record = [detail.name, detail.organizationName, detail.notes, ...detail.circleNames]
-  if (record.some((value) => value.toLowerCase().includes(normalized))) {
+  const profileFields = [detail.name, detail.organizationName, ...detail.circleNames]
+  if (profileFields.some((value) => value.toLowerCase().includes(normalized)) || containsPositiveMatch(detail.notes, normalized)) {
     reasons.add('Profile')
   }
-  if (detail.timeline.some((entry) => entry.eventName.toLowerCase().includes(normalized) || entry.notes.toLowerCase().includes(normalized))) {
+  if (detail.timeline.some((entry) => entry.eventName.toLowerCase().includes(normalized) || containsPositiveMatch(entry.notes, normalized))) {
     reasons.add('Event')
   }
   if (detail.circleNames.some((circle) => circle.toLowerCase().includes(normalized))) {
     reasons.add('Circle')
   }
   return [...reasons]
+}
+
+function workspaceRowsForSearch(snapshot: CompanionSnapshot): LiveWorkspaceRow[] {
+  return ((snapshot as CompanionSnapshot & { workspace?: LiveWorkspaceSnapshot }).workspace?.rows ?? [])
+}
+
+export function searchLivePeople(snapshot: CompanionSnapshot, query: string): SearchResult[] {
+  const normalized = query.trim().toLowerCase()
+  if (!normalized) {
+    return []
+  }
+
+  return workspaceRowsForSearch(snapshot)
+    .map((row): SearchResult => ({
+      id: row.id,
+      name: row.name,
+      organizationName: row.organizationName,
+      matchReasons: deriveMatchReasons(snapshot.peopleById[row.id], normalized)
+    }))
+    .filter((person) => person.matchReasons.length > 0)
 }
 
 export function buildPeopleSnapshot(input: {

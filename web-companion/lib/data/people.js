@@ -211,24 +211,241 @@ function buildBlockedCreateState(snapshot) {
   }
 }
 
-function searchSnapshot(snapshot, query, liveRuntime) {
+function normalizeWorkspaceList(value) {
+  if (Array.isArray(value)) {
+    return value.map((entry) => entry.trim()).filter(Boolean)
+  }
+  if (typeof value === 'string') {
+    return value.split(',').map((entry) => entry.trim()).filter(Boolean)
+  }
+  return []
+}
+
+function normalizeWorkspaceSort(value) {
+  return value === 'nameAsc' ? 'nameAsc' : 'lastEncounterDesc'
+}
+
+function normalizeWorkspaceNumber(value, fallback) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return Math.max(Math.trunc(value), 1)
+  }
+  if (typeof value === 'string' && value.trim()) {
+    const parsed = Number.parseInt(value, 10)
+    if (Number.isFinite(parsed)) {
+      return Math.max(parsed, 1)
+    }
+  }
+  return fallback
+}
+
+function buildLastEncounterSummary(detail) {
+  const latestEncounter = detail.timeline[0]
+  return [latestEncounter?.eventName, latestEncounter?.locationName]
+    .map((value) => value?.trim() ?? '')
+    .filter(Boolean)
+    .join(' • ')
+}
+
+function containsPositiveWorkspaceMatch(value, normalizedQuery) {
+  const normalizedValue = value.toLowerCase()
+  if (!normalizedValue.includes(normalizedQuery)) {
+    return false
+  }
+
+  return [
+    `no ${normalizedQuery}`,
+    `not ${normalizedQuery}`,
+    `without ${normalizedQuery}`
+  ].every((negatedPhrase) => normalizedValue.includes(negatedPhrase) === false)
+}
+
+function deriveWorkspaceMatchReasons(detail, normalizedQuery) {
+  if (!detail || !normalizedQuery) {
+    return []
+  }
+
+  const reasons = new Set()
+  const profileFields = [detail.name, detail.organizationName, detail.roleTitle, ...detail.circleNames]
+  if (profileFields.some((value) => value.toLowerCase().includes(normalizedQuery)) || containsPositiveWorkspaceMatch(detail.notes, normalizedQuery)) {
+    reasons.add('Profile')
+  }
+  if (detail.timeline.some((entry) => {
+    return [entry.eventName, entry.linkedEventName ?? '', entry.locationName].some((value) => value.toLowerCase().includes(normalizedQuery)) ||
+      containsPositiveWorkspaceMatch(entry.notes, normalizedQuery)
+  })) {
+    reasons.add('Event')
+  }
+  if (detail.circleNames.some((circle) => circle.toLowerCase().includes(normalizedQuery))) {
+    reasons.add('Circle')
+  }
+
+  return [...reasons]
+}
+
+function buildWorkspaceRow(detail, normalizedQuery) {
+  const matchReasons = deriveWorkspaceMatchReasons(detail, normalizedQuery)
+  const matchedTerms = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : []
+
+  return {
+    id: detail.id,
+    name: detail.name,
+    displayName: detail.name,
+    organizationName: detail.organizationName,
+    circleNames: detail.circleNames,
+    lastEncounterSummary: buildLastEncounterSummary(detail),
+    matchReasons,
+    matchedTerms,
+    sortValue: detail.timeline[0]?.occurredAt ?? null
+  }
+}
+
+function matchesWorkspaceFilters(detail, appliedFilters) {
+  const matchesCircles = appliedFilters.circleIds.every((circleId) => detail.circleNames.some((circleName) => {
+    return circleName.toLowerCase() === circleId.toLowerCase() || circleName.toLowerCase().includes(circleId.toLowerCase())
+  }))
+  const matchesEvents = appliedFilters.eventIds.every((eventId) => detail.timeline.some((entry) => {
+    return [entry.id, entry.eventName, entry.linkedEventName ?? '']
+      .some((value) => value.toLowerCase() === eventId.toLowerCase() || value.toLowerCase().includes(eventId.toLowerCase()))
+  }))
+
+  return matchesCircles && matchesEvents
+}
+
+function parseWorkspaceSortValue(value) {
+  if (!value) {
+    return Number.NEGATIVE_INFINITY
+  }
+  const parsed = Date.parse(value)
+  return Number.isFinite(parsed) ? parsed : Number.NEGATIVE_INFINITY
+}
+
+function sortWorkspaceRows(rows, sort) {
+  if (sort === 'nameAsc') {
+    return [...rows].sort((left, right) => {
+      const nameCompare = left.displayName.localeCompare(right.displayName, undefined, { sensitivity: 'base' })
+      if (nameCompare !== 0) {
+        return nameCompare
+      }
+      return left.id.localeCompare(right.id)
+    })
+  }
+
+  return [...rows].sort((left, right) => {
+    const sortDelta = parseWorkspaceSortValue(right.sortValue) - parseWorkspaceSortValue(left.sortValue)
+    if (sortDelta !== 0) {
+      return sortDelta
+    }
+    const nameCompare = left.displayName.localeCompare(right.displayName, undefined, { sensitivity: 'base' })
+    if (nameCompare !== 0) {
+      return nameCompare
+    }
+    return left.id.localeCompare(right.id)
+  })
+}
+
+function buildWorkspacePagination(querySummary) {
+  const totalPages = querySummary.totalCount === 0
+    ? 0
+    : Math.ceil(querySummary.totalCount / Math.max(querySummary.pageSize, 1))
+
+  return {
+    page: querySummary.page,
+    pageSize: querySummary.pageSize,
+    totalCount: querySummary.totalCount,
+    totalPages,
+    hasPreviousPage: querySummary.page > 1,
+    hasNextPage: totalPages > 0 && querySummary.page < totalPages
+  }
+}
+
+function normalizeWorkspaceSourceCaptures(sourceCaptures = []) {
+  return sourceCaptures.map((capture) => ({
+    id: capture.id,
+    originalFilename: capture.originalFilename,
+    kind: capture.kind,
+    remoteAssetID: capture.remoteAssetID
+  }))
+}
+
+function buildSeedWorkspaceProjection(input) {
+  const query = input.query?.trim() ?? ''
+  const normalizedQuery = query.toLowerCase()
+  const appliedFilters = {
+    circleIds: normalizeWorkspaceList(input.circle),
+    eventIds: normalizeWorkspaceList(input.event)
+  }
+  const sort = normalizeWorkspaceSort(input.sort)
+  const page = normalizeWorkspaceNumber(input.page, 1)
+  const pageSize = normalizeWorkspaceNumber(input.pageSize, 20)
+
+  const allRows = Object.values(input.snapshot.peopleById)
+    .map((detail) => buildWorkspaceRow(detail, normalizedQuery))
+    .filter((row) => {
+      const detail = input.snapshot.peopleById[row.id]
+      if (!matchesWorkspaceFilters(detail, appliedFilters)) {
+        return false
+      }
+      if (!normalizedQuery) {
+        return true
+      }
+      return row.matchReasons.length > 0
+    })
+
+  const sortedRows = sortWorkspaceRows(allRows, sort)
+  const totalCount = sortedRows.length
+  const querySummary = {
+    query,
+    appliedFilters,
+    sort,
+    page,
+    pageSize,
+    totalCount,
+    selectedPersonId: input.selected && input.snapshot.peopleById[input.selected] && sortedRows.some((row) => row.id === input.selected)
+      ? input.selected
+      : null
+  }
+  const pagination = buildWorkspacePagination(querySummary)
+  const start = Math.max((page - 1) * pageSize, 0)
+  const rows = sortedRows.slice(start, start + pageSize)
+  const selectedPerson = querySummary.selectedPersonId ? input.snapshot.peopleById[querySummary.selectedPersonId] : undefined
+
+  return {
+    rows,
+    querySummary,
+    pagination,
+    emptyState: totalCount === 0
+      ? {
+          reasonCode: 'workspace.query.no_matches',
+          summary: 'No contacts matched the current all-contacts workspace filters.',
+          appliedFilters
+        }
+      : null,
+    selectedPersonId: querySummary.selectedPersonId,
+    selectedPersonTimeline: selectedPerson?.timeline ?? [],
+    selectedPersonContinuity: {
+      sourceCaptures: normalizeWorkspaceSourceCaptures(selectedPerson?.sourceCaptures)
+    }
+  }
+}
+
+function resolveWorkspaceProjection(input) {
+  return input.snapshot.workspace ?? buildSeedWorkspaceProjection(input)
+}
+
+function searchSnapshot(snapshot, workspace, query, liveRuntime) {
   const normalized = query.trim().toLowerCase()
   if (!normalized) return []
-  if (liveRuntime) {
+  if (liveRuntime && snapshot.workspace) {
     return searchLivePeople(snapshot, query)
   }
-  return snapshot.searchResults.filter((person) => {
-    const detail = snapshot.peopleById[person.id]
-    const haystack = [
-      person.name,
-      person.organizationName,
-      ...person.matchReasons,
-      ...(detail?.circleNames ?? []),
-      ...((detail?.timeline ?? []).map((entry) => entry.eventName)),
-      detail?.notes ?? ''
-    ]
-    return haystack.some((value) => value.toLowerCase().includes(normalized))
-  })
+  return workspace.rows
+    .filter((row) => row.matchReasons.length > 0)
+    .map((row) => ({
+      id: row.id,
+      name: row.displayName,
+      organizationName: row.organizationName,
+      matchReasons: row.matchReasons
+    }))
 }
 
 export async function getCompanionSnapshot(input) {
@@ -249,12 +466,30 @@ export async function getCompanionSnapshotForSeed(input) {
 export async function getCompanionWorkspaceData(input) {
   const snapshot = await getCompanionSnapshot(input)
   const featureGates = getEntitlementFeatureStatuses(snapshot.entitlement)
+  const liveRuntime = shouldUseLiveRuntime(input.seed)
+  const workspaceProjection = resolveWorkspaceProjection({
+    snapshot,
+    query: input.query,
+    circle: input.circle,
+    event: input.event,
+    sort: input.sort,
+    page: input.page,
+    pageSize: input.pageSize,
+    selected: input.selected
+  })
 
   return {
     snapshot,
     recentPeople: snapshot.recentPeople,
     circles: snapshot.circles,
-    searchResults: searchSnapshot(snapshot, input.query ?? '', shouldUseLiveRuntime(input.seed)),
+    searchResults: searchSnapshot(snapshot, workspaceProjection, input.query ?? '', liveRuntime),
+    workspaceRows: workspaceProjection.rows,
+    querySummary: workspaceProjection.querySummary,
+    pagination: workspaceProjection.pagination,
+    emptyState: workspaceProjection.emptyState,
+    selectedPersonId: workspaceProjection.selectedPersonId,
+    selectedPersonTimeline: workspaceProjection.selectedPersonTimeline,
+    selectedPersonContinuity: workspaceProjection.selectedPersonContinuity,
     syncPanel: snapshot.syncPanel,
     entitlement: snapshot.entitlement,
     planPanel: buildEntitlementPlanPanel(snapshot.entitlement, featureGates),
@@ -284,6 +519,5 @@ export async function getPersonDetail(input) {
   return person
 }
 export async function searchPeople(input) {
-  const snapshot = await getCompanionSnapshot(input)
-  return searchSnapshot(snapshot, input.query, shouldUseLiveRuntime(input.seed))
+  return (await getCompanionWorkspaceData(input)).searchResults
 }

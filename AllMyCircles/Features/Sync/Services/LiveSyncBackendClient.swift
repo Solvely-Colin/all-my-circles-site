@@ -60,7 +60,7 @@ final class LiveSyncBackendClient: SyncBackendClient {
             let endpoint = HostedEndpoint(path: "/source_captures", method: "POST", queryItems: [URLQueryItem(name: "on_conflict", value: "id")])
             let response = try await transport.send(endpoint: endpoint, body: body, bearerToken: token, baseURL: configuration.baseURL)
             guard (200..<300).contains(response.statusCode) else {
-                return Self.failureResult(from: response, fallbackCode: "sync.live.transport.http_\(response.statusCode)")
+                return assetFailureResult(from: response, fallbackCode: "sync.live.transport.http_\(response.statusCode)")
             }
             return .success(remoteAssetID: payload.remoteAssetID ?? "asset-\(asset.assetID.uuidString.lowercased())")
         } catch {
@@ -77,17 +77,20 @@ final class LiveSyncBackendClient: SyncBackendClient {
             id: payload.recordID,
             userID: configuration.userID,
             fullName: payload.displayName,
-            givenName: "",
-            familyName: "",
-            organizationName: "",
-            roleTitle: "",
-            emailAddress: "",
-            phoneNumber: "",
-            linkedInURL: "",
-            notes: "",
-            interestTags: [],
-            createdAt: payload.metadata.lastAttemptedAt ?? Date(),
-            updatedAt: Date(),
+            givenName: payload.givenName,
+            familyName: payload.familyName,
+            organizationName: payload.organizationName,
+            roleTitle: payload.roleTitle,
+            emailAddress: payload.emailAddress,
+            phoneNumber: payload.phoneNumber,
+            linkedInURL: payload.linkedInURL,
+            notes: payload.notes,
+            interestTags: payload.interestTags,
+            circleMemberships: payload.circleMemberships.map(HostedCircleMembershipPayload.init),
+            encounterContext: payload.encounterContext.map(HostedEncounterContextPayload.init),
+            sourceCaptureReferences: payload.sourceCaptureReferences.map(HostedSourceCaptureReferencePayload.init),
+            createdAt: payload.createdAt,
+            updatedAt: payload.updatedAt,
             remoteRecordID: payload.metadata.remoteRecordID ?? "record-\(payload.recordID.uuidString.lowercased())",
             syncState: payload.metadata.state.rawValue,
             pendingAssetCount: payload.metadata.pendingAssetCount,
@@ -104,7 +107,7 @@ final class LiveSyncBackendClient: SyncBackendClient {
             let endpoint = HostedEndpoint(path: "/contacts", method: "POST", queryItems: [URLQueryItem(name: "on_conflict", value: "id")])
             let response = try await transport.send(endpoint: endpoint, body: body, bearerToken: token, baseURL: configuration.baseURL)
             guard (200..<300).contains(response.statusCode) else {
-                return Self.failureResult(from: response, fallbackCode: "sync.live.transport.http_\(response.statusCode)")
+                return recordFailureResult(from: response, fallbackCode: "sync.live.transport.http_\(response.statusCode)")
             }
             return .success(remoteRecordID: contact.remoteRecordID ?? "record-\(payload.recordID.uuidString.lowercased())")
         } catch {
@@ -117,6 +120,37 @@ final class LiveSyncBackendClient: SyncBackendClient {
             return nil
         }
         return bearerToken
+    }
+
+    private func recordFailureResult(from response: LiveSyncHTTPResponse, fallbackCode: String) -> SyncRecordUpsertResult {
+        if let structured = decodeStructuredFailure(from: response) {
+            return .failure(code: structured.code, message: structured.message)
+        }
+        return .failure(code: fallbackCode, message: redactedResponseSummary(from: response) ?? "Hosted sync request failed")
+    }
+
+    private func assetFailureResult(from response: LiveSyncHTTPResponse, fallbackCode: String) -> SyncAssetUploadResult {
+        if let structured = decodeStructuredFailure(from: response) {
+            return .failure(code: structured.code, message: structured.message)
+        }
+        return .failure(code: fallbackCode, message: redactedResponseSummary(from: response) ?? "Hosted sync request failed")
+    }
+
+    private func decodeStructuredFailure(from response: LiveSyncHTTPResponse) -> HostedFailurePayload? {
+        guard let bodyData = response.bodyData, bodyData.isEmpty == false else { return nil }
+        return try? decoder.decode(HostedFailurePayload.self, from: bodyData)
+    }
+
+    private func redactedResponseSummary(from response: LiveSyncHTTPResponse) -> String? {
+        guard let summary = response.bodyString?.trimmingCharacters(in: .whitespacesAndNewlines), summary.isEmpty == false else {
+            return nil
+        }
+
+        let collapsed = summary.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+        if collapsed.count > 240 {
+            return String(collapsed.prefix(240)) + "…"
+        }
+        return collapsed
     }
 
     private static func failureResult(from error: Error) -> SyncRecordUpsertResult {
@@ -133,16 +167,6 @@ final class LiveSyncBackendClient: SyncBackendClient {
         }
         let nsError = error as NSError
         return .failure(code: "sync.live.transport.unexpected", message: nsError.localizedDescription)
-    }
-
-    private static func failureResult(from response: LiveSyncHTTPResponse, fallbackCode: String) -> SyncRecordUpsertResult {
-        let summary = response.bodyString?.trimmingCharacters(in: .whitespacesAndNewlines)
-        return .failure(code: fallbackCode, message: summary?.isEmpty == false ? summary! : "Hosted sync request failed")
-    }
-
-    private static func failureResult(from response: LiveSyncHTTPResponse, fallbackCode: String) -> SyncAssetUploadResult {
-        let summary = response.bodyString?.trimmingCharacters(in: .whitespacesAndNewlines)
-        return .failure(code: fallbackCode, message: summary?.isEmpty == false ? summary! : "Hosted sync request failed")
     }
 
     private static func makeEncoder() -> JSONEncoder {
@@ -238,6 +262,11 @@ struct URLSessionLiveSyncTransport: LiveSyncTransporting {
     }
 }
 
+private struct HostedFailurePayload: Decodable {
+    let code: String
+    let message: String
+}
+
 private struct HostedContactPayload: Codable, Equatable {
     let id: UUID
     let userID: String
@@ -251,6 +280,9 @@ private struct HostedContactPayload: Codable, Equatable {
     let linkedInURL: String
     let notes: String
     let interestTags: [String]
+    let circleMemberships: [HostedCircleMembershipPayload]
+    let encounterContext: [HostedEncounterContextPayload]
+    let sourceCaptureReferences: [HostedSourceCaptureReferencePayload]
     let createdAt: Date
     let updatedAt: Date
     let remoteRecordID: String?
@@ -276,6 +308,9 @@ private struct HostedContactPayload: Codable, Equatable {
         case linkedInURL = "linkedin_url"
         case notes
         case interestTags = "interest_tags"
+        case circleMemberships = "circle_memberships"
+        case encounterContext = "encounter_context"
+        case sourceCaptureReferences = "source_capture_references"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case remoteRecordID = "remote_record_id"
@@ -287,6 +322,90 @@ private struct HostedContactPayload: Codable, Equatable {
         case lastFailurePhase = "last_failure_phase"
         case lastFailureCode = "last_failure_code"
         case lastFailureSummary = "last_failure_summary"
+    }
+}
+
+private struct HostedCircleMembershipPayload: Codable, Equatable {
+    let circleID: UUID
+    let circleName: String
+    let circleEmoji: String
+    let notes: String
+    let smartRuleSeedSummary: String?
+
+    init(from payload: SyncCircleMembershipPayload) {
+        self.circleID = payload.circleID
+        self.circleName = payload.circleName
+        self.circleEmoji = payload.circleEmoji
+        self.notes = payload.notes
+        self.smartRuleSeedSummary = payload.smartRuleSeedSummary
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case circleID = "circle_id"
+        case circleName = "circle_name"
+        case circleEmoji = "circle_emoji"
+        case notes
+        case smartRuleSeedSummary = "smart_rule_seed_summary"
+    }
+}
+
+private struct HostedEncounterContextPayload: Codable, Equatable {
+    let encounterID: UUID
+    let occurredAt: Date?
+    let eventID: UUID?
+    let eventName: String
+    let linkedEventName: String?
+    let locationName: String
+    let notes: String
+    let interestTags: [String]
+
+    init(from payload: SyncEncounterContextPayload) {
+        self.encounterID = payload.encounterID
+        self.occurredAt = payload.occurredAt
+        self.eventID = payload.eventID
+        self.eventName = payload.eventName
+        self.linkedEventName = payload.linkedEventName
+        self.locationName = payload.locationName
+        self.notes = payload.notes
+        self.interestTags = payload.interestTags
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case encounterID = "encounter_id"
+        case occurredAt = "occurred_at"
+        case eventID = "event_id"
+        case eventName = "event_name"
+        case linkedEventName = "linked_event_name"
+        case locationName = "location_name"
+        case notes
+        case interestTags = "interest_tags"
+    }
+}
+
+private struct HostedSourceCaptureReferencePayload: Codable, Equatable {
+    let sourceCaptureID: UUID
+    let captureKind: String
+    let assetReference: String
+    let originalFilename: String
+    let remoteAssetID: String?
+    let createdAt: Date
+
+    init(from payload: SyncSourceCaptureReferencePayload) {
+        self.sourceCaptureID = payload.sourceCaptureID
+        self.captureKind = payload.captureKind
+        self.assetReference = payload.assetReference
+        self.originalFilename = payload.originalFilename
+        self.remoteAssetID = payload.remoteAssetID
+        self.createdAt = payload.createdAt
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case sourceCaptureID = "source_capture_id"
+        case captureKind = "capture_kind"
+        case assetReference = "asset_reference"
+        case originalFilename = "original_filename"
+        case remoteAssetID = "remote_asset_id"
+        case createdAt = "created_at"
     }
 }
 

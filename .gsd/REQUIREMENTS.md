@@ -80,7 +80,7 @@ Guidelines:
 - Primary owning slice: M003/S02
 - Supporting slices: M003/S01, M003/S03
 - Validation: mapped
-- Notes: S01 proved entitlement-aware workspace continuity, plan diagnostics, and over-limit read access; S02/S03 finish all-contacts depth, bulk actions, and export.
+- Notes: S01 proved entitlement-aware workspace continuity, plan diagnostics, and over-limit read access; S02 now proves truthful all-contacts workspace search/filter/sort/pagination, organization summaries, and selected-person timeline/context on synchronized data; S03 still closes bulk actions and curated export.
 
 ### R023 — Shared billing and entitlement model across iOS and web
 - Class: operability

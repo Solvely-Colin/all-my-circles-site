@@ -31,10 +31,6 @@ export async function renderPeopleSyncCompanion(input) {
         subtitle: 'Intentional groupings that stay visible across the workspace.'
       }
     },
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> gsd/M003/S01
     syncBadge: {
       text: workspace.syncPanel.badgeText
     },
@@ -46,21 +42,21 @@ export async function renderPeopleSyncCompanion(input) {
     recentPeople: workspace.recentPeople,
     circles: workspace.circles,
     searchResults: workspace.searchResults,
-<<<<<<< HEAD
-=======
-    syncBadge: { text: syncPanel.badgeText },
-    syncPanel,
-    recentPeople,
-    circles,
-    searchResults,
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M003/S01
+    workspaceRows: workspace.workspaceRows,
+    querySummary: workspace.querySummary,
+    pagination: workspace.pagination,
+    emptyState: workspace.emptyState,
+    selectedPersonId: workspace.selectedPersonId,
+    selectedPersonTimeline: workspace.selectedPersonTimeline,
+    selectedPersonContinuity: workspace.selectedPersonContinuity,
     async openPerson(name) {
-      const person = workspace.recentPeople.find((candidate) => candidate.name === name) ?? workspace.searchResults.find((candidate) => candidate.name === name)
+      const person = workspace.recentPeople.find((candidate) => candidate.name === name)
+        ?? workspace.searchResults.find((candidate) => candidate.name === name)
+        ?? workspace.workspaceRows.find((candidate) => candidate.displayName === name || candidate.name === name)
       if (!person) {
         throw new Error(`Unknown person '${name}'`)
       }
+
       return {
         detailPanels: {
           identity: {

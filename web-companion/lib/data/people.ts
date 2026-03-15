@@ -63,6 +63,71 @@ export type SearchResult = {
   matchReasons: string[]
 }
 
+export type WorkspaceSort = 'lastEncounterDesc' | 'nameAsc'
+
+export type WorkspaceAppliedFilters = {
+  circleIds: string[]
+  eventIds: string[]
+}
+
+export type WorkspaceRow = {
+  id: string
+  name: string
+  displayName: string
+  organizationName: string
+  circleNames: string[]
+  lastEncounterSummary: string
+  matchReasons: string[]
+  matchedTerms: string[]
+  sortValue?: string | null
+}
+
+export type WorkspaceQuerySummary = {
+  query: string
+  appliedFilters: WorkspaceAppliedFilters
+  sort: WorkspaceSort | string
+  page: number
+  pageSize: number
+  totalCount: number
+  selectedPersonId: string | null
+}
+
+export type WorkspacePagination = {
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}
+
+export type WorkspaceEmptyState = {
+  reasonCode: string
+  summary: string
+  appliedFilters: WorkspaceAppliedFilters
+}
+
+export type WorkspaceSourceCapture = {
+  id: string
+  originalFilename: string
+  kind?: string
+  remoteAssetID?: string
+}
+
+export type WorkspaceContinuity = {
+  sourceCaptures: WorkspaceSourceCapture[]
+}
+
+export type WorkspaceProjection = {
+  rows: WorkspaceRow[]
+  querySummary: WorkspaceQuerySummary
+  pagination: WorkspacePagination
+  emptyState: WorkspaceEmptyState | null
+  selectedPersonId: string | null
+  selectedPersonTimeline: PersonDetail['timeline']
+  selectedPersonContinuity: WorkspaceContinuity
+}
+
 export type SyncPanel = {
   badgeText: SyncBadgeState
   accountLabel: string
@@ -116,6 +181,7 @@ export type CompanionSnapshot = {
   peopleById: Record<string, PersonDetail>
   syncPanel: SyncPanel
   entitlement: EntitlementSnapshot
+  workspace?: WorkspaceProjection
 }
 
 export type EntitlementFeatureKey = keyof EntitlementFeatureGates
@@ -153,6 +219,13 @@ export type CompanionWorkspaceData = {
   recentPeople: PersonSummary[]
   circles: CircleSummary[]
   searchResults: SearchResult[]
+  workspaceRows: WorkspaceRow[]
+  querySummary: WorkspaceQuerySummary
+  pagination: WorkspacePagination
+  emptyState: WorkspaceEmptyState | null
+  selectedPersonId: string | null
+  selectedPersonTimeline: PersonDetail['timeline']
+  selectedPersonContinuity: WorkspaceContinuity
   syncPanel: SyncPanel
   entitlement: EntitlementSnapshot
   planPanel: EntitlementPlanPanel
@@ -449,26 +522,261 @@ function buildBlockedCreateState(snapshot: EntitlementSnapshot): EntitlementBloc
   }
 }
 
-function searchSnapshot(snapshot: CompanionSnapshot, query: string, liveRuntime: boolean) {
+function normalizeWorkspaceList(value?: string | string[]) {
+  if (Array.isArray(value)) {
+    return value.map((entry) => entry.trim()).filter(Boolean)
+  }
+  if (typeof value === 'string') {
+    return value.split(',').map((entry) => entry.trim()).filter(Boolean)
+  }
+  return []
+}
+
+function normalizeWorkspaceSort(value?: string): WorkspaceSort {
+  return value === 'nameAsc' ? 'nameAsc' : 'lastEncounterDesc'
+}
+
+function normalizeWorkspaceNumber(value: string | number | undefined, fallback: number) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return Math.max(Math.trunc(value), 1)
+  }
+  if (typeof value === 'string' && value.trim()) {
+    const parsed = Number.parseInt(value, 10)
+    if (Number.isFinite(parsed)) {
+      return Math.max(parsed, 1)
+    }
+  }
+  return fallback
+}
+
+function buildLastEncounterSummary(detail: PersonDetail) {
+  const latestEncounter = detail.timeline[0]
+  return [latestEncounter?.eventName, latestEncounter?.locationName]
+    .map((value) => value?.trim() ?? '')
+    .filter(Boolean)
+    .join(' • ')
+}
+
+function containsPositiveWorkspaceMatch(value: string, normalizedQuery: string) {
+  const normalizedValue = value.toLowerCase()
+  if (!normalizedValue.includes(normalizedQuery)) {
+    return false
+  }
+
+  return [
+    `no ${normalizedQuery}`,
+    `not ${normalizedQuery}`,
+    `without ${normalizedQuery}`
+  ].every((negatedPhrase) => normalizedValue.includes(negatedPhrase) === false)
+}
+
+function deriveWorkspaceMatchReasons(detail: PersonDetail | undefined, normalizedQuery: string) {
+  if (!detail || !normalizedQuery) {
+    return []
+  }
+
+  const reasons = new Set<string>()
+  const profileFields = [detail.name, detail.organizationName, detail.roleTitle, ...detail.circleNames]
+  if (profileFields.some((value) => value.toLowerCase().includes(normalizedQuery)) || containsPositiveWorkspaceMatch(detail.notes, normalizedQuery)) {
+    reasons.add('Profile')
+  }
+  if (detail.timeline.some((entry) => {
+    return [entry.eventName, entry.linkedEventName ?? '', entry.locationName].some((value) => value.toLowerCase().includes(normalizedQuery)) ||
+      containsPositiveWorkspaceMatch(entry.notes, normalizedQuery)
+  })) {
+    reasons.add('Event')
+  }
+  if (detail.circleNames.some((circle) => circle.toLowerCase().includes(normalizedQuery))) {
+    reasons.add('Circle')
+  }
+
+  return [...reasons]
+}
+
+function buildWorkspaceRow(detail: PersonDetail, normalizedQuery: string): WorkspaceRow {
+  const matchReasons = deriveWorkspaceMatchReasons(detail, normalizedQuery)
+  const matchedTerms = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : []
+
+  return {
+    id: detail.id,
+    name: detail.name,
+    displayName: detail.name,
+    organizationName: detail.organizationName,
+    circleNames: detail.circleNames,
+    lastEncounterSummary: buildLastEncounterSummary(detail),
+    matchReasons,
+    matchedTerms,
+    sortValue: detail.timeline[0]?.occurredAt ?? null
+  }
+}
+
+function matchesWorkspaceFilters(detail: PersonDetail, appliedFilters: WorkspaceAppliedFilters) {
+  const matchesCircles = appliedFilters.circleIds.every((circleId) => detail.circleNames.some((circleName) => {
+    return circleName.toLowerCase() === circleId.toLowerCase() || circleName.toLowerCase().includes(circleId.toLowerCase())
+  }))
+  const matchesEvents = appliedFilters.eventIds.every((eventId) => detail.timeline.some((entry) => {
+    return [entry.id, entry.eventName, entry.linkedEventName ?? '']
+      .some((value) => value.toLowerCase() === eventId.toLowerCase() || value.toLowerCase().includes(eventId.toLowerCase()))
+  }))
+
+  return matchesCircles && matchesEvents
+}
+
+function parseWorkspaceSortValue(value?: string | null) {
+  if (!value) {
+    return Number.NEGATIVE_INFINITY
+  }
+  const parsed = Date.parse(value)
+  return Number.isFinite(parsed) ? parsed : Number.NEGATIVE_INFINITY
+}
+
+function sortWorkspaceRows(rows: WorkspaceRow[], sort: WorkspaceSort | string) {
+  if (sort === 'nameAsc') {
+    return [...rows].sort((left, right) => {
+      const nameCompare = left.displayName.localeCompare(right.displayName, undefined, { sensitivity: 'base' })
+      if (nameCompare !== 0) {
+        return nameCompare
+      }
+      return left.id.localeCompare(right.id)
+    })
+  }
+
+  return [...rows].sort((left, right) => {
+    const sortDelta = parseWorkspaceSortValue(right.sortValue) - parseWorkspaceSortValue(left.sortValue)
+    if (sortDelta !== 0) {
+      return sortDelta
+    }
+    const nameCompare = left.displayName.localeCompare(right.displayName, undefined, { sensitivity: 'base' })
+    if (nameCompare !== 0) {
+      return nameCompare
+    }
+    return left.id.localeCompare(right.id)
+  })
+}
+
+function buildWorkspacePagination(querySummary: WorkspaceQuerySummary): WorkspacePagination {
+  const totalPages = querySummary.totalCount === 0
+    ? 0
+    : Math.ceil(querySummary.totalCount / Math.max(querySummary.pageSize, 1))
+
+  return {
+    page: querySummary.page,
+    pageSize: querySummary.pageSize,
+    totalCount: querySummary.totalCount,
+    totalPages,
+    hasPreviousPage: querySummary.page > 1,
+    hasNextPage: totalPages > 0 && querySummary.page < totalPages
+  }
+}
+
+function normalizeWorkspaceSourceCaptures(sourceCaptures: PersonDetail['sourceCaptures'] = []): WorkspaceSourceCapture[] {
+  return sourceCaptures.map((capture) => ({
+    id: capture.id,
+    originalFilename: capture.originalFilename,
+    kind: capture.kind,
+    remoteAssetID: capture.remoteAssetID
+  }))
+}
+
+function buildSeedWorkspaceProjection(input: {
+  snapshot: CompanionSnapshot
+  query?: string
+  circle?: string | string[]
+  event?: string | string[]
+  sort?: string
+  page?: string | number
+  pageSize?: string | number
+  selected?: string
+}): WorkspaceProjection {
+  const query = input.query?.trim() ?? ''
+  const normalizedQuery = query.toLowerCase()
+  const appliedFilters: WorkspaceAppliedFilters = {
+    circleIds: normalizeWorkspaceList(input.circle),
+    eventIds: normalizeWorkspaceList(input.event)
+  }
+  const sort = normalizeWorkspaceSort(input.sort)
+  const page = normalizeWorkspaceNumber(input.page, 1)
+  const pageSize = normalizeWorkspaceNumber(input.pageSize, 20)
+
+  const allRows = Object.values(input.snapshot.peopleById)
+    .map((detail) => buildWorkspaceRow(detail, normalizedQuery))
+    .filter((row) => {
+      const detail = input.snapshot.peopleById[row.id]
+      if (!matchesWorkspaceFilters(detail, appliedFilters)) {
+        return false
+      }
+      if (!normalizedQuery) {
+        return true
+      }
+      return row.matchReasons.length > 0
+    })
+
+  const sortedRows = sortWorkspaceRows(allRows, sort)
+  const totalCount = sortedRows.length
+  const querySummary: WorkspaceQuerySummary = {
+    query,
+    appliedFilters,
+    sort,
+    page,
+    pageSize,
+    totalCount,
+    selectedPersonId: input.selected && input.snapshot.peopleById[input.selected] && sortedRows.some((row) => row.id === input.selected)
+      ? input.selected
+      : null
+  }
+  const pagination = buildWorkspacePagination(querySummary)
+  const start = Math.max((page - 1) * pageSize, 0)
+  const rows = sortedRows.slice(start, start + pageSize)
+  const selectedPerson = querySummary.selectedPersonId ? input.snapshot.peopleById[querySummary.selectedPersonId] : undefined
+
+  return {
+    rows,
+    querySummary,
+    pagination,
+    emptyState: totalCount === 0
+      ? {
+          reasonCode: 'workspace.query.no_matches',
+          summary: 'No contacts matched the current all-contacts workspace filters.',
+          appliedFilters
+        }
+      : null,
+    selectedPersonId: querySummary.selectedPersonId,
+    selectedPersonTimeline: selectedPerson?.timeline ?? [],
+    selectedPersonContinuity: {
+      sourceCaptures: normalizeWorkspaceSourceCaptures(selectedPerson?.sourceCaptures)
+    }
+  }
+}
+
+function resolveWorkspaceProjection(input: {
+  snapshot: CompanionSnapshot
+  query?: string
+  circle?: string | string[]
+  event?: string | string[]
+  sort?: string
+  page?: string | number
+  pageSize?: string | number
+  selected?: string
+}) {
+  return input.snapshot.workspace ?? buildSeedWorkspaceProjection(input)
+}
+
+function searchSnapshot(snapshot: CompanionSnapshot, workspace: WorkspaceProjection, query: string, liveRuntime: boolean) {
   const normalized = query.trim().toLowerCase()
   if (!normalized) {
     return []
   }
-  if (liveRuntime) {
+  if (liveRuntime && snapshot.workspace) {
     return searchLivePeople(snapshot, query)
   }
-  return snapshot.searchResults.filter((person) => {
-    const detail = snapshot.peopleById[person.id]
-    const haystack = [
-      person.name,
-      person.organizationName,
-      ...person.matchReasons,
-      ...(detail?.circleNames ?? []),
-      ...((detail?.timeline ?? []).map((entry) => entry.eventName)),
-      detail?.notes ?? ''
-    ]
-    return haystack.some((value) => value.toLowerCase().includes(normalized))
-  })
+  return workspace.rows
+    .filter((row) => row.matchReasons.length > 0)
+    .map((row) => ({
+      id: row.id,
+      name: row.displayName,
+      organizationName: row.organizationName,
+      matchReasons: row.matchReasons
+    }))
 }
 
 export async function getCompanionSnapshot(input: { session: WebSession; seed: string }) {
@@ -486,15 +794,43 @@ export async function getCompanionSnapshotForSeed(input: { session: WebSession; 
   return snapshot
 }
 
-export async function getCompanionWorkspaceData(input: { session: WebSession; seed: string; query?: string }): Promise<CompanionWorkspaceData> {
+export async function getCompanionWorkspaceData(input: {
+  session: WebSession
+  seed: string
+  query?: string
+  circle?: string | string[]
+  event?: string | string[]
+  sort?: string
+  page?: string | number
+  pageSize?: string | number
+  selected?: string
+}): Promise<CompanionWorkspaceData> {
   const snapshot = await getCompanionSnapshot(input)
   const featureGates = getEntitlementFeatureStatuses(snapshot.entitlement)
+  const liveRuntime = shouldUseLiveRuntime(input.seed)
+  const workspaceProjection = resolveWorkspaceProjection({
+    snapshot,
+    query: input.query,
+    circle: input.circle,
+    event: input.event,
+    sort: input.sort,
+    page: input.page,
+    pageSize: input.pageSize,
+    selected: input.selected
+  })
 
   return {
     snapshot,
     recentPeople: snapshot.recentPeople,
     circles: snapshot.circles,
-    searchResults: searchSnapshot(snapshot, input.query ?? '', shouldUseLiveRuntime(input.seed)),
+    searchResults: searchSnapshot(snapshot, workspaceProjection, input.query ?? '', liveRuntime),
+    workspaceRows: workspaceProjection.rows,
+    querySummary: workspaceProjection.querySummary,
+    pagination: workspaceProjection.pagination,
+    emptyState: workspaceProjection.emptyState,
+    selectedPersonId: workspaceProjection.selectedPersonId,
+    selectedPersonTimeline: workspaceProjection.selectedPersonTimeline,
+    selectedPersonContinuity: workspaceProjection.selectedPersonContinuity,
     syncPanel: snapshot.syncPanel,
     entitlement: snapshot.entitlement,
     planPanel: buildEntitlementPlanPanel(snapshot.entitlement, featureGates),
@@ -511,9 +847,8 @@ export async function getCircles(input: { session: WebSession; seed: string }) {
   return (await getCompanionSnapshot(input)).circles
 }
 
-export async function searchPeople(input: { session: WebSession; seed: string; query: string }) {
-  const snapshot = await getCompanionSnapshot(input)
-  return searchSnapshot(snapshot, input.query, shouldUseLiveRuntime(input.seed))
+export async function searchPeople(input: { session: WebSession; seed: string; query: string; circle?: string | string[]; event?: string | string[] }) {
+  return (await getCompanionWorkspaceData(input)).searchResults
 }
 
 export async function getPersonDetail(input: { session: WebSession; seed: string; id: string }) {

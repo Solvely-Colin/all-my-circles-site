@@ -84,6 +84,7 @@ enum ContactRecallEmptyStateReason: Equatable {
 }
 
 enum ContactRecallSuggestedFallback: Equatable {
+    case adjustFilters
     case recentPeople
 }
 
@@ -92,6 +93,129 @@ struct ContactRecallDiagnostics: Equatable {
     let appliedFilters: [ContactRecallFilter]
     let emptyStateReason: ContactRecallEmptyStateReason
     let suggestedFallback: ContactRecallSuggestedFallback
+}
+
+enum ContactWorkspaceSort: String, Equatable {
+    case lastEncounterDesc
+    case nameAsc
+}
+
+struct ContactWorkspaceAppliedFilters: Equatable {
+    let circleIDs: [UUID]
+    let eventIDs: [UUID]
+}
+
+struct ContactWorkspaceQuery: Equatable {
+    let text: String
+    let appliedFilters: ContactWorkspaceAppliedFilters
+    let sort: ContactWorkspaceSort
+    let page: Int
+    let pageSize: Int
+    let selectedPersonID: UUID?
+
+    init(
+        text: String = "",
+        circleIDs: [UUID] = [],
+        eventIDs: [UUID] = [],
+        sort: ContactWorkspaceSort = .lastEncounterDesc,
+        page: Int = 1,
+        pageSize: Int = 20,
+        selectedPersonID: UUID? = nil
+    ) {
+        self.text = text
+        self.appliedFilters = ContactWorkspaceAppliedFilters(circleIDs: circleIDs, eventIDs: eventIDs)
+        self.sort = sort
+        self.page = max(page, 1)
+        self.pageSize = max(pageSize, 1)
+        self.selectedPersonID = selectedPersonID
+    }
+
+    var trimmedText: String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var recallFilters: [ContactRecallFilter] {
+        var filters: [ContactRecallFilter] = []
+        if appliedFilters.circleIDs.isEmpty == false {
+            filters.append(.circleIDs(appliedFilters.circleIDs))
+        }
+        if appliedFilters.eventIDs.isEmpty == false {
+            filters.append(.eventIDs(appliedFilters.eventIDs))
+        }
+        return filters
+    }
+}
+
+struct ContactWorkspaceRow: Equatable, Identifiable {
+    let id: UUID
+    let displayName: String
+    let organizationName: String
+    let lastEncounterSummary: String
+    let circleNames: [String]
+    let matchReasons: [ContactRecallMatchReason]
+    let matchedTerms: [String]
+    let sortValue: Date?
+}
+
+struct ContactWorkspaceQuerySummary: Equatable {
+    let query: String
+    let appliedFilters: ContactWorkspaceAppliedFilters
+    let sort: ContactWorkspaceSort
+    let page: Int
+    let pageSize: Int
+    let totalCount: Int
+    let selectedPersonID: UUID?
+}
+
+struct ContactWorkspacePagination: Equatable {
+    let page: Int
+    let pageSize: Int
+    let totalCount: Int
+    let totalPages: Int
+    let hasPreviousPage: Bool
+    let hasNextPage: Bool
+}
+
+enum ContactWorkspaceEmptyStateReasonCode: String, Equatable {
+    case noMatches = "workspace.query.no_matches"
+}
+
+struct ContactWorkspaceEmptyState: Equatable {
+    let reasonCode: ContactWorkspaceEmptyStateReasonCode
+    let summary: String
+    let appliedFilters: ContactWorkspaceAppliedFilters
+}
+
+struct ContactWorkspaceTimelineEntry: Equatable, Identifiable {
+    let id: UUID
+    let occurredAt: Date?
+    let locationName: String
+    let eventName: String
+    let linkedEventName: String?
+    let notes: String
+    let sourceLabel: String?
+    let sourceLabels: [String]
+}
+
+struct ContactWorkspaceSourceCaptureSummary: Equatable, Identifiable {
+    let id: UUID
+    let originalFilename: String
+    let kind: SourceCaptureKind
+    let remoteAssetID: String?
+}
+
+struct ContactWorkspaceContinuityProjection: Equatable {
+    let sourceCaptures: [ContactWorkspaceSourceCaptureSummary]
+}
+
+struct ContactWorkspaceResult: Equatable {
+    let rows: [ContactWorkspaceRow]
+    let querySummary: ContactWorkspaceQuerySummary
+    let pagination: ContactWorkspacePagination
+    let emptyState: ContactWorkspaceEmptyState?
+    let selectedPersonID: UUID?
+    let selectedPersonTimeline: [ContactWorkspaceTimelineEntry]
+    let selectedPersonContinuity: ContactWorkspaceContinuityProjection
 }
 
 struct DraftMatchCandidatesResult: Equatable {
@@ -665,8 +789,9 @@ final class RelationshipMemoryStore {
     }
 
     func pendingSyncRecords() throws -> [SyncQueueRecord] {
-        try fetchContacts()
-            .compactMap(makeSyncQueueRecord(for:))
+        let circlesByID = try circleLookupByID()
+        return try fetchContacts()
+            .compactMap { try makeSyncQueueRecord(for: $0, circlesByID: circlesByID) }
             .filter { record in
                 switch record.metadata.state {
                 case .pendingUpload, .uploadingAssets, .uploadingRecord:
@@ -684,8 +809,9 @@ final class RelationshipMemoryStore {
     }
 
     func failedSyncRecords() throws -> [SyncQueueRecord] {
-        try fetchContacts()
-            .compactMap(makeSyncQueueRecord(for:))
+        let circlesByID = try circleLookupByID()
+        return try fetchContacts()
+            .compactMap { try makeSyncQueueRecord(for: $0, circlesByID: circlesByID) }
             .filter { $0.metadata.state == .needsAttention }
     }
 
@@ -752,12 +878,11 @@ final class RelationshipMemoryStore {
     func syncPayload(for recordID: UUID, assetRemoteIDs: [String]) throws -> SyncRecordPayload {
         let contact = try requireContact(id: recordID)
         let metadata = contact.syncMetadata ?? makeInitialSyncMetadata(for: contact)
-        return SyncRecordPayload(
-            recordID: contact.id,
-            entityType: .contact,
-            displayName: contact.fullName,
+        return try makeSyncRecordPayload(
+            for: contact,
             metadata: metadata,
-            assetRemoteIDs: assetRemoteIDs
+            assetRemoteIDs: assetRemoteIDs,
+            circlesByID: circleLookupByID()
         )
     }
 
@@ -946,31 +1071,6 @@ final class RelationshipMemoryStore {
         try save()
     }
 
-    private func effectiveEntitlementSnapshot() throws -> EntitlementSnapshot {
-        let finalizedContactCount = (try fetchContacts()).count
-        let baseSnapshot = entitlementSnapshotOverride ?? EntitlementSnapshot.defaultFreeTier(usedContacts: finalizedContactCount)
-        return baseSnapshot.projectingContactUsage(usedCount: finalizedContactCount)
-    }
-
-    private func entitlementGateFailure(for snapshot: EntitlementSnapshot) -> EntitlementGateFailure? {
-        guard let code = snapshot.blockedCreationFailureCode,
-              let message = snapshot.blockedCreateMessage else {
-            return nil
-        }
-
-        return EntitlementGateFailure(code: code, message: message, snapshot: snapshot)
-    }
-
-    private func persistEntitlementBlock(_ failure: EntitlementGateFailure, for draft: ContactDraft) throws {
-        draft.processingState = .blocked
-        draft.lastValidationFailureCodes = []
-        draft.lastProcessingErrorCode = failure.code.rawValue
-        draft.lastProcessingErrorMessage = failure.message
-        draft.lastProcessingErrorAt = .now
-        draft.markUpdated()
-        try save()
-    }
-
     func fetchContacts(matching query: ContactRecallQuery, filters: [ContactRecallFilter] = []) throws -> [ContactRecallResult] {
         let circlesByID = Dictionary(uniqueKeysWithValues: try fetchCircles().map { ($0.id, $0) })
         let eventsByID = Dictionary(uniqueKeysWithValues: try fetchEvents().map { ($0.id, $0) })
@@ -991,11 +1091,77 @@ final class RelationshipMemoryStore {
             normalizedQuery: query.normalizedText,
             appliedFilters: filters,
             emptyStateReason: .noMatches,
-            suggestedFallback: .recentPeople
+            suggestedFallback: .adjustFilters
         )
     }
 
-    private func makeSyncQueueRecord(for contact: Contact) -> SyncQueueRecord? {
+    func fetchWorkspace(query: ContactWorkspaceQuery = ContactWorkspaceQuery()) throws -> ContactWorkspaceResult {
+        let circlesByID = try circleLookupByID()
+        let filteredContacts = try fetchContacts().filter { Self.matches(filters: query.recallFilters, for: $0) }
+
+        let matchedContacts: [(contact: Contact, matchReasons: [ContactRecallMatchReason], matchedTerms: [String])]
+        if query.trimmedText.isEmpty {
+            matchedContacts = filteredContacts.map { ($0, [], []) }
+        } else {
+            let recallResults = try fetchContacts(matching: .text(query.trimmedText), filters: query.recallFilters)
+            let recallByID = Dictionary(uniqueKeysWithValues: recallResults.map { ($0.id, $0) })
+            matchedContacts = filteredContacts.compactMap { contact in
+                guard let recallResult = recallByID[contact.id] else { return nil }
+                return (contact, recallResult.matchReasons, recallResult.matchedTerms)
+            }
+        }
+
+        let sortedMatches = matchedContacts.sorted { lhs, rhs in
+            Self.workspaceContactSort(lhs: lhs.contact, rhs: rhs.contact, sort: query.sort)
+        }
+
+        let allRows = sortedMatches.map {
+            self.makeWorkspaceRow(
+                for: $0.contact,
+                matchReasons: $0.matchReasons,
+                matchedTerms: $0.matchedTerms,
+                circlesByID: circlesByID
+            )
+        }
+
+        let totalCount = allRows.count
+        let pagination = Self.makeWorkspacePagination(page: query.page, pageSize: query.pageSize, totalCount: totalCount)
+        let pageStart = max((pagination.page - 1) * pagination.pageSize, 0)
+        let pageEnd = min(pageStart + pagination.pageSize, totalCount)
+        let pageRows = pageStart < pageEnd ? Array(allRows[pageStart..<pageEnd]) : []
+
+        let selectedContact = query.selectedPersonID.flatMap { selectedID in
+            sortedMatches.first(where: { $0.contact.id == selectedID })?.contact
+        }
+
+        let querySummary = ContactWorkspaceQuerySummary(
+            query: query.trimmedText,
+            appliedFilters: query.appliedFilters,
+            sort: query.sort,
+            page: pagination.page,
+            pageSize: pagination.pageSize,
+            totalCount: totalCount,
+            selectedPersonID: selectedContact?.id
+        )
+
+        return ContactWorkspaceResult(
+            rows: pageRows,
+            querySummary: querySummary,
+            pagination: pagination,
+            emptyState: totalCount == 0
+                ? ContactWorkspaceEmptyState(
+                    reasonCode: .noMatches,
+                    summary: "No contacts matched the current all-contacts workspace filters.",
+                    appliedFilters: query.appliedFilters
+                )
+                : nil,
+            selectedPersonID: selectedContact?.id,
+            selectedPersonTimeline: selectedContact.map(makeWorkspaceTimeline(for:)) ?? [],
+            selectedPersonContinuity: selectedContact.map(makeWorkspaceContinuity(for:)) ?? ContactWorkspaceContinuityProjection(sourceCaptures: [])
+        )
+    }
+
+    private func makeSyncQueueRecord(for contact: Contact, circlesByID: [UUID: Circle]) throws -> SyncQueueRecord? {
         guard let metadata = contact.syncMetadata else { return nil }
         let pendingAssets = contact.sourceCaptures
             .filter { ($0.remoteAssetID ?? "").isEmpty }
@@ -1014,14 +1180,115 @@ final class RelationshipMemoryStore {
             pendingAssetCount: pendingAssets.count,
             metadata: metadata,
             assetPayloads: pendingAssets,
-            payload: SyncRecordPayload(
-                recordID: contact.id,
-                entityType: .contact,
-                displayName: contact.fullName,
+            payload: try makeSyncRecordPayload(
+                for: contact,
                 metadata: metadata,
-                assetRemoteIDs: contact.sourceCaptures.compactMap(\.remoteAssetID)
+                assetRemoteIDs: contact.sourceCaptures.compactMap(\.remoteAssetID),
+                circlesByID: circlesByID
             )
         )
+    }
+
+    private func makeSyncRecordPayload(
+        for contact: Contact,
+        metadata: SyncRecordMetadata,
+        assetRemoteIDs: [String],
+        circlesByID: [UUID: Circle]
+    ) throws -> SyncRecordPayload {
+        let resolvedRemoteAssetIDs = resolvedSourceCaptureRemoteIDs(for: contact, pendingRemoteAssetIDs: assetRemoteIDs)
+        let circleMemberships = contact.circleIDs
+            .compactMap { circlesByID[$0] }
+            .sorted { lhs, rhs in
+                lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+            }
+            .map { circle in
+                let summary = Self.smartRuleSeedSummary(from: circle.smartRuleSeedMetadata)
+                return SyncCircleMembershipPayload(
+                    circleID: circle.id,
+                    circleName: circle.name,
+                    circleEmoji: circle.emoji,
+                    notes: circle.notes,
+                    smartRuleSeedSummary: summary.isEmpty ? nil : summary
+                )
+            }
+
+        let encounterContext = contact.encounters
+            .sorted(by: Self.encounterSortDescending)
+            .map { encounter in
+                let linkedEventName = encounter.eventRecord?.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                let primaryEventName = encounter.eventName.trimmingCharacters(in: .whitespacesAndNewlines)
+                return SyncEncounterContextPayload(
+                    encounterID: encounter.id,
+                    occurredAt: encounter.occurredAt,
+                    eventID: encounter.eventRecord?.id,
+                    eventName: primaryEventName.isEmpty ? (linkedEventName ?? "") : primaryEventName,
+                    linkedEventName: linkedEventName?.isEmpty == true ? nil : linkedEventName,
+                    locationName: encounter.locationName.trimmingCharacters(in: .whitespacesAndNewlines),
+                    notes: encounter.notes.trimmingCharacters(in: .whitespacesAndNewlines),
+                    interestTags: encounter.interestTags.sorted()
+                )
+            }
+
+        let sourceCaptureReferences = contact.sourceCaptures
+            .sorted { lhs, rhs in
+                if lhs.createdAt != rhs.createdAt { return lhs.createdAt > rhs.createdAt }
+                return lhs.id.uuidString < rhs.id.uuidString
+            }
+            .map { sourceCapture in
+                SyncSourceCaptureReferencePayload(
+                    sourceCaptureID: sourceCapture.id,
+                    captureKind: sourceCapture.captureKind.rawValue,
+                    assetReference: sourceCapture.assetReference,
+                    originalFilename: sourceCapture.originalFilename,
+                    remoteAssetID: resolvedRemoteAssetIDs[sourceCapture.id] ?? sourceCapture.remoteAssetID,
+                    createdAt: sourceCapture.createdAt
+                )
+            }
+
+        return SyncRecordPayload(
+            recordID: contact.id,
+            entityType: .contact,
+            displayName: contact.fullName,
+            givenName: contact.givenName,
+            familyName: contact.familyName,
+            organizationName: contact.organizationName,
+            roleTitle: contact.roleTitle,
+            emailAddress: contact.emailAddress,
+            phoneNumber: contact.phoneNumber,
+            linkedInURL: contact.linkedInURL,
+            notes: contact.notes,
+            interestTags: contact.interestTags.sorted(),
+            circleMemberships: circleMemberships,
+            encounterContext: encounterContext,
+            sourceCaptureReferences: sourceCaptureReferences,
+            createdAt: contact.createdAt,
+            updatedAt: contact.updatedAt,
+            metadata: metadata,
+            assetRemoteIDs: assetRemoteIDs
+        )
+    }
+
+    private func circleLookupByID() throws -> [UUID: Circle] {
+        Dictionary(uniqueKeysWithValues: try fetchCircles().map { ($0.id, $0) })
+    }
+
+    private func resolvedSourceCaptureRemoteIDs(
+        for contact: Contact,
+        pendingRemoteAssetIDs: [String]
+    ) -> [UUID: String] {
+        var resolved: [UUID: String] = Dictionary(uniqueKeysWithValues: contact.sourceCaptures.compactMap { sourceCapture in
+            guard let remoteAssetID = sourceCapture.remoteAssetID, remoteAssetID.isEmpty == false else {
+                return nil
+            }
+            return (sourceCapture.id, remoteAssetID)
+        })
+
+        let pendingCaptures = contact.sourceCaptures.filter { ($0.remoteAssetID ?? "").isEmpty }
+        for (index, sourceCapture) in pendingCaptures.enumerated() where index < pendingRemoteAssetIDs.count {
+            resolved[sourceCapture.id] = pendingRemoteAssetIDs[index]
+        }
+
+        return resolved
     }
 
     private func makeInitialSyncMetadata(for contact: Contact) -> SyncRecordMetadata {
@@ -1275,6 +1542,120 @@ final class RelationshipMemoryStore {
             break
         }
         return lhs.id.uuidString > rhs.id.uuidString
+    }
+
+    private func makeWorkspaceRow(
+        for contact: Contact,
+        matchReasons: [ContactRecallMatchReason],
+        matchedTerms: [String],
+        circlesByID: [UUID: Circle]
+    ) -> ContactWorkspaceRow {
+        let latestEncounter = contact.encounters.sorted(by: Self.encounterSortDescending).first
+        let lastEncounterSummary = [latestEncounter?.eventName, latestEncounter?.locationName]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " • ")
+
+        let circleNames = contact.circleIDs
+            .compactMap { circlesByID[$0]?.name }
+            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+
+        return ContactWorkspaceRow(
+            id: contact.id,
+            displayName: contact.fullName,
+            organizationName: contact.organizationName,
+            lastEncounterSummary: lastEncounterSummary,
+            circleNames: circleNames,
+            matchReasons: matchReasons,
+            matchedTerms: matchedTerms,
+            sortValue: contact.mostRecentEncounterAt
+        )
+    }
+
+    private func makeWorkspaceTimeline(for contact: Contact) -> [ContactWorkspaceTimelineEntry] {
+        let sortedSourceCaptures = contact.sourceCaptures.sorted { lhs, rhs in
+            if lhs.createdAt != rhs.createdAt { return lhs.createdAt > rhs.createdAt }
+            return lhs.id.uuidString < rhs.id.uuidString
+        }
+        let sourceLabels = Array(NSOrderedSet(array: sortedSourceCaptures.map(Self.workspaceSourceLabel(for:)))) as? [String] ?? []
+
+        return contact.encounters
+            .sorted(by: Self.encounterSortDescending)
+            .map { encounter in
+                ContactWorkspaceTimelineEntry(
+                    id: encounter.id,
+                    occurredAt: encounter.occurredAt,
+                    locationName: encounter.locationName,
+                    eventName: encounter.eventName,
+                    linkedEventName: encounter.eventRecord?.name,
+                    notes: encounter.notes,
+                    sourceLabel: sourceLabels.first,
+                    sourceLabels: sourceLabels
+                )
+            }
+    }
+
+    private func makeWorkspaceContinuity(for contact: Contact) -> ContactWorkspaceContinuityProjection {
+        let sourceCaptures = contact.sourceCaptures
+            .sorted { lhs, rhs in
+                if lhs.createdAt != rhs.createdAt { return lhs.createdAt > rhs.createdAt }
+                return lhs.id.uuidString < rhs.id.uuidString
+            }
+            .map { capture in
+                ContactWorkspaceSourceCaptureSummary(
+                    id: capture.id,
+                    originalFilename: capture.originalFilename,
+                    kind: capture.captureKind,
+                    remoteAssetID: capture.remoteAssetID
+                )
+            }
+
+        return ContactWorkspaceContinuityProjection(sourceCaptures: sourceCaptures)
+    }
+
+    private static func workspaceContactSort(lhs: Contact, rhs: Contact, sort: ContactWorkspaceSort) -> Bool {
+        switch sort {
+        case .lastEncounterDesc:
+            return contactRecencySort(lhs: lhs, rhs: rhs)
+        case .nameAsc:
+            let comparison = lhs.fullName.localizedCaseInsensitiveCompare(rhs.fullName)
+            if comparison != .orderedSame {
+                return comparison == .orderedAscending
+            }
+            return lhs.id.uuidString < rhs.id.uuidString
+        }
+    }
+
+    private static func makeWorkspacePagination(page: Int, pageSize: Int, totalCount: Int) -> ContactWorkspacePagination {
+        let normalizedPage = max(page, 1)
+        let normalizedPageSize = max(pageSize, 1)
+        let totalPages = totalCount == 0 ? 0 : Int(ceil(Double(totalCount) / Double(normalizedPageSize)))
+
+        return ContactWorkspacePagination(
+            page: normalizedPage,
+            pageSize: normalizedPageSize,
+            totalCount: totalCount,
+            totalPages: totalPages,
+            hasPreviousPage: normalizedPage > 1,
+            hasNextPage: totalPages > 0 && normalizedPage < totalPages
+        )
+    }
+
+    private static func workspaceSourceLabel(for capture: SourceCapture) -> String {
+        switch capture.captureKind {
+        case .businessCardImage:
+            return "Business Card"
+        case .eventBadgeImage:
+            return "Event Badge"
+        case .manualQuickAdd:
+            return "Quick Add"
+        case .emailSignatureText:
+            return "Email Signature"
+        case .linkedInProfileURL:
+            return "LinkedIn URL"
+        case .phoneContactCard:
+            return "Phone Contact"
+        }
     }
 
     private static func smartRuleSeedSummary(from metadata: [String: Any]) -> String {

@@ -59,7 +59,7 @@ This milestone is complete only when all are true:
 
 - [x] **S01: Authoritative entitlement contract and free-tier limit enforcement** `risk:high` `depends:[]`
   > After this: seeded free-at-limit and paid accounts can browse/search existing data on web and iOS, while net-new saves enforce the 20-contact cap at the authoritative store boundary with visible plan diagnostics and upgrade entrypoints.
-- [ ] **S02: All-contacts workspace search, organization, and timeline** `risk:high` `depends:[S01]`
+- [x] **S02: All-contacts workspace search, organization, and timeline** `risk:high` `depends:[S01]`
   > After this: the web workspace runs on all synchronized relationship-memory data and can show advanced search, filters, and timeline/organization views instead of recent-only snapshots.
 - [ ] **S03: Bulk edit, CSV export, and premium workspace actions** `risk:medium` `depends:[S01,S02]`
   > After this: a paid workspace user can select real contacts, apply supported bulk updates, and export a curated CSV, while free users see coherent upgrade gating instead of silent no-ops.

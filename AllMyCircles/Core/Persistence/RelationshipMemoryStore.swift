@@ -946,6 +946,31 @@ final class RelationshipMemoryStore {
         try save()
     }
 
+    private func effectiveEntitlementSnapshot() throws -> EntitlementSnapshot {
+        let finalizedContactCount = (try fetchContacts()).count
+        let baseSnapshot = entitlementSnapshotOverride ?? EntitlementSnapshot.defaultFreeTier(usedContacts: finalizedContactCount)
+        return baseSnapshot.projectingContactUsage(usedCount: finalizedContactCount)
+    }
+
+    private func entitlementGateFailure(for snapshot: EntitlementSnapshot) -> EntitlementGateFailure? {
+        guard let code = snapshot.blockedCreationFailureCode,
+              let message = snapshot.blockedCreateMessage else {
+            return nil
+        }
+
+        return EntitlementGateFailure(code: code, message: message, snapshot: snapshot)
+    }
+
+    private func persistEntitlementBlock(_ failure: EntitlementGateFailure, for draft: ContactDraft) throws {
+        draft.processingState = .blocked
+        draft.lastValidationFailureCodes = []
+        draft.lastProcessingErrorCode = failure.code.rawValue
+        draft.lastProcessingErrorMessage = failure.message
+        draft.lastProcessingErrorAt = .now
+        draft.markUpdated()
+        try save()
+    }
+
     func fetchContacts(matching query: ContactRecallQuery, filters: [ContactRecallFilter] = []) throws -> [ContactRecallResult] {
         let circlesByID = Dictionary(uniqueKeysWithValues: try fetchCircles().map { ($0.id, $0) })
         let eventsByID = Dictionary(uniqueKeysWithValues: try fetchEvents().map { ($0.id, $0) })

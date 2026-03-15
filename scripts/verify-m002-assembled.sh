@@ -34,10 +34,14 @@ run_phase "web companion shell and continuity proof" \
 
 run_phase "hosted continuity regression" \
 <<<<<<< HEAD
+<<<<<<< HEAD
   bash -lc "xcrun simctl terminate booted com.allmycircles.ios >/dev/null 2>&1 || true; bash '$ROOT_DIR/scripts/verify-s01-live-continuity.sh'"
 =======
   bash "$ROOT_DIR/scripts/verify-s01-live-continuity.sh"
 >>>>>>> gsd/M002/S04
+=======
+  bash -lc "xcrun simctl terminate booted com.allmycircles.ios >/dev/null 2>&1 || true; bash '$ROOT_DIR/scripts/verify-s01-live-continuity.sh'"
+>>>>>>> gsd/M003/S01
 
 if [[ $FAILURES -gt 0 ]]; then
   echo ""

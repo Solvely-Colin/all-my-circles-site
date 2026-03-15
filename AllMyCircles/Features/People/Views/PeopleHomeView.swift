@@ -26,6 +26,9 @@ struct PeopleHomeView: View {
             }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> gsd/M003/S01
             Section {
                 EntitlementStatusView(
                     viewModel: entitlementStatusViewModel,
@@ -37,8 +40,11 @@ struct PeopleHomeView: View {
                     .listRowBackground(Color.clear)
             }
 
+<<<<<<< HEAD
 =======
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M003/S01
             if let draft = viewModel.currentDraft {
                 recoverySection(draft)
             }

@@ -21,6 +21,9 @@ export default async function CirclesPage() {
       <section className="amc-hero">
         <div className="amc-eyebrow">Circles</div>
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> gsd/M003/S01
         <h1 className="amc-title">Circles remain usable while premium actions stay gated</h1>
         <p className="amc-subtitle">
           Grouping, browse access, and search continuity remain visible on the web even when the entitlement snapshot says create or export needs an upgrade.
@@ -114,6 +117,7 @@ export default async function CirclesPage() {
             ))}
           </ul>
         </article>
+<<<<<<< HEAD
 =======
         <h1 className="amc-title">Circles stay visible as the main organizing layer</h1>
         <p className="amc-subtitle">
@@ -138,6 +142,8 @@ export default async function CirclesPage() {
           ))}
         </ul>
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M003/S01
       </section>
     </main>
   )

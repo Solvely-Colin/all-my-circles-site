@@ -1,6 +1,9 @@
 import Foundation
 
+<<<<<<< HEAD
 @MainActor
+=======
+>>>>>>> gsd/M003/S01
 protocol EntitlementSnapshotClient {
     func fetchSnapshot() async throws -> EntitlementSnapshot
 }
@@ -30,7 +33,10 @@ struct LiveEntitlementSnapshotClientError: Error, Equatable {
     let message: String
 }
 
+<<<<<<< HEAD
 @MainActor
+=======
+>>>>>>> gsd/M003/S01
 final class LiveEntitlementSnapshotClient: EntitlementSnapshotClient {
     private let configuration: HostedEntitlementRuntimeConfiguration
     private let session: URLSession

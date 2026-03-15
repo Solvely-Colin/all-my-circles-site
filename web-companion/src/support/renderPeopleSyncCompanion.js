@@ -32,6 +32,9 @@ export async function renderPeopleSyncCompanion(input) {
       }
     },
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> gsd/M003/S01
     syncBadge: {
       text: workspace.syncPanel.badgeText
     },
@@ -43,6 +46,7 @@ export async function renderPeopleSyncCompanion(input) {
     recentPeople: workspace.recentPeople,
     circles: workspace.circles,
     searchResults: workspace.searchResults,
+<<<<<<< HEAD
 =======
     syncBadge: { text: syncPanel.badgeText },
     syncPanel,
@@ -50,6 +54,8 @@ export async function renderPeopleSyncCompanion(input) {
     circles,
     searchResults,
 >>>>>>> gsd/M002/S04
+=======
+>>>>>>> gsd/M003/S01
     async openPerson(name) {
       const person = workspace.recentPeople.find((candidate) => candidate.name === name) ?? workspace.searchResults.find((candidate) => candidate.name === name)
       if (!person) {

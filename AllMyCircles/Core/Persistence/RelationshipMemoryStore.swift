@@ -273,11 +273,7 @@ final class RelationshipMemoryStore {
     }
 
     func loadUnfinishedDrafts() throws -> [ContactDraft] {
-        let descriptor = FetchDescriptor<ContactDraft>(
-            predicate: #Predicate { $0.finalizedAt == nil },
-            sortBy: [SortDescriptor(\ContactDraft.updatedAt, order: .reverse)]
-        )
-        return try context.fetch(descriptor)
+        try fetchAllDrafts().filter { $0.finalizedAt == nil }
     }
 
     func matchCandidates(forDraftID id: UUID) throws -> DraftMatchCandidatesResult {
@@ -656,8 +652,7 @@ final class RelationshipMemoryStore {
     }
 
     func fetchContact(id: UUID) throws -> Contact? {
-        let descriptor = FetchDescriptor<Contact>(predicate: #Predicate { $0.id == id })
-        return try context.fetch(descriptor).first
+        try fetchContacts().first(where: { $0.id == id })
     }
 
     func syncMetadata(forDraftID id: UUID) throws -> SyncRecordMetadata? {
@@ -779,13 +774,17 @@ final class RelationshipMemoryStore {
     }
 
     func fetchCircles() throws -> [Circle] {
-        let descriptor = FetchDescriptor<Circle>(sortBy: [SortDescriptor(\Circle.name, comparator: .localizedStandard)])
-        return try context.fetch(descriptor)
+        let descriptor = FetchDescriptor<Circle>()
+        return try context.fetch(descriptor).sorted {
+            $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        }
     }
 
     func fetchEvents() throws -> [Event] {
-        let descriptor = FetchDescriptor<Event>(sortBy: [SortDescriptor(\Event.updatedAt, order: .reverse)])
-        return try context.fetch(descriptor)
+        let descriptor = FetchDescriptor<Event>()
+        return try context.fetch(descriptor).sorted {
+            $0.updatedAt > $1.updatedAt
+        }
     }
 
     func addContact(_ contact: Contact, to circle: Circle) throws {
@@ -901,17 +900,25 @@ final class RelationshipMemoryStore {
         try context.save()
     }
 
+    private func fetchAllDrafts() throws -> [ContactDraft] {
+        let descriptor = FetchDescriptor<ContactDraft>()
+        return try context.fetch(descriptor).sorted {
+            $0.updatedAt > $1.updatedAt
+        }
+    }
+
     func fetchDraft(id: UUID) throws -> ContactDraft {
-        let descriptor = FetchDescriptor<ContactDraft>(predicate: #Predicate { $0.id == id })
-        guard let draft = try context.fetch(descriptor).first else {
+        guard let draft = try fetchAllDrafts().first(where: { $0.id == id }) else {
             throw StoreError.draftNotFound(id)
         }
         return draft
     }
 
     func fetchContacts() throws -> [Contact] {
-        let descriptor = FetchDescriptor<Contact>(sortBy: [SortDescriptor(\Contact.createdAt, order: .reverse)])
-        return try context.fetch(descriptor)
+        let descriptor = FetchDescriptor<Contact>()
+        return try context.fetch(descriptor).sorted {
+            $0.createdAt > $1.createdAt
+        }
     }
 
     private func effectiveEntitlementSnapshot() throws -> EntitlementSnapshot {
@@ -1085,16 +1092,14 @@ final class RelationshipMemoryStore {
     }
 
     private func requireCircle(id: UUID) throws -> Circle {
-        let descriptor = FetchDescriptor<Circle>(predicate: #Predicate { $0.id == id })
-        guard let circle = try context.fetch(descriptor).first else {
+        guard let circle = try fetchCircles().first(where: { $0.id == id }) else {
             throw StoreError.circleNotFound(id)
         }
         return circle
     }
 
     private func requireEvent(id: UUID) throws -> Event {
-        let descriptor = FetchDescriptor<Event>(predicate: #Predicate { $0.id == id })
-        guard let event = try context.fetch(descriptor).first else {
+        guard let event = try fetchEvents().first(where: { $0.id == id }) else {
             throw StoreError.eventNotFound(id)
         }
         return event

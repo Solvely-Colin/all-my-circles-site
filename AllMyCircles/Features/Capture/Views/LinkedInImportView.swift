@@ -35,13 +35,6 @@ struct LinkedInImportView: View {
             }
             .accessibilityIdentifier("linkedInURLCreateDraftButton")
 
-            NavigationLink(isActive: $shouldNavigateToReview) {
-                DraftReviewView(viewModel: viewModel)
-            } label: {
-                EmptyView()
-            }
-            .hidden()
-
             if let inlineErrorMessage {
                 Text(inlineErrorMessage)
                     .foregroundStyle(.red)
@@ -56,6 +49,9 @@ struct LinkedInImportView: View {
             }
         }
         .navigationTitle("LinkedIn URL")
+        .navigationDestination(isPresented: $shouldNavigateToReview) {
+            DraftReviewView(viewModel: viewModel)
+        }
     }
 
     private func linkedInErrorMessage(for code: String?) -> String {

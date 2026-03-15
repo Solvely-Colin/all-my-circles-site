@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 protocol EntitlementSnapshotClient {
     func fetchSnapshot() async throws -> EntitlementSnapshot
 }
@@ -29,6 +30,7 @@ struct LiveEntitlementSnapshotClientError: Error, Equatable {
     let message: String
 }
 
+@MainActor
 final class LiveEntitlementSnapshotClient: EntitlementSnapshotClient {
     private let configuration: HostedEntitlementRuntimeConfiguration
     private let session: URLSession

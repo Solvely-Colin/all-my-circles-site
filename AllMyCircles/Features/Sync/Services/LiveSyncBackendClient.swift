@@ -12,6 +12,7 @@ struct HostedSyncRuntimeConfiguration: Equatable {
     }
 }
 
+@MainActor
 final class LiveSyncBackendClient: SyncBackendClient {
     private let configuration: HostedSyncRuntimeConfiguration
     private let transport: LiveSyncTransporting
@@ -201,10 +202,12 @@ enum LiveSyncTransportError: Error, Equatable {
     }
 }
 
+@MainActor
 protocol LiveSyncTransporting {
     func send(endpoint: HostedEndpoint, body: Data, bearerToken: String, baseURL: URL) async throws -> LiveSyncHTTPResponse
 }
 
+@MainActor
 struct URLSessionLiveSyncTransport: LiveSyncTransporting {
     func send(endpoint: HostedEndpoint, body: Data, bearerToken: String, baseURL: URL) async throws -> LiveSyncHTTPResponse {
         guard var components = URLComponents(url: baseURL.appendingPathComponent(endpoint.path), resolvingAgainstBaseURL: false) else {

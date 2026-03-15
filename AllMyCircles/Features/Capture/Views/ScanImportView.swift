@@ -43,16 +43,6 @@ struct ScanImportView: View {
             .disabled(isLoading)
             .accessibilityIdentifier("scanImportButton")
 
-            NavigationLink(isActive: $shouldNavigateToReview) {
-                DraftReviewView(viewModel: viewModel)
-                    .onAppear {
-                        try? viewModel.refreshState()
-                    }
-            } label: {
-                EmptyView()
-            }
-            .hidden()
-
             if let draft = viewModel.currentDraft {
                 Section("Draft") {
                     Text(draft.fullName.isEmpty ? "No extracted name" : draft.fullName)
@@ -71,6 +61,12 @@ struct ScanImportView: View {
             }
         }
         .navigationTitle(title)
+        .navigationDestination(isPresented: $shouldNavigateToReview) {
+            DraftReviewView(viewModel: viewModel)
+                .onAppear {
+                    try? viewModel.refreshState()
+                }
+        }
     }
 
     private var title: String {

@@ -24,18 +24,14 @@ struct PhoneContactImportView: View {
                 Text(inlineErrorMessage)
                     .foregroundStyle(.red)
             }
-
-            NavigationLink(isActive: $shouldNavigateToReview) {
-                DraftReviewView(viewModel: viewModel)
-            } label: {
-                EmptyView()
-            }
-            .hidden()
         }
         .navigationTitle("Phone Contacts")
         .task {
             await refreshPermissionState()
             loadFixtureContactsIfNeeded()
+        }
+        .navigationDestination(isPresented: $shouldNavigateToReview) {
+            DraftReviewView(viewModel: viewModel)
         }
     }
 

@@ -13,6 +13,7 @@ enum UITestSeedScenario: String {
     case entitlementStale
 }
 
+@MainActor
 enum UITestSupport {
     static func makeApp(
         resetPersistentStores: Bool = true,

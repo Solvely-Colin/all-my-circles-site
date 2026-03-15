@@ -37,7 +37,7 @@ struct PersonDetailView: View {
                         identifier: "personDetailCircleMembershipsValue"
                     )
 
-                    if let organizationViewModel, !detail.membershipOptions.isEmpty {
+                    if organizationViewModel != nil, !detail.membershipOptions.isEmpty {
                         ForEach(detail.membershipOptions) { option in
                             Toggle(isOn: membershipBinding(for: option)) {
                                 Text([option.emoji, option.name].filter { !$0.isEmpty }.joined(separator: " "))

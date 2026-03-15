@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class ContextualRecallUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false

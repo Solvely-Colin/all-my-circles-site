@@ -111,6 +111,7 @@ protocol AccountSessionClient: AnyObject {
 }
 
 
+@MainActor
 protocol SyncBackendClient: AnyObject {
     var isNetworkReachable: Bool { get }
     func uploadAsset(_ asset: SyncAssetPayload, for metadata: SyncRecordMetadata) async -> SyncAssetUploadResult
@@ -137,6 +138,7 @@ struct SyncBackendOperation: Equatable {
     let recordID: UUID
 }
 
+@MainActor
 final class SyncBackendClientFake: SyncBackendClient {
     var isNetworkReachable: Bool = true
     var assetUploadResults: [SyncAssetUploadResult] = []

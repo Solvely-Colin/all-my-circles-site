@@ -30,18 +30,14 @@ struct EmailSignatureImportView: View {
             }
             .accessibilityIdentifier("emailSignatureCreateDraftButton")
 
-            NavigationLink(isActive: $shouldNavigateToReview) {
-                DraftReviewView(viewModel: viewModel)
-            } label: {
-                EmptyView()
-            }
-            .hidden()
-
             if let errorMessage {
                 Text(errorMessage)
                     .foregroundStyle(.red)
             }
         }
         .navigationTitle("Email Signature")
+        .navigationDestination(isPresented: $shouldNavigateToReview) {
+            DraftReviewView(viewModel: viewModel)
+        }
     }
 }

@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class EntitlementAndContactLimitUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -63,6 +64,7 @@ final class EntitlementAndContactLimitUITests: XCTestCase {
     }
 }
 
+@MainActor
 private extension XCUIApplication {
     @discardableResult
     func scrollToElement(_ element: XCUIElement, maxSwipes: Int) -> Bool {
@@ -76,6 +78,7 @@ private extension XCUIApplication {
     }
 }
 
+@MainActor
 private extension XCUIElement {
     func tapIfExists(timeout: TimeInterval) -> Bool {
         guard waitForExistence(timeout: timeout) else { return false }

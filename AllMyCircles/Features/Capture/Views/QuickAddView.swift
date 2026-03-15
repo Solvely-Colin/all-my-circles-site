@@ -37,13 +37,6 @@ struct QuickAddView: View {
             }
             .accessibilityIdentifier("quickAddCreateDraftButton")
 
-            NavigationLink(isActive: $shouldNavigateToReview) {
-                DraftReviewView(viewModel: viewModel)
-            } label: {
-                EmptyView()
-            }
-            .hidden()
-
             if let draft = viewModel.currentDraft {
                 Text("Draft: \(draft.id.uuidString)")
                     .font(.footnote.monospaced())
@@ -55,5 +48,8 @@ struct QuickAddView: View {
             }
         }
         .navigationTitle("Quick Add")
+        .navigationDestination(isPresented: $shouldNavigateToReview) {
+            DraftReviewView(viewModel: viewModel)
+        }
     }
 }

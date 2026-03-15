@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class AdditionalIngestionSourcesUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false

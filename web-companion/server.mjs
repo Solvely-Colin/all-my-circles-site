@@ -29,6 +29,7 @@ function pills(values) {
   return `<div class="amc-pill-row">${values.join('')}</div>`
 }
 
+<<<<<<< HEAD
 function button({ label, tone = 'primary', disabled = false }) {
   return `<button class="amc-button amc-button--${tone}" type="button"${disabled ? ' disabled' : ''}>${label}</button>`
 }
@@ -37,6 +38,8 @@ function actionRow(values) {
   return `<div class="amc-action-row">${values.join('')}</div>`
 }
 
+=======
+>>>>>>> gsd/M002/S04
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', `http://localhost:${port}`)
@@ -47,6 +50,7 @@ const server = http.createServer(async (req, res) => {
         <main class="amc-shell">
           <section class="amc-hero">
             <div class="amc-eyebrow">People</div>
+<<<<<<< HEAD
             <h1 class="amc-title">Relationship memory stays readable even when create is blocked</h1>
             <p class="amc-subtitle">Recent people, contextual recall, circles, and entitlement diagnostics share one calm workspace so free-tier limits never flatten the network you already saved.</p>
             ${pills([
@@ -54,6 +58,16 @@ const server = http.createServer(async (req, res) => {
               `<span class="amc-pill amc-pill--support" data-testid="syncStatusBadge">${page.syncPanel.badgeText}</span>`,
               `<span class="amc-pill ${page.planPanel.isStale ? 'amc-pill--danger' : 'amc-pill--warm'}" data-testid="entitlementRefreshLabel">${page.planPanel.refreshLabel}</span>`
             ])}
+=======
+            <h1 class="amc-title">Relationship memory that stays calm under load</h1>
+            <p class="amc-subtitle">Recent people, contextual recall, and sync attention stay visible in one premium workspace instead of flattening into a bare contact list.</p>
+            ${pills([
+              `<span class="amc-pill amc-pill--accent" data-testid="syncStatusBadge">${page.syncPanel.badgeText}</span>`,
+              `<span class="amc-pill amc-pill--support">${page.syncPanel.pendingCountLabel}</span>`,
+              `<span class="amc-pill amc-pill--warm" data-testid="syncLastSyncedLabel">${page.syncPanel.lastSyncedLabel}</span>`
+            ])}
+            ${page.syncPanel.lastFailureCode ? `<p class="amc-meta" data-testid="syncFailureCodeLabel">${page.syncPanel.lastFailureCode}</p>` : ''}
+>>>>>>> gsd/M002/S04
           </section>
 
           <section class="amc-two-up">
@@ -71,6 +85,7 @@ const server = http.createServer(async (req, res) => {
             </article>
 
             <article class="amc-card">
+<<<<<<< HEAD
               <div class="amc-eyebrow">Plan status</div>
               <h2 class="amc-section-title">Backend-authenticated entitlement truth</h2>
               <div class="amc-stack">
@@ -82,10 +97,19 @@ const server = http.createServer(async (req, res) => {
                 ${page.planPanel.attentionCode ? `<p class="amc-copy">Attention code: ${page.planPanel.attentionCode}</p>` : ''}
                 ${page.planPanel.attentionSummary ? `<p class="amc-copy">${page.planPanel.attentionSummary}</p>` : ''}
                 <p class="amc-copy">${page.planPanel.featureGateSummary}</p>
+=======
+              <div class="amc-eyebrow">Continuity</div>
+              <h2 class="amc-section-title">Sync state stays explicit</h2>
+              <div class="amc-stack">
+                <p class="amc-copy">${page.syncPanel.lastSyncedLabel}</p>
+                ${page.syncPanel.lastFailurePhase ? `<p class="amc-copy">Failure phase: ${page.syncPanel.lastFailurePhase}</p>` : ''}
+                ${page.syncPanel.lastFailureCode ? `<p class="amc-copy">Failure code: ${page.syncPanel.lastFailureCode}</p>` : ''}
+>>>>>>> gsd/M002/S04
               </div>
             </article>
           </section>
 
+<<<<<<< HEAD
           <section class="amc-card">
             <div class="amc-eyebrow">Create</div>
             <h2 class="amc-section-title">${page.blockedCreate.disabled ? 'Add contact is blocked' : 'Add contact stays available'}</h2>
@@ -97,16 +121,23 @@ const server = http.createServer(async (req, res) => {
             ].filter(Boolean))}
           </section>
 
+=======
+>>>>>>> gsd/M002/S04
           <section class="amc-grid">
             <article class="amc-card">
               <div class="amc-eyebrow">Recall</div>
               <h2 class="amc-section-title">Search by context, not just name</h2>
               <ul class="amc-list">
+<<<<<<< HEAD
                 ${page.searchResults.map((person) => `<li class="amc-list-item"><span class="amc-row-title">${person.name}</span><span class="amc-meta">${person.organizationName}</span><span class="amc-kicker">${person.matchReasons.join(' • ')}</span></li>`).join('')}
+=======
+                ${page.searchResults.map((person) => `<li class="amc-list-item"><span class="amc-row-title">${person.name}</span></li>`).join('')}
+>>>>>>> gsd/M002/S04
               </ul>
             </article>
 
             <article class="amc-card">
+<<<<<<< HEAD
               <div class="amc-eyebrow">Circles</div>
               <h2 class="amc-section-title"><a href="/circles">Browse existing groups while blocked</a></h2>
               <ul class="amc-list">
@@ -120,6 +151,11 @@ const server = http.createServer(async (req, res) => {
               <ul class="amc-list">
                 ${page.featureGates.map((feature) => `<li class="amc-list-item"><span class="amc-row-title">${feature.label}</span><span class="amc-meta">${feature.statusLabel}</span></li>`).join('')}
               </ul>
+=======
+              <div class="amc-eyebrow">Organization</div>
+              <h2 class="amc-section-title"><a href="/circles">Circles</a></h2>
+              <p class="amc-copy">Intentional groupings stay visible across the workspace instead of being buried as contact metadata.</p>
+>>>>>>> gsd/M002/S04
             </article>
           </section>
         </main>`
@@ -135,6 +171,7 @@ const server = http.createServer(async (req, res) => {
         <main class="amc-shell">
           <section class="amc-hero">
             <div class="amc-eyebrow">Circles</div>
+<<<<<<< HEAD
             <h1 class="amc-title">Circles remain usable while premium actions stay gated</h1>
             <p class="amc-subtitle">Grouping, browse access, and search continuity remain visible on the web even when the entitlement snapshot says create or export needs an upgrade.</p>
             ${pills([
@@ -205,6 +242,28 @@ const server = http.createServer(async (req, res) => {
               </ul>
             </article>
           </section>
+=======
+            <h1 class="amc-title">Circles stay visible as the main organizing layer</h1>
+            <p class="amc-subtitle">The web companion keeps grouping and sync attention in the same calm premium shell rather than burying circles as metadata.</p>
+            ${pills([
+              `<span class="amc-pill amc-pill--accent">${page.syncPanel.badgeText}</span>`,
+              page.syncPanel.lastFailurePhase ? `<span class="amc-pill amc-pill--danger">${page.syncPanel.lastFailurePhase}</span>` : ''
+            ].filter(Boolean))}
+          </section>
+
+          <section class="amc-card">
+            <div class="amc-eyebrow">Organization</div>
+            <h2 class="amc-section-title">Circle membership at a glance</h2>
+            <ul class="amc-list">
+              ${page.circles.map((circle) => `
+                <li class="amc-list-item">
+                  <span class="amc-row-title">${circle.name}</span>
+                  <span class="amc-meta">${circle.memberCount} members</span>
+                  <span class="amc-kicker">${circle.smartRuleSeedSummary}</span>
+                </li>`).join('')}
+            </ul>
+          </section>
+>>>>>>> gsd/M002/S04
         </main>`
 
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })

@@ -12,7 +12,11 @@ struct AllMyCirclesApp: App {
     init() {
         let launchConfiguration = AppLaunchConfiguration.current
         let store = try! RelationshipMemoryStore(
+<<<<<<< HEAD
             inMemory: launchConfiguration.prefersInMemoryStoreForUITests,
+=======
+            inMemory: false,
+>>>>>>> gsd/M002/S04
             resetOnLaunch: launchConfiguration.resetPersistentStores
         )
         let extractionService: TextExtractionServicing = launchConfiguration.useFixtureCaptureData

@@ -3,6 +3,7 @@ set -u -o pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FAILURES=0
+<<<<<<< HEAD
 SIMULATOR_NAME="iPhone 17"
 SIMULATOR_UDID="$(xcrun simctl list devices available | awk -v name="$SIMULATOR_NAME" 'index($0, name " (") { if (match($0, /\(([A-F0-9-]+)\)/)) { print substr($0, RSTART + 1, RLENGTH - 2); exit } }')"
 
@@ -19,6 +20,8 @@ cleanup_ui_runtime() {
   xcrun simctl boot "$SIMULATOR_UDID" >/dev/null 2>&1 || true
   xcrun simctl bootstatus "$SIMULATOR_UDID" -b >/dev/null 2>&1 || true
 }
+=======
+>>>>>>> gsd/M002/S04
 
 run_ui_phase() {
   local name="$1"
@@ -31,8 +34,11 @@ run_ui_phase() {
   echo "==> ${name}"
   echo "+ $*"
 
+<<<<<<< HEAD
   cleanup_ui_runtime
 
+=======
+>>>>>>> gsd/M002/S04
   if "$@" 2>&1 | tee "$tmp"; then
     if grep -q "Executed 0 tests" "$tmp"; then
       FAILURES=$((FAILURES + 1))

@@ -20,6 +20,7 @@ export default async function PeoplePage() {
     <main className="amc-shell">
       <section className="amc-hero">
         <div className="amc-eyebrow">People</div>
+<<<<<<< HEAD
         <h1 className="amc-title">Relationship memory stays readable even when create is blocked</h1>
         <p className="amc-subtitle">
           Recent people, contextual recall, circles, and entitlement diagnostics share one calm workspace so free-tier limits never flatten the network you already saved.
@@ -28,6 +29,16 @@ export default async function PeoplePage() {
           <span className="amc-pill amc-pill--accent">{page.planPanel.badgeText}</span>
           <span className="amc-pill amc-pill--support">{page.syncPanel.badgeText}</span>
           <span className={`amc-pill ${page.planPanel.isStale ? 'amc-pill--danger' : 'amc-pill--warm'}`}>{page.planPanel.refreshLabel}</span>
+=======
+        <h1 className="amc-title">Relationship memory that stays calm under load</h1>
+        <p className="amc-subtitle">
+          Recent people, contextual recall, and sync attention stay visible in one premium workspace instead of flattening into a bare contact list.
+        </p>
+        <div className="amc-pill-row">
+          <span className="amc-pill amc-pill--accent">{page.syncPanel.badgeText}</span>
+          <span className="amc-pill amc-pill--support">{page.syncPanel.pendingCountLabel}</span>
+          <span className="amc-pill amc-pill--warm">{page.syncPanel.lastSyncedLabel}</span>
+>>>>>>> gsd/M002/S04
         </div>
       </section>
 
@@ -47,6 +58,7 @@ export default async function PeoplePage() {
         </article>
 
         <article className="amc-card">
+<<<<<<< HEAD
           <div className="amc-eyebrow">Plan status</div>
           <h2 className="amc-section-title">Backend-authenticated entitlement truth</h2>
           <div className="amc-stack">
@@ -58,10 +70,19 @@ export default async function PeoplePage() {
             {page.planPanel.attentionCode ? <p className="amc-copy">Attention code: {page.planPanel.attentionCode}</p> : null}
             {page.planPanel.attentionSummary ? <p className="amc-copy">{page.planPanel.attentionSummary}</p> : null}
             <p className="amc-copy">{page.planPanel.featureGateSummary}</p>
+=======
+          <div className="amc-eyebrow">Continuity</div>
+          <h2 className="amc-section-title">Sync state stays explicit</h2>
+          <div className="amc-stack">
+            <p className="amc-copy">{page.syncPanel.lastSyncedLabel}</p>
+            {page.syncPanel.lastFailureCode ? <p className="amc-copy">Failure code: {page.syncPanel.lastFailureCode}</p> : null}
+            {page.syncPanel.lastFailurePhase ? <p className="amc-copy">Failure phase: {page.syncPanel.lastFailurePhase}</p> : null}
+>>>>>>> gsd/M002/S04
           </div>
         </article>
       </section>
 
+<<<<<<< HEAD
       <section className="amc-card">
         <div className="amc-eyebrow">Create</div>
         <h2 className="amc-section-title">{page.blockedCreate.disabled ? 'Add contact is blocked' : 'Add contact stays available'}</h2>
@@ -79,6 +100,8 @@ export default async function PeoplePage() {
         </div>
       </section>
 
+=======
+>>>>>>> gsd/M002/S04
       <section className="amc-grid">
         <article className="amc-card">
           <div className="amc-eyebrow">Recall</div>
@@ -87,14 +110,18 @@ export default async function PeoplePage() {
             {page.searchResults.map((person) => (
               <li key={person.id} className="amc-list-item">
                 <span className="amc-row-title">{person.name}</span>
+<<<<<<< HEAD
                 <span className="amc-meta">{person.organizationName}</span>
                 <span className="amc-kicker">{person.matchReasons.join(' • ')}</span>
+=======
+>>>>>>> gsd/M002/S04
               </li>
             ))}
           </ul>
         </article>
 
         <article className="amc-card">
+<<<<<<< HEAD
           <div className="amc-eyebrow">Circles</div>
           <h2 className="amc-section-title">Browse existing groups while blocked</h2>
           <ul className="amc-list">
@@ -119,6 +146,13 @@ export default async function PeoplePage() {
               </li>
             ))}
           </ul>
+=======
+          <div className="amc-eyebrow">Workspace</div>
+          <h2 className="amc-section-title">Cross-surface continuity</h2>
+          <p className="amc-copy">
+            The web companion stays aligned with the mobile relationship model and keeps sync attention, recent people, and search results in the same visual language.
+          </p>
+>>>>>>> gsd/M002/S04
         </article>
       </section>
     </main>

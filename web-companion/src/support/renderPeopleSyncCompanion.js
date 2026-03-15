@@ -31,6 +31,7 @@ export async function renderPeopleSyncCompanion(input) {
         subtitle: 'Intentional groupings that stay visible across the workspace.'
       }
     },
+<<<<<<< HEAD
     syncBadge: {
       text: workspace.syncPanel.badgeText
     },
@@ -42,6 +43,13 @@ export async function renderPeopleSyncCompanion(input) {
     recentPeople: workspace.recentPeople,
     circles: workspace.circles,
     searchResults: workspace.searchResults,
+=======
+    syncBadge: { text: syncPanel.badgeText },
+    syncPanel,
+    recentPeople,
+    circles,
+    searchResults,
+>>>>>>> gsd/M002/S04
     async openPerson(name) {
       const person = workspace.recentPeople.find((candidate) => candidate.name === name) ?? workspace.searchResults.find((candidate) => candidate.name === name)
       if (!person) {

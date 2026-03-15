@@ -124,6 +124,7 @@ body {
   }
 }
 
+<<<<<<< HEAD
 .amc-action-row {
   display: flex;
   flex-wrap: wrap;
@@ -163,6 +164,8 @@ body {
   transform: translateY(-1px);
 }
 
+=======
+>>>>>>> gsd/M002/S04
 .amc-section-title {
   margin: 0;
   font-size: 1.35rem;

@@ -33,7 +33,11 @@ run_phase "web companion shell and continuity proof" \
   bash -lc "cd '$ROOT_DIR/web-companion' && npm test -- --runInBand src/__tests__/people-sync-continuity.contract.tsx src/__tests__/people-live-continuity.test.js"
 
 run_phase "hosted continuity regression" \
+<<<<<<< HEAD
   bash -lc "xcrun simctl terminate booted com.allmycircles.ios >/dev/null 2>&1 || true; bash '$ROOT_DIR/scripts/verify-s01-live-continuity.sh'"
+=======
+  bash "$ROOT_DIR/scripts/verify-s01-live-continuity.sh"
+>>>>>>> gsd/M002/S04
 
 if [[ $FAILURES -gt 0 ]]; then
   echo ""

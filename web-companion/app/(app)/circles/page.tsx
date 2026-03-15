@@ -20,6 +20,7 @@ export default async function CirclesPage() {
     <main className="amc-shell">
       <section className="amc-hero">
         <div className="amc-eyebrow">Circles</div>
+<<<<<<< HEAD
         <h1 className="amc-title">Circles remain usable while premium actions stay gated</h1>
         <p className="amc-subtitle">
           Grouping, browse access, and search continuity remain visible on the web even when the entitlement snapshot says create or export needs an upgrade.
@@ -113,6 +114,30 @@ export default async function CirclesPage() {
             ))}
           </ul>
         </article>
+=======
+        <h1 className="amc-title">Circles stay visible as the main organizing layer</h1>
+        <p className="amc-subtitle">
+          The web companion keeps grouping and sync attention in the same calm premium shell rather than burying circles as metadata.
+        </p>
+        <div className="amc-pill-row">
+          <span className="amc-pill amc-pill--accent">{page.syncPanel.badgeText}</span>
+          {page.syncPanel.lastFailurePhase ? <span className="amc-pill amc-pill--danger">{page.syncPanel.lastFailurePhase}</span> : null}
+        </div>
+      </section>
+
+      <section className="amc-card">
+        <div className="amc-eyebrow">Organization</div>
+        <h2 className="amc-section-title">Circle membership at a glance</h2>
+        <ul className="amc-list">
+          {page.circles.map((circle) => (
+            <li key={circle.id} className="amc-list-item">
+              <span className="amc-row-title">{circle.name}</span>
+              <span className="amc-meta">{circle.memberCount} members</span>
+              <span className="amc-kicker">{circle.smartRuleSeedSummary}</span>
+            </li>
+          ))}
+        </ul>
+>>>>>>> gsd/M002/S04
       </section>
     </main>
   )

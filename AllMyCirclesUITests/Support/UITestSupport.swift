@@ -8,6 +8,9 @@ enum UITestSeedScenario: String {
     case syncLocalOnly
     case syncHealthy
     case syncNeedsAttention
+    case entitlementFreeAtLimit
+    case entitlementPaid
+    case entitlementStale
 }
 
 enum UITestSupport {

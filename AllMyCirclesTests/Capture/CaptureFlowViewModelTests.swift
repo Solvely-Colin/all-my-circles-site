@@ -73,6 +73,38 @@ final class CaptureFlowViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.diagnostics.phases, ["draftCreated", "ocrStarted", "ocrCompleted"])
     }
 
+    func testFinalizeAtFreeLimitSurfacesExplicitEntitlementMessagingAndUpgradeContext() throws {
+        let store = try RelationshipMemoryStore(inMemory: true)
+        _ = try seedTwentyFinalizedContacts(into: store)
+        let viewModel = CaptureFlowViewModel(
+            store: store,
+            sourceAssetStore: TestSourceAssetStore(),
+            textExtractionService: makeFixtureService()
+        )
+
+        try viewModel.startQuickAdd(
+            input: QuickAddDraftInput(
+                fullName: "Blocked Person",
+                organizationName: "Limit Labs",
+                eventName: "Founder Dinner",
+                locationName: "Pier 48",
+                encounterNotes: "Should surface upgrade context instead of a generic save error."
+            )
+        )
+
+        XCTAssertThrowsError(try viewModel.finalizeCurrentDraft()) { error in
+            guard case let RelationshipMemoryStore.StoreError.entitlementBlocked(failure) = error else {
+                return XCTFail("Expected entitlementBlocked, got \(error)")
+            }
+            XCTAssertEqual(failure.code, .contactLimitExceeded)
+        }
+
+        XCTAssertEqual(viewModel.blockedCreateReasonCode, EntitlementFailureCode.contactLimitExceeded.rawValue)
+        XCTAssertEqual(viewModel.diagnostics.lastErrorCode, EntitlementFailureCode.contactLimitExceeded.rawValue)
+        XCTAssertEqual(viewModel.entitlementSummary?.upgradeMessage, "Upgrade to add more contacts.")
+        XCTAssertTrue(viewModel.diagnostics.lastErrorMessage?.contains("Free plan includes up to 20 finalized contacts.") == true)
+    }
+
     private func makeFixtureService() -> FixtureTextExtractionService {
         FixtureTextExtractionService(
             fixtureDirectory: URL(fileURLWithPath: #filePath)

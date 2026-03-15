@@ -42,6 +42,15 @@ final class CaptureFlowViewModel {
     private(set) var matchCandidates: [ContactMatchCandidateSummary] = []
     private(set) var selectedMatchDecision: DraftMatchDecision = .undecided
     private(set) var matchAttentionState: DraftMatchAttentionState = .none
+    private(set) var entitlementSummary: EntitlementProjectionSummary?
+
+    var contactUsageSummary: ContactUsageSummary? {
+        entitlementSummary?.contactUsageSummary
+    }
+
+    var blockedCreateReasonCode: String? {
+        entitlementSummary?.blockedCreateReasonCode
+    }
 
     init(
         store: RelationshipMemoryStore,
@@ -61,6 +70,7 @@ final class CaptureFlowViewModel {
 
     func refreshState() throws {
         savedContacts = try store.fetchRecentContacts(limit: 50)
+        entitlementSummary = try store.fetchEntitlementSnapshot().projectionSummary
         currentDraft = try store.loadUnfinishedDrafts().first
         if let currentDraft {
             syncDiagnosticsFromDraft(currentDraft)
@@ -236,9 +246,13 @@ final class CaptureFlowViewModel {
             let contact = try store.finalizeDraft(id: currentDraft.id)
             finalizedContact = contact
             savedContacts = try store.fetchRecentContacts(limit: 50)
+            entitlementSummary = try store.fetchEntitlementSnapshot().projectionSummary
             self.currentDraft = nil
             diagnostics.phases.append("finalized")
             diagnostics.validationFailures = []
+            diagnostics.lastErrorCode = nil
+            diagnostics.lastErrorMessage = nil
+            diagnostics.lastErrorAt = nil
             matchReviewState = .noCandidates
             availableMatchDecisions = []
             matchCandidates = []
@@ -256,6 +270,20 @@ final class CaptureFlowViewModel {
                 if !diagnostics.phases.contains("validationBlocked") {
                     diagnostics.phases.append("validationBlocked")
                 }
+                entitlementSummary = try store.fetchEntitlementSnapshot().projectionSummary
+                try refreshMatchSurface(for: currentDraft.id)
+                throw error
+            case let .entitlementBlocked(failure):
+                let refreshedDraft = try store.fetchDraft(id: currentDraft.id)
+                self.currentDraft = refreshedDraft
+                diagnostics.validationFailures = []
+                diagnostics.lastErrorCode = failure.code.rawValue
+                diagnostics.lastErrorMessage = failure.message
+                diagnostics.lastErrorAt = .now
+                if !diagnostics.phases.contains("entitlementBlocked") {
+                    diagnostics.phases.append("entitlementBlocked")
+                }
+                entitlementSummary = failure.snapshot.projectionSummary
                 try refreshMatchSurface(for: currentDraft.id)
                 throw error
             case .draftNotFound, .contactNotFound, .circleNotFound, .eventNotFound, .encounterNotFound:

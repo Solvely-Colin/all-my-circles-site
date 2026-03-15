@@ -1,5 +1,47 @@
 import { getLiveCompanionSnapshot, searchLivePeople } from './live-people.js'
 
+function makeFixtureEntitlement(overrides = {}) {
+  const contactUsage = {
+    used: 2,
+    limit: 20,
+    remaining: 18,
+    ...(overrides.contactUsage ?? {})
+  }
+  const featureGates = {
+    followUpReminders: false,
+    workspaceExport: false,
+    bulkOperations: false,
+    ...(overrides.featureGates ?? {})
+  }
+  const refresh = {
+    fetchedAt: '2026-03-11T22:00:00Z',
+    lastSuccessfulAt: '2026-03-11T21:58:00Z',
+    staleAfterSeconds: 900,
+    isStale: false,
+    ...(overrides.refresh ?? {})
+  }
+  const attention = {
+    state: 'ok',
+    code: null,
+    summary: null,
+    ...(overrides.attention ?? {})
+  }
+
+  return {
+    tier: 'free',
+    source: 'backendAuthenticated',
+    contactUsage,
+    featureGates,
+    refresh,
+    attention,
+    ...overrides,
+    contactUsage,
+    featureGates,
+    refresh,
+    attention
+  }
+}
+
 export const seeds = {
   'synchronized-success-and-failure': {
     session: { userId: 'user-123', email: 'morgan@example.com' },
@@ -13,6 +55,7 @@ export const seeds = {
       lastFailureCode: 'sync.record.conflict',
       lastFailureSummary: 'Jordan Lee still appears locally and on the web companion while the conflicting record waits for retry.'
     },
+    entitlement: makeFixtureEntitlement(),
     circles: [
       { id: 'circle-builders', name: 'Builders', emoji: '⚒️', notes: 'People building founder communities', memberCount: 2, smartRuleSeedSummary: 'community, founders' },
       { id: 'circle-climate', name: 'Climate', emoji: '🌱', notes: 'Climate operators and investors', memberCount: 1, smartRuleSeedSummary: 'climate' }
@@ -63,11 +106,132 @@ function requireSeed(seed) {
   return snapshot
 }
 
-function shouldUseLiveRuntime(seed) {
+export function shouldUseLiveRuntime(seed) {
   return seed === 'live-continuity' || process.env.AMC_WEB_CONTINUITY_RUNTIME === 'live'
 }
 
-async function getCompanionSnapshot(input) {
+function formatWorkspaceDate(value) {
+  return new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  }).format(new Date(value))
+}
+
+function formatSourceLabel(source) {
+  switch (source) {
+    case 'backendAuthenticated':
+      return 'Backend authenticated'
+  }
+}
+
+function formatUsageLabel(contactUsage) {
+  if (contactUsage.limit != null) {
+    return `${contactUsage.used} of ${contactUsage.limit} contacts used`
+  }
+  return `${contactUsage.used} contacts used`
+}
+
+function formatBadgeText(snapshot) {
+  if (snapshot.tier === 'paid') {
+    return 'Paid • Unlimited contacts'
+  }
+  if (snapshot.contactUsage.limit != null) {
+    return `Free • ${snapshot.contactUsage.used} / ${snapshot.contactUsage.limit} contacts`
+  }
+  return `Free • ${snapshot.contactUsage.used} contacts`
+}
+
+function getEntitlementFeatureStatuses(snapshot) {
+  return [
+    {
+      key: 'followUpReminders',
+      label: 'Follow-up reminders',
+      enabled: snapshot.featureGates.followUpReminders,
+      statusLabel: snapshot.featureGates.followUpReminders ? 'Unlocked' : 'Upgrade to unlock'
+    },
+    {
+      key: 'workspaceExport',
+      label: 'Workspace export',
+      enabled: snapshot.featureGates.workspaceExport,
+      statusLabel: snapshot.featureGates.workspaceExport ? 'Unlocked' : 'Upgrade to unlock'
+    },
+    {
+      key: 'bulkOperations',
+      label: 'Bulk operations',
+      enabled: snapshot.featureGates.bulkOperations,
+      statusLabel: snapshot.featureGates.bulkOperations ? 'Unlocked' : 'Upgrade to unlock'
+    }
+  ]
+}
+
+function buildEntitlementPlanPanel(snapshot, featureGates) {
+  const lockedFeatures = featureGates.filter((gate) => gate.enabled === false).map((gate) => gate.label)
+  const summary = snapshot.contactUsage.limit != null && snapshot.contactUsage.used >= snapshot.contactUsage.limit
+    ? 'People, circles, and recall stay visible even while finalized contact creation is blocked at the free-tier limit.'
+    : snapshot.attention.state === 'needsAttention'
+      ? 'Backend-authenticated entitlement diagnostics need attention, but the current workspace stays readable.'
+      : snapshot.tier === 'paid'
+        ? 'Paid expansion is active across the workspace with backend-authenticated plan truth.'
+        : 'The free tier stays explicit so usage and premium workspace locks remain visible before create is blocked.'
+
+  const featureGateSummary = lockedFeatures.length > 0
+    ? `Upgrade to unlock ${lockedFeatures.join(', ')}.`
+    : 'Premium workflow actions are unlocked across this workspace.'
+
+  return {
+    badgeText: formatBadgeText(snapshot),
+    summary,
+    sourceLabel: formatSourceLabel(snapshot.source),
+    usageLabel: formatUsageLabel(snapshot.contactUsage),
+    refreshLabel: `Last refreshed ${formatWorkspaceDate(snapshot.refresh.fetchedAt)}`,
+    lastSuccessfulRefreshLabel: snapshot.refresh.lastSuccessfulAt
+      ? `Last successful refresh ${formatWorkspaceDate(snapshot.refresh.lastSuccessfulAt)}`
+      : null,
+    attentionCode: snapshot.attention.code,
+    attentionSummary: snapshot.attention.summary,
+    isStale: snapshot.refresh.isStale,
+    featureGateSummary
+  }
+}
+
+function buildBlockedCreateState(snapshot) {
+  const isBlocked = snapshot.tier === 'free' && snapshot.contactUsage.limit != null && snapshot.contactUsage.used >= snapshot.contactUsage.limit
+  const limit = snapshot.contactUsage.limit
+
+  return {
+    buttonLabel: 'Add contact',
+    disabled: isBlocked,
+    reasonCode: isBlocked ? 'entitlement.contact_limit.exceeded' : null,
+    message: isBlocked
+      ? limit != null
+        ? `Free plan includes up to ${limit} finalized contacts. You already have ${snapshot.contactUsage.used}. Upgrade to keep adding people while your existing network stays available.`
+        : 'Your current entitlement does not allow creating more finalized contacts. Upgrade to keep adding people while your existing network stays available.'
+      : 'Create stays available while existing people, circles, and recall remain readable from the same entitlement snapshot.',
+    upgradeLabel: isBlocked ? 'Upgrade to add more contacts.' : null
+  }
+}
+
+function searchSnapshot(snapshot, query, liveRuntime) {
+  const normalized = query.trim().toLowerCase()
+  if (!normalized) return []
+  if (liveRuntime) {
+    return searchLivePeople(snapshot, query)
+  }
+  return snapshot.searchResults.filter((person) => {
+    const detail = snapshot.peopleById[person.id]
+    const haystack = [
+      person.name,
+      person.organizationName,
+      ...person.matchReasons,
+      ...(detail?.circleNames ?? []),
+      ...((detail?.timeline ?? []).map((entry) => entry.eventName)),
+      detail?.notes ?? ''
+    ]
+    return haystack.some((value) => value.toLowerCase().includes(normalized))
+  })
+}
+
+export async function getCompanionSnapshot(input) {
   if (shouldUseLiveRuntime(input.seed)) {
     return getLiveCompanionSnapshot({ session: input.session })
   }
@@ -82,9 +246,37 @@ export async function getCompanionSnapshotForSeed(input) {
   return snapshot
 }
 
+export async function getCompanionWorkspaceData(input) {
+  const snapshot = await getCompanionSnapshot(input)
+  const featureGates = getEntitlementFeatureStatuses(snapshot.entitlement)
+
+  return {
+    snapshot,
+    recentPeople: snapshot.recentPeople,
+    circles: snapshot.circles,
+    searchResults: searchSnapshot(snapshot, input.query ?? '', shouldUseLiveRuntime(input.seed)),
+    syncPanel: snapshot.syncPanel,
+    entitlement: snapshot.entitlement,
+    planPanel: buildEntitlementPlanPanel(snapshot.entitlement, featureGates),
+    blockedCreate: buildBlockedCreateState(snapshot.entitlement),
+    featureGates
+  }
+}
+
 export async function getRecentPeople(input) { return (await getCompanionSnapshot(input)).recentPeople }
 export async function getCircles(input) { return (await getCompanionSnapshot(input)).circles }
 export async function getSyncPanel(input) { return (await getCompanionSnapshot(input)).syncPanel }
+export async function getEntitlementSnapshot(input) { return (await getCompanionSnapshot(input)).entitlement }
+export async function getEntitlementWorkspaceState(input) {
+  const snapshot = await getEntitlementSnapshot(input)
+  const featureGates = getEntitlementFeatureStatuses(snapshot)
+  return {
+    entitlement: snapshot,
+    planPanel: buildEntitlementPlanPanel(snapshot, featureGates),
+    blockedCreate: buildBlockedCreateState(snapshot),
+    featureGates
+  }
+}
 export async function getPersonDetail(input) {
   const snapshot = await getCompanionSnapshot(input)
   const person = snapshot.peopleById[input.id]
@@ -92,22 +284,6 @@ export async function getPersonDetail(input) {
   return person
 }
 export async function searchPeople(input) {
-  const normalized = input.query.trim().toLowerCase()
   const snapshot = await getCompanionSnapshot(input)
-  if (!normalized) return []
-  if (shouldUseLiveRuntime(input.seed)) {
-    return searchLivePeople(snapshot, input.query)
-  }
-  return snapshot.searchResults.filter((person) => {
-    const detail = snapshot.peopleById[person.id]
-    const haystack = [
-      person.name,
-      person.organizationName,
-      ...person.matchReasons,
-      ...(detail?.circleNames ?? []),
-      ...((detail?.timeline ?? []).map((entry) => entry.eventName)),
-      detail?.notes ?? ''
-    ]
-    return haystack.some((value) => value.toLowerCase().includes(normalized))
-  })
+  return searchSnapshot(snapshot, input.query, shouldUseLiveRuntime(input.seed))
 }

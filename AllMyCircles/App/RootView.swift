@@ -6,6 +6,7 @@ struct RootView: View {
     let sessionClient: AuthSessionClient
     let syncCoordinator: SyncCoordinator
     @Bindable var syncStatusViewModel: SyncStatusViewModel
+    @Bindable var entitlementStatusViewModel: EntitlementStatusViewModel
     @State private var organizationViewModel: PeopleOrganizationViewModel
 
     init(
@@ -13,13 +14,15 @@ struct RootView: View {
         viewModel: CaptureFlowViewModel,
         sessionClient: AuthSessionClient,
         syncCoordinator: SyncCoordinator,
-        syncStatusViewModel: SyncStatusViewModel
+        syncStatusViewModel: SyncStatusViewModel,
+        entitlementStatusViewModel: EntitlementStatusViewModel
     ) {
         self.launchConfiguration = launchConfiguration
         self.viewModel = viewModel
         self.sessionClient = sessionClient
         self.syncCoordinator = syncCoordinator
         self.syncStatusViewModel = syncStatusViewModel
+        self.entitlementStatusViewModel = entitlementStatusViewModel
         _organizationViewModel = State(initialValue: PeopleOrganizationViewModel(store: viewModel.store))
     }
 
@@ -47,6 +50,11 @@ struct RootView: View {
                         .accessibilityIdentifier("uiTestModeValue")
                     Text(resetStoresLabel)
                         .accessibilityIdentifier("resetStoresValue")
+                    EntitlementStatusView(
+                        viewModel: entitlementStatusViewModel,
+                        embedded: true,
+                        identifierPrefix: "captureEntitlement"
+                    )
                     CaptureHomeView(viewModel: viewModel, launchConfiguration: launchConfiguration)
                     Text("Shared draft-first capture pipeline active.")
                         .foregroundStyle(.secondary)
@@ -61,7 +69,11 @@ struct RootView: View {
             }
 
             NavigationStack {
-                PeopleHomeView(viewModel: viewModel, organizationViewModel: organizationViewModel)
+                PeopleHomeView(
+                    viewModel: viewModel,
+                    organizationViewModel: organizationViewModel,
+                    entitlementStatusViewModel: entitlementStatusViewModel
+                )
             }
             .tabItem {
                 Label("People", systemImage: "person.2")
@@ -75,6 +87,13 @@ struct RootView: View {
             }
 
             NavigationStack {
+                EntitlementStatusView(viewModel: entitlementStatusViewModel, identifierPrefix: "planEntitlement")
+            }
+            .tabItem {
+                Label("Plan", systemImage: "creditcard")
+            }
+
+            NavigationStack {
                 SyncStatusView(viewModel: syncStatusViewModel)
             }
             .tabItem {
@@ -84,11 +103,13 @@ struct RootView: View {
         .task {
             try? viewModel.refreshState()
             try? organizationViewModel.refresh()
+            await entitlementStatusViewModel.refresh()
             await syncStatusViewModel.refresh()
         }
         .task(id: refreshKey) {
             try? viewModel.refreshState()
             try? organizationViewModel.refresh()
+            await entitlementStatusViewModel.refresh()
             await syncStatusViewModel.refresh()
         }
     }
@@ -97,7 +118,6 @@ struct RootView: View {
         viewModel.savedContacts.count
             + (viewModel.currentDraft == nil ? 0 : 1)
             + syncStatusViewModel.status.pendingCount
-            + syncStatusViewModel.status.badgeText.hashValue
     }
 
     private var syncTabIcon: String {
@@ -124,12 +144,14 @@ struct RootView: View {
     let sessionClient = AuthSessionClient()
     let coordinator = SyncCoordinator(store: store, backend: SyncBackendClientFake())
     let syncViewModel = SyncStatusViewModel(session: sessionClient, store: store, coordinator: coordinator)
+    let entitlementViewModel = EntitlementStatusViewModel(session: sessionClient, store: store)
 
     return RootView(
         launchConfiguration: .preview,
         viewModel: captureViewModel,
         sessionClient: sessionClient,
         syncCoordinator: coordinator,
-        syncStatusViewModel: syncViewModel
+        syncStatusViewModel: syncViewModel,
+        entitlementStatusViewModel: entitlementViewModel
     )
 }

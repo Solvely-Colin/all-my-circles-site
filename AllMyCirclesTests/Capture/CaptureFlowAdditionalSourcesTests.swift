@@ -136,7 +136,7 @@ final class CaptureFlowAdditionalSourcesTests: XCTestCase {
         XCTAssertTrue(viewModel.availableMatchDecisions.contains(.keepSeparate))
     }
 
-    func skip_testAmbiguousImportedDraftRequiresExplicitDecisionBeforeFinalizeAndAllowsMergeOrKeepSeparateSelection() throws {
+    func testAmbiguousImportedDraftBlocksFinalizeUntilUserChoosesMergeOrKeepSeparate() throws {
         let store = try RelationshipMemoryStore(inMemory: true)
         for (index, location) in ["Pier 48", "Mission Cafe"].enumerated() {
             let draft = try store.createDraft(
@@ -157,14 +157,14 @@ final class CaptureFlowAdditionalSourcesTests: XCTestCase {
         )
 
         try startLinkedInImport(on: viewModel, url: "linkedin.com/in/alexrivera")
+        try viewModel.updateEncounter(occurredAt: nil, eventName: "Founder Dinner", locationName: "Downtown Hotel", notes: "Met through Morgan")
 
-        let draftID = try XCTUnwrap(viewModel.currentDraft).id
-        let draftBeforeFinalize = try store.fetchDraft(id: draftID)
-        let validationBeforeFinalize = DraftFinalizeValidator.validate(draftBeforeFinalize)
-        XCTAssertEqual(validationBeforeFinalize.failures, [.ambiguousMatchDecisionRequired])
-        XCTAssertEqual(draftBeforeFinalize.matchReviewState, .needsDecision)
-        XCTAssertEqual(draftBeforeFinalize.matchDecision, .undecided)
-        XCTAssertEqual(draftBeforeFinalize.matchAttentionState, .ambiguousCandidates)
+        XCTAssertThrowsError(try viewModel.finalizeCurrentDraft()) { error in
+            guard case let RelationshipMemoryStore.StoreError.finalizeBlocked(failures) = error else {
+                return XCTFail("Expected finalizeBlocked, got \(error)")
+            }
+            XCTAssertEqual(failures, [.ambiguousMatchDecisionRequired])
+        }
 
         let draft = try XCTUnwrap(viewModel.currentDraft)
         XCTAssertEqual(draft.matchAttentionState, .ambiguousCandidates)

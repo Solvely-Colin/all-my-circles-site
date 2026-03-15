@@ -95,6 +95,15 @@ final class PeopleOrganizationViewModel {
     private(set) var recallResults: [RecallResultSummary] = []
     private(set) var visiblePeopleSection: VisiblePeopleSection = .recent
     private(set) var emptyRecallState: EmptyRecallState?
+    private(set) var entitlementSummary: EntitlementProjectionSummary?
+
+    var contactUsageSummary: ContactUsageSummary? {
+        entitlementSummary?.contactUsageSummary
+    }
+
+    var blockedCreateReasonCode: String? {
+        entitlementSummary?.blockedCreateReasonCode
+    }
 
     var isRecallActive: Bool {
         recallQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
@@ -107,6 +116,7 @@ final class PeopleOrganizationViewModel {
     func refresh() throws {
         let contacts = try store.fetchRecentContacts(limit: 20)
         let circles = try store.fetchCircles()
+        entitlementSummary = try store.fetchEntitlementSnapshot().projectionSummary
 
         availableCircles = circles
         recentPeople = contacts.map(makeRecentSummary)

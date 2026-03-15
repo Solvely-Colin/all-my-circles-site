@@ -1,9 +1,6 @@
 import {
-  getCircles,
+  getCompanionWorkspaceData,
   getPersonDetail,
-  getRecentPeople,
-  getSyncPanel,
-  searchPeople,
   type WebSession
 } from '../../lib/data/people'
 import { protectAppRoute } from '../../lib/auth/session'
@@ -13,10 +10,7 @@ export async function renderPeopleSyncCompanion(input: {
   seed: string
 }) {
   const { user } = protectAppRoute(input.session)
-  const recentPeople = await getRecentPeople({ session: user, seed: input.seed })
-  const circles = await getCircles({ session: user, seed: input.seed })
-  const syncPanel = await getSyncPanel({ session: user, seed: input.seed })
-  const searchResults = await searchPeople({ session: user, seed: input.seed, query: 'climate' })
+  const workspace = await getCompanionWorkspaceData({ session: user, seed: input.seed, query: 'climate' })
 
   return {
     shell: {
@@ -42,14 +36,18 @@ export async function renderPeopleSyncCompanion(input: {
       }
     },
     syncBadge: {
-      text: syncPanel.badgeText
+      text: workspace.syncPanel.badgeText
     },
-    syncPanel,
-    recentPeople,
-    circles,
-    searchResults,
+    syncPanel: workspace.syncPanel,
+    entitlement: workspace.entitlement,
+    planPanel: workspace.planPanel,
+    blockedCreate: workspace.blockedCreate,
+    featureGates: workspace.featureGates,
+    recentPeople: workspace.recentPeople,
+    circles: workspace.circles,
+    searchResults: workspace.searchResults,
     async openPerson(name: string) {
-      const person = recentPeople.find((candidate) => candidate.name === name) ?? searchResults.find((candidate) => candidate.name === name)
+      const person = workspace.recentPeople.find((candidate) => candidate.name === name) ?? workspace.searchResults.find((candidate) => candidate.name === name)
       if (!person) {
         throw new Error(`Unknown person '${name}'`)
       }

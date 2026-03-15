@@ -1,4 +1,19 @@
-import type { CircleSummary, CompanionSnapshot, PersonDetail, PersonSummary, SearchResult, SyncPanel, WebSession } from './people'
+import type {
+  CircleSummary,
+  CompanionSnapshot,
+  EntitlementAttentionCode,
+  EntitlementAttentionState,
+  EntitlementFeatureGates,
+  EntitlementRefreshMetadata,
+  EntitlementSnapshot,
+  EntitlementSource,
+  EntitlementTier,
+  PersonDetail,
+  PersonSummary,
+  SearchResult,
+  SyncPanel,
+  WebSession
+} from './people'
 
 export type LiveContinuityRuntime = {
   fetchSnapshot?: (input: { session: WebSession }) => Promise<CompanionSnapshot>
@@ -39,7 +54,7 @@ function getConfiguredEndpoint() {
   return process.env.AMC_WEB_CONTINUITY_URL?.trim() ?? ''
 }
 
-function validateSnapshotShape(snapshot: CompanionSnapshot) {
+function validateSnapshotShape(snapshot: CompanionSnapshot): CompanionSnapshot {
   if (!snapshot?.session?.userId || !Array.isArray(snapshot.recentPeople) || !snapshot.peopleById || !snapshot.syncPanel) {
     throw new LivePeopleDataError({
       code: 'sync.live.invalid_payload',
@@ -48,7 +63,155 @@ function validateSnapshotShape(snapshot: CompanionSnapshot) {
     })
   }
 
-  return snapshot
+  return {
+    ...snapshot,
+    entitlement: normalizeEntitlementSnapshot(snapshot.entitlement)
+  }
+}
+
+function normalizeEntitlementSnapshot(snapshot: unknown): EntitlementSnapshot {
+  const record = requireRecord(snapshot, 'entitlement snapshot')
+
+  const tier = requireEnum<EntitlementTier>(record.tier, ['free', 'paid'], 'entitlement.tier')
+  const source = normalizeSource(record.source)
+  const contactUsage = normalizeContactUsage(record.contactUsage)
+  const featureGates = normalizeFeatureGates(record.featureGates)
+  const refresh = normalizeRefresh(record.refresh)
+  const attention = normalizeAttention(record.attention, refresh)
+
+  return {
+    tier,
+    source,
+    contactUsage,
+    featureGates,
+    refresh,
+    attention
+  }
+}
+
+function normalizeSource(value: unknown): EntitlementSource {
+  if (value === 'backendAuthenticated' || value === 'backend_authenticated') {
+    return 'backendAuthenticated'
+  }
+  throw invalidPayload('entitlement.source must be a supported provider-neutral source.')
+}
+
+function normalizeContactUsage(value: unknown) {
+  const record = requireRecord(value, 'entitlement.contactUsage')
+  const used = requireNumber(record.used, 'entitlement.contactUsage.used')
+  const limit = requireNullableNumber(record.limit, 'entitlement.contactUsage.limit')
+  const remaining = requireNullableNumber(record.remaining, 'entitlement.contactUsage.remaining')
+
+  return { used, limit, remaining }
+}
+
+function normalizeFeatureGates(value: unknown): EntitlementFeatureGates {
+  const record = requireRecord(value, 'entitlement.featureGates')
+  return {
+    followUpReminders: requireBoolean(record.followUpReminders, 'entitlement.featureGates.followUpReminders'),
+    workspaceExport: requireBoolean(record.workspaceExport, 'entitlement.featureGates.workspaceExport'),
+    bulkOperations: requireBoolean(record.bulkOperations, 'entitlement.featureGates.bulkOperations')
+  }
+}
+
+function normalizeRefresh(value: unknown): EntitlementRefreshMetadata {
+  const record = requireRecord(value, 'entitlement.refresh')
+  return {
+    fetchedAt: requireString(record.fetchedAt, 'entitlement.refresh.fetchedAt'),
+    lastSuccessfulAt: requireNullableString(record.lastSuccessfulAt, 'entitlement.refresh.lastSuccessfulAt'),
+    staleAfterSeconds: requireNumber(record.staleAfterSeconds, 'entitlement.refresh.staleAfterSeconds'),
+    isStale: requireBoolean(record.isStale, 'entitlement.refresh.isStale')
+  }
+}
+
+function normalizeAttention(value: unknown, refresh: EntitlementRefreshMetadata): EntitlementAttentionState {
+  const record = requireRecord(value, 'entitlement.attention')
+  const state = requireEnum<'ok' | 'needsAttention'>(record.state, ['ok', 'needsAttention'], 'entitlement.attention.state')
+  const code = normalizeAttentionCode(record.code)
+  const summary = requireNullableString(record.summary, 'entitlement.attention.summary')
+
+  if (refresh.isStale && code == null) {
+    return {
+      state: 'needsAttention',
+      code: 'entitlement.snapshot.stale',
+      summary: summary ?? 'The backend-authenticated entitlement snapshot is stale.'
+    }
+  }
+
+  return { state, code, summary }
+}
+
+function normalizeAttentionCode(value: unknown): EntitlementAttentionCode | null {
+  if (value == null) {
+    return null
+  }
+
+  return requireEnum<EntitlementAttentionCode>(
+    value,
+    [
+      'entitlement.snapshot.stale',
+      'entitlement.snapshot.unavailable',
+      'entitlement.reconciliation.pending'
+    ],
+    'entitlement.attention.code'
+  )
+}
+
+function requireRecord(value: unknown, field: string): Record<string, unknown> {
+  if (value && typeof value === 'object' && Array.isArray(value) === false) {
+    return value as Record<string, unknown>
+  }
+  throw invalidPayload(`${field} was missing or not an object.`)
+}
+
+function requireString(value: unknown, field: string): string {
+  if (typeof value === 'string' && value.trim().length > 0) {
+    return value
+  }
+  throw invalidPayload(`${field} must be a non-empty string.`)
+}
+
+function requireNullableString(value: unknown, field: string): string | null {
+  if (value == null) {
+    return null
+  }
+  return requireString(value, field)
+}
+
+function requireNumber(value: unknown, field: string): number {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value
+  }
+  throw invalidPayload(`${field} must be a finite number.`)
+}
+
+function requireNullableNumber(value: unknown, field: string): number | null {
+  if (value == null) {
+    return null
+  }
+  return requireNumber(value, field)
+}
+
+function requireBoolean(value: unknown, field: string): boolean {
+  if (typeof value === 'boolean') {
+    return value
+  }
+  throw invalidPayload(`${field} must be a boolean.`)
+}
+
+function requireEnum<T extends string>(value: unknown, allowed: readonly T[], field: string): T {
+  if (typeof value === 'string' && (allowed as readonly string[]).includes(value)) {
+    return value as T
+  }
+  throw invalidPayload(`${field} must be one of ${allowed.join(', ')}.`)
+}
+
+function invalidPayload(message: string) {
+  return new LivePeopleDataError({
+    code: 'sync.live.invalid_payload',
+    status: 502,
+    message: `Live continuity entitlement payload is invalid: ${message}`
+  })
 }
 
 async function fetchSnapshotFromHttp(input: { session: WebSession }) {
@@ -181,6 +344,7 @@ export function buildPeopleSnapshot(input: {
   peopleById: Record<string, PersonDetail>
   circles: CircleSummary[]
   syncPanel: SyncPanel
+  entitlement: EntitlementSnapshot
 }): CompanionSnapshot {
   return {
     session: input.session,
@@ -188,6 +352,7 @@ export function buildPeopleSnapshot(input: {
     peopleById: input.peopleById,
     circles: input.circles,
     syncPanel: input.syncPanel,
+    entitlement: input.entitlement,
     searchResults: []
   }
 }

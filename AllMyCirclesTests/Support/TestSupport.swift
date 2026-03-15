@@ -8,9 +8,12 @@ enum TestSupport {
         useFixtureCaptureData: Bool = true,
         uiTestMode: Bool = false,
         syncRuntimeMode: AppLaunchConfiguration.SyncRuntimeMode = .fake,
+        entitlementRuntimeMode: AppLaunchConfiguration.EntitlementRuntimeMode = .fake,
         hostedSyncBaseURL: String? = nil,
         hostedSyncUserID: String? = nil,
-        hostedSyncBearerToken: String? = nil
+        hostedSyncBearerToken: String? = nil,
+        hostedEntitlementBaseURL: String? = nil,
+        hostedEntitlementEndpointPath: String? = nil
     ) -> AppLaunchConfiguration {
         AppLaunchConfiguration(
             resetPersistentStores: resetPersistentStores,
@@ -18,9 +21,12 @@ enum TestSupport {
             uiTestMode: uiTestMode,
             uiTestSeedScenario: nil,
             syncRuntimeMode: syncRuntimeMode,
+            entitlementRuntimeMode: entitlementRuntimeMode,
             hostedSyncBaseURL: hostedSyncBaseURL,
             hostedSyncUserID: hostedSyncUserID,
-            hostedSyncBearerToken: hostedSyncBearerToken
+            hostedSyncBearerToken: hostedSyncBearerToken,
+            hostedEntitlementBaseURL: hostedEntitlementBaseURL,
+            hostedEntitlementEndpointPath: hostedEntitlementEndpointPath
         )
     }
 

@@ -115,9 +115,16 @@ struct DraftMatchCandidate: Equatable, Identifiable {
 
 @MainActor
 final class RelationshipMemoryStore {
+    struct EntitlementGateFailure: Error, Equatable {
+        let code: EntitlementFailureCode
+        let message: String
+        let snapshot: EntitlementSnapshot
+    }
+
     enum StoreError: Error, Equatable {
         case draftNotFound(UUID)
         case finalizeBlocked([DraftValidationFailure])
+        case entitlementBlocked(EntitlementGateFailure)
         case contactNotFound(UUID)
         case circleNotFound(UUID)
         case eventNotFound(UUID)
@@ -126,6 +133,7 @@ final class RelationshipMemoryStore {
 
     private let container: ModelContainer
     private let context: ModelContext
+    private var entitlementSnapshotOverride: EntitlementSnapshot?
 
     init(inMemory: Bool = false, resetOnLaunch: Bool = false) throws {
         let schema = Schema([
@@ -149,6 +157,14 @@ final class RelationshipMemoryStore {
 
         context = ModelContext(container)
         context.autosaveEnabled = false
+    }
+
+    func setEntitlementSnapshot(_ snapshot: EntitlementSnapshot?) {
+        entitlementSnapshotOverride = snapshot
+    }
+
+    func fetchEntitlementSnapshot() throws -> EntitlementSnapshot {
+        try effectiveEntitlementSnapshot()
     }
 
     func createDraft(
@@ -360,6 +376,20 @@ final class RelationshipMemoryStore {
             draft.markUpdated()
             try save()
             throw StoreError.finalizeBlocked(validation.failures)
+        }
+
+        if case .keepSeparate = draft.matchDecision {
+            let snapshot = try effectiveEntitlementSnapshot()
+            if let failure = entitlementGateFailure(for: snapshot) {
+                try persistEntitlementBlock(failure, for: draft)
+                throw StoreError.entitlementBlocked(failure)
+            }
+        } else if case .undecided = draft.matchDecision {
+            let snapshot = try effectiveEntitlementSnapshot()
+            if let failure = entitlementGateFailure(for: snapshot) {
+                try persistEntitlementBlock(failure, for: draft)
+                throw StoreError.entitlementBlocked(failure)
+            }
         }
 
         let finalizedContact: Contact
@@ -882,6 +912,31 @@ final class RelationshipMemoryStore {
     func fetchContacts() throws -> [Contact] {
         let descriptor = FetchDescriptor<Contact>(sortBy: [SortDescriptor(\Contact.createdAt, order: .reverse)])
         return try context.fetch(descriptor)
+    }
+
+    private func effectiveEntitlementSnapshot() throws -> EntitlementSnapshot {
+        let finalizedContactCount = (try fetchContacts()).count
+        let baseSnapshot = entitlementSnapshotOverride ?? EntitlementSnapshot.defaultFreeTier(usedContacts: finalizedContactCount)
+        return baseSnapshot.projectingContactUsage(usedCount: finalizedContactCount)
+    }
+
+    private func entitlementGateFailure(for snapshot: EntitlementSnapshot) -> EntitlementGateFailure? {
+        guard let code = snapshot.blockedCreationFailureCode,
+              let message = snapshot.blockedCreateMessage else {
+            return nil
+        }
+
+        return EntitlementGateFailure(code: code, message: message, snapshot: snapshot)
+    }
+
+    private func persistEntitlementBlock(_ failure: EntitlementGateFailure, for draft: ContactDraft) throws {
+        draft.processingState = .blocked
+        draft.lastValidationFailureCodes = []
+        draft.lastProcessingErrorCode = failure.code.rawValue
+        draft.lastProcessingErrorMessage = failure.message
+        draft.lastProcessingErrorAt = .now
+        draft.markUpdated()
+        try save()
     }
 
     func fetchContacts(matching query: ContactRecallQuery, filters: [ContactRecallFilter] = []) throws -> [ContactRecallResult] {

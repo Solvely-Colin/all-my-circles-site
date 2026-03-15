@@ -4,7 +4,16 @@ import Foundation
 enum UITestSeeder {
     static func seedIfNeeded(into store: RelationshipMemoryStore, scenario: AppLaunchConfiguration.UITestSeedScenario?) throws {
         guard let scenario else { return }
-        guard try store.fetchContacts().isEmpty else { return }
+        let existingContacts = try store.fetchContacts()
+        if existingContacts.isEmpty == false {
+            switch scenario {
+            case .entitlementFreeAtLimit, .entitlementPaid, .entitlementStale:
+                try seedEntitlementPeople(into: store, existingContacts: existingContacts)
+            case .circlesAndHistory, .contextualRecall, .ambiguousMatchReview, .syncLocalOnly, .syncHealthy, .syncNeedsAttention:
+                return
+            }
+            return
+        }
 
         switch scenario {
         case .circlesAndHistory:
@@ -19,6 +28,8 @@ enum UITestSeeder {
             try seedSyncHealthy(into: store)
         case .syncNeedsAttention:
             try seedSyncNeedsAttention(into: store)
+        case .entitlementFreeAtLimit, .entitlementPaid, .entitlementStale:
+            try seedEntitlementPeople(into: store)
         }
     }
 
@@ -269,5 +280,60 @@ enum UITestSeeder {
             sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "failed-sync")]
         )
         _ = try store.finalizeDraft(id: draft.id)
+    }
+
+    private static func seedEntitlementPeople(
+        into store: RelationshipMemoryStore,
+        existingContacts: [Contact]? = nil
+    ) throws {
+        let persistedContacts: [Contact]
+        if let existingContacts {
+            persistedContacts = existingContacts
+        } else {
+            persistedContacts = try store.fetchContacts()
+        }
+        var jordan = persistedContacts.first(where: { $0.fullName == "Jordan Builder" })
+        let startingIndex = persistedContacts.count + 1
+
+        if startingIndex <= 20 {
+            for index in startingIndex...20 {
+                let fullName = index == 20 ? "Jordan Builder" : "Seed Person \(index)"
+                let organizationName = index == 20 ? "Northstar Studio" : "Org \(index)"
+                let notes = index == 20 ? "Climate community builder" : "Seed note \(index)"
+                let draft = try store.createDraft(
+                    captureEntryPoint: .quickAdd,
+                    processingState: .readyForReview,
+                    fullName: fullName,
+                    organizationName: organizationName,
+                    emailAddress: "person\(index)@example.com",
+                    notes: notes,
+                    encounterDrafts: [
+                        EncounterDraft(
+                            occurredAt: Date(timeIntervalSince1970: 1_701_900_000 + Double(index)),
+                            locationName: "Atlas Hall \(index)",
+                            eventName: "Founder Session \(index)",
+                            notes: notes
+                        )
+                    ],
+                    sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "seed-\(index)")]
+                )
+                let contact = try store.finalizeDraft(id: draft.id)
+                if index == 20 {
+                    jordan = contact
+                }
+            }
+        }
+
+        if let jordan,
+           try store.fetchCircles().contains(where: { $0.name == "Builders" }) == false {
+            let builders = Circle(
+                name: "Builders",
+                emoji: "⚒️",
+                notes: "Existing memberships should stay visible while create is blocked.",
+                smartRuleSeedMetadata: ["interest": "climate"]
+            )
+            try store.save(circle: builders)
+            try store.addContact(jordan, to: builders)
+        }
     }
 }

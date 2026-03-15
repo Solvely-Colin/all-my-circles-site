@@ -21,10 +21,10 @@ Guidelines:
 - Description: The product supports a free tier up to 20 contacts and a paid path for unlimited contacts plus premium capabilities.
 - Why it matters: Packaging affects real launch behavior, upgrade pressure, and what value is preserved for habit formation.
 - Source: user
-- Primary owning slice: M003/S03
-- Supporting slices: M003/S01, M003/S02
+- Primary owning slice: M003/S05
+- Supporting slices: M003/S01, M003/S03, M003/S04
 - Validation: mapped
-- Notes: Current pricing values are working contract assumptions and may be refined later.
+- Notes: S01 proved authoritative 20-contact enforcement plus seeded paid/stale entitlement behavior; real upgrade and restore completion remains for S05.
 
 
 ### R013 — Follow-up reminders and inbox workflow
@@ -33,10 +33,10 @@ Guidelines:
 - Description: Users can manage reminders and follow-up actions from a dedicated workflow that turns remembered relationships into actual follow-through.
 - Why it matters: Follow-up is part of the promised long-term value and a major candidate paid differentiator.
 - Source: user
-- Primary owning slice: M003/S02
-- Supporting slices: M003/S01, M003/S03
+- Primary owning slice: M003/S04
+- Supporting slices: M003/S01, M003/S05
 - Validation: mapped
-- Notes: Reminder access is intended to be paid-only, but the workflow itself belongs in the long-term capability contract now.
+- Notes: S01 established the provider-neutral premium gate and entitlement diagnostics that the paid follow-up workflow will consume later.
 
 ### R014 — HubSpot bidirectional sync and conflict resolution
 - Class: integration
@@ -71,28 +71,16 @@ Guidelines:
 - Validation: mapped
 - Notes: AI should deepen memory quality without reducing user trust or control.
 
-### R020 — Stable full-surface verification for capture, recall, and sync
-- Class: quality-attribute
-- Status: active
-- Description: Full-scheme and targeted mobile UI verification execute the intended tests reliably, and the known red UI regressions are resolved.
-- Why it matters: Future milestones need trustworthy UI proof instead of caveated selectors and partially red full-suite runs.
-- Source: execution
-- Primary owning slice: M002/S01
-- Supporting slices: M002/S04
-- Validation: mapped
-- Notes: This includes the existing capture review and contextual recall UI regressions plus the 0-executed selector issue. M002 improved truthful proof elsewhere but did not retire this requirement; the mobile ambiguous-review failures and relaunch/selector caveat remain open at milestone close.
-
-
 ### R022 — Web workspace for management, export, and bulk operations
 - Class: launchability
 - Status: active
 - Description: The web app supports meaningful desktop workflows for contact management, bulk editing, advanced search, export, timeline visibility, and organization.
 - Why it matters: The PRD explicitly positions the web app as more than a CRM companion, especially for non-HubSpot users.
 - Source: user
-- Primary owning slice: M003/S01
-- Supporting slices: M003/S02, M003/S03
+- Primary owning slice: M003/S02
+- Supporting slices: M003/S01, M003/S03
 - Validation: mapped
-- Notes: This grows the web companion into a true workspace without displacing the iPhone-led core loop.
+- Notes: S01 proved entitlement-aware workspace continuity, plan diagnostics, and over-limit read access; S02/S03 finish all-contacts depth, bulk actions, and export.
 
 ### R023 — Shared billing and entitlement model across iOS and web
 - Class: operability
@@ -100,10 +88,10 @@ Guidelines:
 - Description: Billing and access rules are enforced coherently across Stripe on web, StoreKit 2 on iOS, and backend entitlements.
 - Why it matters: Monetization only works if plan state and feature access stay coherent across surfaces.
 - Source: user
-- Primary owning slice: M003/S03
-- Supporting slices: M003/S02
+- Primary owning slice: M003/S05
+- Supporting slices: M003/S01
 - Validation: mapped
-- Notes: The backend entitlement layer is the authoritative access contract.
+- Notes: S01 proved the backend-authenticated entitlement snapshot and cross-surface diagnostics; live Stripe and StoreKit reconciliation remain for S05.
 
 ## Validated
 
@@ -171,7 +159,7 @@ Guidelines:
 - Primary owning slice: M001/S04
 - Supporting slices: M001/S01
 - Validation: validated
-- Notes: The current proof remains seam-real but seed-backed until M002 wires the live backend adapter.
+- Notes: M001 validated the baseline account-backed sync shape; M002 later wired the real hosted adapter without changing the local-first onboarding contract.
 
 ### R007 — Meaningful web companion for M001
 - Class: launchability
@@ -183,17 +171,6 @@ Guidelines:
 - Supporting slices: M001/S03
 - Validation: validated
 - Notes: Later milestones expand this companion into a broader workspace.
-
-### R008 — Conservative repeat-encounter matching
-- Class: quality-attribute
-- Status: validated
-- Description: When a user meets the same person again, the system only auto-merges at high confidence and otherwise asks the user to confirm while preserving encounter history.
-- Why it matters: Relationship memory is damaged by silent incorrect merges more than by occasional duplicate review.
-- Source: user
-- Primary owning slice: M002/S03
-- Supporting slices: M002/S02
-- Validation: validated
-- Notes: S03 proved store-owned candidate ranking, explicit merge-vs-keep-separate review decisions, ambiguous finalize blocking, and append-only merged encounter/source history.
 
 ### R010 — Failure visibility for sync and data confidence
 - Class: failure-visibility
@@ -237,18 +214,29 @@ Guidelines:
 - Primary owning slice: M002/S01
 - Supporting slices: M002/S04
 - Validation: validated
-- Notes: S01 wired runtime-selectable hosted continuity on the supported contact/source-capture boundary, and S04 re-verified that hosted continuity remained green after the full assembled milestone refresh.
+- Notes: S01 shipped the live hosted seam and S04 closed the milestone with green hosted mobile/web/smoke continuity proof through `scripts/verify-s01-live-continuity.sh` and `scripts/verify-m002-assembled.sh`.
 
-### R021 — Higher-quality capture review, enrichment, and draft confidence handling
-- Class: core-capability
+### R020 — Stable full-surface verification for capture, recall, and sync
+- Class: quality-attribute
 - Status: validated
-- Description: Users get better extraction quality, clearer review flows, stronger draft diagnostics, and smarter enrichment so imperfect real-world inputs are faster to save correctly.
-- Why it matters: Capture quality is one of the top success features and determines whether the product feels magical or tedious.
+- Description: Full-scheme and targeted mobile UI verification execute the intended tests reliably, and the known red UI regressions are resolved.
+- Why it matters: Future milestones need trustworthy UI proof instead of caveated selectors and partially red full-suite runs.
+- Source: execution
+- Primary owning slice: M002/S01
+- Supporting slices: M002/S04
+- Validation: validated
+- Notes: S04 replaced the false-green selector caveat with authoritative executed-test wrappers that run real capture relaunch, recall/detail, and sync attention phases and fail on `Executed 0 tests`.
+
+### R008 — Conservative repeat-encounter matching
+- Class: quality-attribute
+- Status: validated
+- Description: When a user meets the same person again, the system only auto-merges at high confidence and otherwise asks the user to confirm while preserving encounter history.
+- Why it matters: Relationship memory is damaged by silent incorrect merges more than by occasional duplicate review.
 - Source: user
 - Primary owning slice: M002/S03
-- Supporting slices: M002/S02, M002/S04
+- Supporting slices: M002/S02
 - Validation: validated
-- Notes: S03 proved separate import-vs-match trust presentation, persisted draft match diagnostics, explicit ambiguous-review controls, and richer saved-memory source/merge detail after finalize. S04 preserved those truth surfaces through the Bento refresh.
+- Notes: S03 proved store-owned candidate ranking, explicit merge-vs-keep-separate review decisions, ambiguous finalize blocking, and append-only merged encounter/source history.
 
 ### R024 — Bento-guided premium UI refresh for M002 surfaces
 - Class: differentiator
@@ -259,7 +247,18 @@ Guidelines:
 - Primary owning slice: M002/S04
 - Supporting slices: M002/S02, M002/S03
 - Validation: validated
-- Notes: S04 shipped shared Bento tokens/primitives across the touched mobile and web surfaces and verified the refreshed web companion routes through browser/UAT while preserving diagnostics and trust surfaces.
+- Notes: S04 shipped shared Bento mobile/web styling seams, passed the premium shell/detail contract tests, and verified the refreshed local companion routes in-browser.
+
+### R021 — Higher-quality capture review, enrichment, and draft confidence handling
+- Class: core-capability
+- Status: validated
+- Description: Users get better extraction quality, clearer review flows, stronger draft diagnostics, and smarter enrichment so imperfect real-world inputs are faster to save correctly.
+- Why it matters: Capture quality is one of the top success features and determines whether the product feels magical or tedious.
+- Source: user
+- Primary owning slice: M002/S03
+- Supporting slices: M002/S02, M002/S04
+- Validation: validated
+- Notes: S03 proved separate import-vs-match trust presentation, persisted draft match diagnostics, explicit ambiguous-review controls, and richer saved-memory source/merge detail after finalize.
 
 ## Deferred
 
@@ -321,28 +320,28 @@ Guidelines:
 | R006 | launchability | validated | M001/S04 | M001/S01 | validated |
 | R007 | launchability | validated | M001/S04 | M001/S03 | validated |
 | R008 | quality-attribute | validated | M002/S03 | M002/S02 | validated |
-| R009 | launchability | active | M003/S03 | M003/S01, M003/S02 | mapped |
+| R009 | launchability | active | M003/S05 | M003/S01, M003/S03, M003/S04 | mapped |
 | R010 | failure-visibility | validated | M001/S04 | M002/S02, M002/S03, M004/S02 | validated |
 | R011 | core-capability | validated | M002/S02 | M002/S03 | validated |
 | R012 | core-capability | validated | M002/S02 | M002/S03 | validated |
-| R013 | primary-user-loop | active | M003/S02 | M003/S01, M003/S03 | mapped |
+| R013 | primary-user-loop | active | M003/S04 | M003/S01, M003/S05 | mapped |
 | R014 | integration | active | M004/S02 | M003/S03, M004/S01, M004/S03 | mapped |
 | R015 | admin/support | active | M005/S02 | M005/S01, M006/S02 | mapped |
 | R016 | differentiator | active | M006/S01 | M005/S01, M006/S02 | mapped |
 | R017 | anti-feature | out-of-scope | none | none | n/a |
 | R018 | anti-feature | out-of-scope | none | none | n/a |
 | R019 | launchability | validated | M002/S01 | M002/S04 | validated |
-| R020 | quality-attribute | active | M002/S01 | M002/S04 | mapped |
+| R020 | quality-attribute | validated | M002/S01 | M002/S04 | validated |
 | R021 | core-capability | validated | M002/S03 | M002/S02, M002/S04 | validated |
-| R022 | launchability | active | M003/S01 | M003/S02, M003/S03 | mapped |
-| R023 | operability | active | M003/S03 | M003/S02 | mapped |
+| R022 | launchability | active | M003/S02 | M003/S01, M003/S03 | mapped |
+| R023 | operability | active | M003/S05 | M003/S01 | mapped |
 | R024 | differentiator | validated | M002/S04 | M002/S02, M002/S03 | validated |
 | R025 | core-capability | deferred | none | none | unmapped |
 | R026 | operability | deferred | none | none | unmapped |
 
 ## Coverage Summary
 
-- Active requirements: 6
-- Mapped to slices: 6
-- Validated: 18
+- Active requirements: 7
+- Mapped to slices: 7
+- Validated: 15
 - Unmapped active requirements: 0

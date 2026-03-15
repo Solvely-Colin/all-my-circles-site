@@ -22,6 +22,29 @@ create table if not exists sync_runs (
   observed_at timestamptz not null default now()
 );
 
+create table if not exists entitlement_snapshots (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references app_users(id) on delete cascade,
+  tier text not null check (tier in ('free', 'paid')),
+  source text not null check (source in ('backend_authenticated', 'backendAuthenticated')),
+  contacts_used integer not null default 0 check (contacts_used >= 0),
+  contact_limit integer check (contact_limit is null or contact_limit >= 0),
+  feature_gates jsonb not null default '{"followUpReminders": false, "workspaceExport": false, "bulkOperations": false}'::jsonb,
+  attention_state text not null default 'ok' check (attention_state in ('ok', 'needsAttention')),
+  attention_code text,
+  attention_summary text,
+  stale_after_seconds integer not null default 900 check (stale_after_seconds > 0),
+  last_refreshed_at timestamptz not null default now(),
+  last_successful_refresh_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint entitlement_snapshot_attention_check check (
+    (attention_state = 'ok' and attention_code is null)
+    or attention_state = 'needsAttention'
+  )
+);
+create index if not exists entitlement_snapshots_user_refresh_idx on entitlement_snapshots(user_id, last_refreshed_at desc);
+
 create table if not exists circles (
   id uuid primary key,
   user_id uuid not null references app_users(id) on delete cascade,
@@ -148,6 +171,36 @@ create table if not exists source_captures (
   )
 );
 create index if not exists source_captures_contact_created_idx on source_captures(contact_id, created_at desc);
+
+create view if not exists entitlement_snapshot_projection as
+select
+  user_id,
+  tier,
+  source,
+  contacts_used,
+  contact_limit,
+  case
+    when contact_limit is null then null
+    else greatest(contact_limit - contacts_used, 0)
+  end as contacts_remaining,
+  feature_gates,
+  case
+    when extract(epoch from (now() - last_refreshed_at)) >= stale_after_seconds then 'needsAttention'
+    else attention_state
+  end as attention_state,
+  case
+    when extract(epoch from (now() - last_refreshed_at)) >= stale_after_seconds then 'entitlement.snapshot.stale'
+    else attention_code
+  end as attention_code,
+  case
+    when extract(epoch from (now() - last_refreshed_at)) >= stale_after_seconds then coalesce(attention_summary, 'The backend-authenticated entitlement snapshot is stale.')
+    else attention_summary
+  end as attention_summary,
+  last_refreshed_at,
+  last_successful_refresh_at,
+  stale_after_seconds,
+  (extract(epoch from (now() - last_refreshed_at)) >= stale_after_seconds) as is_stale
+from entitlement_snapshots;
 
 create view if not exists sync_attention_records as
 select 'contact'::text as entity_type, id as record_id, user_id, last_failure_phase, last_failure_code, last_failure_summary, retry_count, last_attempted_at

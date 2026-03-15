@@ -1,130 +1,134 @@
 # M003 — Research
 
-**Date:** 2026-03-11
+**Date:** 2026-03-14
 
 ## Summary
 
-M003 should start by proving the **authoritative entitlement contract and limit enforcement path**, not by building broad workspace UI first. The biggest launch risk in this milestone is not whether the web companion can render more cards — it is whether free-vs-paid state, contact limits, and premium workflow gates stay coherent across backend, web, and iOS. The current codebase already has strong reusable seams for local truth, synced read models, visible failure state, and shared Bento UI. What it does **not** yet have is any billing, subscription, entitlement, export, reminder, or limit-enforcement runtime. That means slice ordering should first establish the backend/system contract for plan state and visible gating, then add follow-up/workspace capabilities on top of that contract rather than inventing premium-only UI before the access model exists.
+M003 should start by locking the **authoritative contracts** that the current codebase is missing, not by jumping straight into checkout UI or a larger web shell. The existing repo already has strong reusable seams: `RelationshipMemoryStore` owns authoritative save/finalize behavior, `CaptureFlowViewModel` funnels every create/import path through that store boundary, `SyncStatusViewModel` / `SyncStatusView` already show the preferred “premium but explicit” diagnostics pattern, and the web companion already has a server-side read-model seam in `web-companion/lib/data/people.ts` plus a live continuity seam in `web-companion/lib/data/live-people.ts`. The best first proof is therefore: **backend-authenticated entitlement snapshot + save-time free-tier enforcement + visible plan diagnostics on iOS and web**.
 
-The primary recommendation is: **reuse the existing store-owned truth + view-model projection + explicit diagnostic surfaces pattern everywhere in M003.** `RelationshipMemoryStore`, `PeopleOrganizationViewModel`, the live web snapshot seam, and the sync status surfaces already define how this product stays inspectable and agent-friendly. M003 should extend those seams with additive entitlement, follow-up, and workspace projections instead of creating page-local logic or separate web-only semantics. For monetization, the backend must be the source of entitlement truth; Stripe and StoreKit 2 should feed it, not compete with it. For workspace growth, the safest first proof is advanced search/filtering and bulk organization on the existing read model, followed by export and follow-up inbox workflows once the entitlement and limit contracts are stable.
+The biggest surprise is that the current “workspace” is still much thinner than the Bento shell makes it look. The web companion is an authored App Router shape, but the executable runtime is still plain Node (`web-companion/server.mjs`) with duplicated `.js` companions because the current harness does not run `.tsx` directly. More importantly, the live web path is still **recent-people-centric** and not truly workspace-grade: `searchLivePeople()` only searches `snapshot.recentPeople`, the default pages use hardcoded sessions, and the live auth seam currently sends `Authorization: Bearer <userId>` instead of using a real continuity bearer token. On mobile, `PeopleOrganizationViewModel.refresh()` only loads `fetchRecentContacts(limit: 20)`, which matches the free-plan cap by coincidence and is far too narrow for paid bulk management/export workflows.
+
+Primary recommendation: sequence M003 as **(1) entitlement contract and over-limit proof, (2) workspace data/query contract expansion, (3) follow-up workflow on the existing relationship model, (4) real Stripe + StoreKit provider ingestion into the backend entitlement store**. Do not lead with Stripe Checkout or StoreKit screens. If the backend entitlement/user/account mapping is not authoritative first, M003 will produce attractive but operationally false progress.
 
 ## Recommendation
 
-Take M003 in this order:
+1. **Prove the entitlement contract first.**
+   - Add a backend entitlement snapshot that is provider-neutral.
+   - Make the backend snapshot authoritative for plan tier, usage, refresh state, and attention/failure codes.
+   - Enforce the free 20-contact cap at the store-owned finalize/save boundary, not in views.
+   - Mirror the existing sync diagnostics pattern for plan state on iOS and web.
 
-1. **Prove the entitlement boundary first**: backend-authenticated entitlement snapshot, free-tier 20-contact enforcement, visible blocked-create behavior, and premium gate surfaces on both web and iOS.
-2. **Then add follow-up workflow on the existing people/timeline model**: a dedicated inbox/reminder projection that reuses contacts, encounters, circles, and recall context rather than inventing a generic CRM task model.
-3. **Then expand the web workspace**: advanced search/filtering, bulk organization edits, and file export on the existing people read-model seam.
-4. **Only after that, wire real purchase flows**: Stripe checkout/portal and StoreKit 2 purchase/entitlement refresh feeding the same backend entitlement store.
+2. **Upgrade the workspace data contract before building bulk/export/search UI.**
+   - The current web/mobile organization layers are optimized for recent people, not all-contacts desktop workflows.
+   - Add an all-contacts query/search/sort/filter/export boundary over the existing relationship-memory model.
+   - Keep this model relationship-first; do not invent a parallel “CRM table” model for web.
 
-Why: the current repo is already optimized around authoritative model/store boundaries, cross-surface read-model reuse, and visible failure diagnostics. If M003 starts with flashy workspace UI or disconnected billing integrations, it will likely create entitlement drift, duplicated filtering logic, and hidden launch bugs. The safest path is contract-first, then projection/UI.
+3. **Build follow-up on top of relationship memory, not as a generic task manager.**
+   - Reminders should attach to `Contact` and encounter context.
+   - Inbox state, due-state queries, and reminder completion should stay tied to the relationship model.
+   - Delivery-channel expansion should remain optional unless explicitly promoted into scope.
 
-## Don't Hand-Roll
+4. **Integrate Stripe Checkout/Portal and StoreKit 2 only after the entitlement store exists.**
+   - Stripe and StoreKit should feed the backend entitlement snapshot.
+   - iOS and web UI should read the normalized snapshot, not raw provider state.
+   - Plan restore/refresh/reconciliation must be part of the contract, not a later support fix.
+
+## Don’t Hand-Roll
 
 | Problem | Existing Solution | Why Use It |
 |---------|------------------|------------|
-| Web billing flows for subscriptions and management | Stripe Checkout + Customer Portal + verified webhooks | Stripe already provides subscription lifecycle, portal UX, and eventing; hand-rolling billing state or card flows would create avoidable security and operability risk. |
-| iOS subscription purchase state | StoreKit 2 transactions, current entitlements, subscription status, and App Store Server Notifications | Apple owns the purchase ledger on iOS. Local-only receipt heuristics or custom polling will drift and break cross-platform trust. |
-| Cross-platform premium access truth | Backend entitlement table/snapshot derived from Stripe + StoreKit events | R023 explicitly requires backend-authoritative entitlements. Let providers feed one canonical access model rather than gating features independently per surface. |
-| Desktop workspace querying | Existing `PeopleOrganizationViewModel` + `RelationshipMemoryStore` read-model/search seams | The app already has a people/circles/detail/recall projection model. Reusing it avoids web-only search semantics and keeps iOS/web continuity coherent. |
-| Live web data transport | Existing `getLiveCompanionSnapshot` / `buildPeopleSnapshot` seam | The web companion already expects an authenticated snapshot contract with structured failure codes. Extend that instead of inventing page-specific fetch shapes. |
-| Export formats | Standard CSV/JSON file export | Export is a solved problem. A simple, explicit file export is more trustworthy and scope-safe than bespoke “reporting” systems in this milestone. |
-| In-product follow-up workflow | Existing contact + encounter timeline model with additive reminder/follow-up records | Follow-up should attach to the current relationship-memory graph; a separate CRM-style tasks subsystem would dilute product semantics and add mapping overhead. |
+| Web subscription purchase and billing management | Stripe Checkout + Billing Portal + subscription webhooks | Stripe already handles hosted checkout, customer self-serve billing changes, and lifecycle events like `checkout.session.completed` and `customer.subscription.updated`; hand-rolling this would create avoidable billing-state drift. |
+| iOS purchase state, restore, and ongoing entitlement updates | StoreKit 2 `Transaction.currentEntitlements` + `Transaction.updates` + `appAccountToken` | This is the platform-native path for current access, out-of-app renewals, restore behavior, and account linkage back to your backend user. |
+| Entitlement/failure visibility UI | Existing sync-status pattern (`SyncStatusViewModel`, `SyncStatusView`, web `syncPanel`) | The repo already has a strong premium diagnostic surface. Mirror it instead of inventing a second “status card” pattern for plans. |
+| Advanced workspace search over real synchronized data | Backend Postgres query/search endpoint over the existing relationship model | Current live search only inspects `recentPeople`; advanced search, export, and bulk actions need a broader backend query contract, not a bigger client filter. |
+| First export surface | File-based CSV export | CSV is a standard, low-risk first export target for desktop workflows and avoids building a premature reporting subsystem. |
 
 ## Existing Code and Patterns
 
-- `AllMyCircles/Core/Persistence/RelationshipMemoryStore.swift` — the authoritative local model boundary. It already owns draft creation/finalize, matching, sync metadata, recent contacts, and recall/search support. M003 should extend this store additively for contact-limit checks, follow-up records, export queries, and workspace bulk mutations.
-- `AllMyCircles/Features/People/ViewModels/PeopleOrganizationViewModel.swift` — the current organization/read-model projection seam for recent people, circles, detail snapshots, recall state, and memberships. This is the right pattern to extend for advanced search filters, timeline visibility, follow-up inbox projections, and bulk selection state.
-- `AllMyCircles/Features/Capture/ViewModels/CaptureFlowViewModel.swift` — shows the established pattern of store-owned truth with view-model orchestration and explicit diagnostics. Limit enforcement for free-tier creation should follow this model rather than being buried only in UI controls.
-- `AllMyCircles/Features/Sync/ViewModels/SyncStatusViewModel.swift` and `AllMyCircles/Features/Sync/Views/SyncStatusView.swift` — the best existing example of a durable user-visible status surface with failure details, retry behavior, and consistent labels. Entitlement sync and billing attention states should copy this “visible failure, inspectable summary” approach.
-- `AllMyCircles/Features/Sync/Services/SyncCoordinator.swift` — current sequential, authoritative sync orchestration. The same orchestration mindset should apply to entitlement refresh/reconciliation: explicit phases, inspectable errors, and one owner of state transitions.
-- `AllMyCircles/Features/Sync/Services/LiveSyncBackendClient.swift` — proves the codebase already supports environment-selected live backend adapters and structured failure codes. Billing/entitlement and workspace APIs should preserve this explicit contract style instead of silent fallback behavior.
-- `backend/schema/sync-schema.sql` — current backend schema includes app users, sync runs, contacts, circles, encounters, source captures, and attention views, but **no entitlement, subscription, pricing, reminder, or export tables yet**. M003 must therefore be additive at the schema layer.
-- `web-companion/lib/data/people.ts` — defines the current web snapshot contract: recent people, circles, peopleById, search results, and sync panel. This is the natural expansion point for workspace snapshot fields like bulk-selection metadata, export eligibility, follow-up counts, and entitlement summary.
-- `web-companion/lib/data/live-people.ts` — already enforces snapshot shape validation and structured live errors such as `sync.live.auth_missing`, `sync.live.config_missing`, and `sync.live.invalid_payload`. M003 should maintain this failure-code discipline for workspace and entitlement endpoints.
-- `web-companion/app/(app)/people/page.tsx`, `web-companion/app/(app)/people/[id]/page.tsx`, and `web-companion/app/(app)/circles/page.tsx` — current Bento web surfaces are still “companion” read views, not a true workspace. They already reuse shared primitives and the existing data seam, so M003 should expand these routes rather than forking a second shell.
-- `web-companion/components/bento-primitives.tsx` and `AllMyCircles/Features/Shared/Bento/*` — shared premium UI vocabulary already exists. Workspace/paywall/billing/follow-up surfaces should use these instead of introducing a parallel visual system.
-- `AllMyCircles/Core/Support/AppLaunchConfiguration.swift` — proves runtime env-driven feature/backend selection already exists. This is useful for staged entitlement runtimes, StoreKit test configuration, and local-vs-live billing verification.
+### Reuse directly
+
+- `AllMyCircles/Core/Persistence/RelationshipMemoryStore.swift` — authoritative local persistence boundary for drafts, finalize/save, merge decisions, recall queries, circle membership, encounter history, and sync queue state. This is the right place for free-tier contact-limit enforcement because every create/import path already converges here.
+- `AllMyCircles/Features/Capture/ViewModels/CaptureFlowViewModel.swift` — every create/import path (`startQuickAdd`, scan imports, email signature, LinkedIn URL, phone contact) funnels into `store.finalizeDraft`. Any plan gate that lives here instead of the store will be bypassable.
+- `AllMyCircles/Features/Capture/Domain/DraftFinalizeValidator.swift` — good example of semantic validation vs operational failures. Use a separate entitlement/store failure for contact-limit blocking instead of pretending plan state is a draft-shape validation issue.
+- `AllMyCircles/Features/Sync/ViewModels/SyncStatusViewModel.swift` and `AllMyCircles/Features/Sync/Views/SyncStatusView.swift` — the strongest existing pattern for visible operational state, attention codes, refresh actions, and “local data stays safe” messaging.
+- `web-companion/lib/data/people.ts` — current server-side read-model boundary for recent people, circles, detail, recall, and sync panel. Extend this seam for workspace queries instead of pushing data logic into page files.
+- `web-companion/src/support/renderPeopleSyncCompanion.ts` — useful proof seam for page-contract tests without coupling directly to route rendering.
+- `AllMyCircles/Design/BentoTheme.swift` and `web-companion/app/globals.css` — authoritative visual system for touched M003 surfaces.
+- `AllMyCircles/App/UITestSeeder.swift` — existing seeded-scenario pattern for truthful UI proof. Reuse it for free-at-limit, paid, stale entitlement, and follow-up states.
+- `scripts/verify-m002-mobile-surfaces.sh`, `scripts/verify-m002-assembled.sh`, and `scripts/verify-s01-live-continuity.sh` — wrapper-first proof pattern that avoids false-green `Executed 0 tests` runs.
+
+### Constraints hiding in current code
+
+- `AllMyCircles/Features/People/ViewModels/PeopleOrganizationViewModel.swift` — `refresh()` currently calls `fetchRecentContacts(limit: 20)`. That is fine for mobile recency, but it is not a real workspace query model for paid desktop bulk/export workflows.
+- `AllMyCircles/Features/Capture/ViewModels/CaptureFlowViewModel.swift` — `savedContacts` is also recent-only (`limit: 50`), reinforcing that current surfaces are optimized for light memory browsing, not full management.
+- `web-companion/lib/data/live-people.ts` — live search only maps over `snapshot.recentPeople`; “advanced search” will stay fake unless the backend snapshot/query contract expands beyond recents.
+- `web-companion/lib/data/live-people.ts` — live HTTP auth currently sends `Authorization: Bearer ${input.session.userId}` and ignores `continuityBearerToken`. That asymmetry with mobile is a real drift risk for shared billing/entitlements.
+- `web-companion/app/(app)/people/page.tsx` / `circles/page.tsx` / `[id]/page.tsx` — authored App Router structure exists, but executable runtime still depends on parallel `.js` files.
+- `web-companion/scripts/run-tests.mjs` and `web-companion/package.json` — current web harness runs Node test files directly and rewrites `.contract.tsx` / `.integration.tsx` expectations onto `.test.js` files. Do not assume a full Next.js runtime/toolchain is already present.
+- `web-companion/server.mjs` — actual local runtime is a plain Node server with hardcoded session + seed defaults, not a real authenticated web app runtime.
+- `AllMyCircles/Features/Sync/Services/LiveSyncBackendClient.swift` + `SyncCoordinator.swift` — live sync currently only exercises contact/source-capture upload semantics. M003 workspace proof over “real synchronized data” will need backend coverage broader than the current narrow live contract.
+- `backend/schema/sync-schema.sql` — backend schema is Postgres-first and sync-focused today. There are no billing, entitlement, reminder, inbox, or export tables/views yet.
+- `project.yml` — Swift sources are project-generated; new models/tests/features should follow the existing generated-project discipline.
+
+### Likely extension points for M003
+
+- Add a new backend entitlement snapshot/view and mirror it into:
+  - mobile runtime/bootstrap near `AppLaunchConfiguration.swift` and `AllMyCirclesApp.swift`
+  - mobile status surfaces beside `SyncStatusViewModel.swift`
+  - web data seam beside `web-companion/lib/data/people.ts`
+- Add a workspace-oriented query boundary instead of stretching `PeopleOrganizationViewModel` further.
+- Add a reminder/follow-up model linked to `Contact` / `Encounter`, not a standalone generic task subsystem.
 
 ## Constraints
 
-- **Backend entitlement truth is mandatory.** Milestone context and R023 explicitly require backend-authoritative entitlement state across Stripe, StoreKit 2, and product surfaces.
-- **Free-tier search stays useful.** D004 fixed core everyday search as free behavior. M003 can deepen search for paid tiers, but cannot cripple the foundational recall loop to force upgrades.
-- **Current schema is sync-focused, not billing-ready.** `backend/schema/sync-schema.sql` has no subscription/entitlement/reminder/export tables, so M003 must introduce additive schema rather than overload sync tables.
-- **The web companion still runs on a lightweight node/runtime seam.** The repo has authored Next.js-style TS/TSX files plus JS runtime companions; M003 plans should avoid assuming a full production Next.js toolchain already exists everywhere locally.
-- **Verification honesty matters more than green-looking commands.** Prior milestones documented that some Xcode targeted selectors return false-green 0-executed runs. M003 proof should prefer actually executing commands and explicit caveats over plan fiction.
-- **The product model must remain relationship-memory-first.** Follow-up, export, advanced search, and premium gating must extend contacts/encounters/circles/source captures rather than introduce CRM-parallel semantics.
+- **The current web companion is not a full Next.js runtime yet.** Authored `.tsx` files exist, but the runnable truth is still Node + `.js` companions.
+- **Workspace reads are recent-centric.** Both mobile and live web code are tuned for recency snapshots rather than full-table management.
+- **Advanced search is not real on the live path yet.** `searchLivePeople()` only searches `recentPeople` in the fetched snapshot.
+- **Live auth seams are asymmetric.** Mobile has a hosted bearer-token seam; web still authenticates live continuity with a user ID placeholder.
+- **Sync breadth is narrower than the schema suggests.** The backend schema models circles, events, encounters, and source captures, but the current live sync runtime is much closer to “contacts + source captures” than “full workspace data.”
+- **UI proof must stay wrapper-first.** The repo already has evidence that raw selector-based `xcodebuild -only-testing` can false-green with `Executed 0 tests`.
+- **SwiftData model changes should stay additive unless proven otherwise.** The store constructs an explicit schema list in `RelationshipMemoryStore`; new follow-up/entitlement local models should be introduced carefully.
 
 ## Common Pitfalls
 
-- **Letting Stripe and StoreKit each become “truth.”** If web checks Stripe directly and iOS checks StoreKit directly, entitlement drift is inevitable. Always collapse provider events into one backend entitlement snapshot that surfaces consume.
-- **Paywalling the habit loop instead of the expansion layer.** R009 and D004 lock in a useful free product. Blocking core recall/search or hiding existing contacts after limit reach would damage trust and break the launch contract.
-- **Creating web-only workspace query logic.** The repo already has store/view-model/search seams. Re-deriving advanced search independently in the web layer will create mismatch with mobile and later export/follow-up behavior.
-- **Turning follow-up into a generic task manager.** The requirement is relationship follow-through, not a broad CRM to-do product. Anchor reminders to contacts, encounter context, and circles; avoid standalone task semantics unless clearly necessary.
-- **Making export a giant reporting subsystem.** File-based CSV/JSON export is table stakes; custom dashboards/reports are optional and should not block milestone proof.
-- **Hiding free-tier blocks behind disabled buttons only.** Existing product patterns favor explicit visible attention states and diagnostics. When the user hits the 20-contact limit, the product should explain why creation is blocked and what remains available.
-- **Skipping failure-path proof for billing/entitlements.** Successful upgrades matter, but launch support pain comes from edge cases: stale entitlements, webhook lag, StoreKit refresh delay, and limit mismatches. M003 slices should prove at least one diagnosable failure/lag path.
-- **Overbuilding bulk-edit before proving selection/action semantics.** Start with a narrow but real batch operation set (e.g. circle assignment, reminder scheduling, export selection) before broader spreadsheet-like editing.
+- **Putting plan gating in buttons or view-local disables only** — enforce the free-tier cap at `RelationshipMemoryStore.finalizeDraft` / save time so quick add, imports, review flows, and future web actions cannot bypass it.
+- **Treating Stripe or StoreKit as the entitlement source of truth** — both providers should feed one backend entitlement snapshot; iOS and web should render the normalized backend view.
+- **Blocking merge-into-existing when the free user is at the cap** — the cap should block only net-new contacts. Merging a new capture into an existing person should remain allowed.
+- **Building workspace features on top of recent-only snapshots** — bulk edit, export, advanced search, and follow-up inboxes need an all-contacts query contract, not more client filtering on `recentPeople`.
+- **Letting web and mobile auth/account seams diverge further** — before real billing, align how both platforms represent the app user, backend session, and provider identity.
+- **Turning follow-up into a generic task manager** — keep reminders relationship-aware by tying them to contacts and encounter context rather than inventing a second product inside the milestone.
+- **Over-claiming proof from current web surface files** — the authored App Router structure is helpful, but executable truth still lives in `server.mjs`, `.js` route companions, and Node tests.
+- **Exporting internal/raw fields accidentally** — define the first export contract explicitly and exclude sync metadata, import diagnostics, raw source references, and asset IDs unless the user explicitly wants them.
+- **Reintroducing proof drift on iOS** — keep using named wrapper scripts that fail on zero-executed test output instead of falling back to brittle selectors.
 
 ## Open Risks
 
-- Billing/entitlement drift remains the highest trust and support risk in the milestone.
-- The current backend schema and runtime do not yet reveal what auth provider or server framework owns billing webhooks and entitlement reconciliation; that architectural decision may dominate slice scope.
-- Reminder delivery scope is still unresolved: in-product inbox only is much lower risk than email/push/calendar channels.
-- Export may force schema or privacy decisions if source captures, diagnostics, or sync metadata are included naively.
-- Existing R020 verification caveats remain adjacent risk: if M003 adds iOS billing/paywall surfaces, truthful mobile verification discipline must stay explicit.
+- The repo has no representation yet for mapping **app user ↔ Stripe customer ↔ StoreKit `appAccountToken` / transaction history**. That identity contract is the highest-risk M003 billing seam.
+- Reminder delivery is still open: in-product inbox state is straightforward, but push/email/SMS channels would expand scope quickly.
+- The current web runtime duplication (`.tsx` + `.js`) will get more expensive as workspace complexity grows.
+- Timeline/source attribution is still coarse in places; `PeopleOrganizationViewModel` currently applies the first source label across encounter rows, which could make richer timeline/export views misleading.
+- It is easy to accidentally build CRM parity instead of the milestone’s intended “high-value desktop workflows” if search, bulk edit, and follow-up are not tightly scoped.
 
 ## Skills Discovered
 
 | Technology | Skill | Status |
 |------------|-------|--------|
-| Frontend web workspace / Bento UI | `frontend-design` | installed |
-| React / Next.js performance and App Router quality | `vercel-react-best-practices` | installed |
-| SwiftUI iOS surfaces | `swiftui` | installed |
-| Stripe subscriptions | `wshobson/agents@stripe-integration` | available — promising for checkout/subscriptions/webhook patterns; install with `npx skills add wshobson/agents@stripe-integration` |
-| StoreKit 2 | `dpearson2699/swift-ios-skills@storekit` | available — promising for subscription and entitlement sync guidance; install with `npx skills add dpearson2699/swift-ios-skills@storekit` |
-| Next.js App Router | `wshobson/agents@nextjs-app-router-patterns` | available, but lower priority because current repo already has strong local patterns; install with `npx skills add wshobson/agents@nextjs-app-router-patterns` |
-| Postgres schema design | `neon-postgres` | installed locally in available skills list |
-
-## Requirement Notes
-
-### Table stakes already implied by active requirements
-
-- **Visible contact-limit enforcement with existing-data access preserved** should be treated as table stakes for R009, because the milestone context explicitly requires “hit the contact limit and still view existing data while correctly being blocked from creating more until upgrade.”
-- **Shared entitlement snapshot and failure visibility** are table stakes for R023, because backend authority without a visible status surface would recreate the hidden-failure problems M001/M002 deliberately avoided.
-- **Advanced search must build on the existing recall/search contract** rather than replace it, because R022 grows the workspace but D004 preserves foundational free recall.
-- **Follow-up inbox needs to be relationship-aware** rather than generic, because R013’s wording ties follow-through to remembered relationships.
-
-### Likely omissions / candidate requirements to consider explicitly
-
-These are advisory only and should be promoted only if the user wants them bound:
-
-- **Candidate requirement: entitlement diagnostics surface.** Users and future agents may need a visible “plan status / last entitlement refresh / billing source / pending sync issue” surface analogous to sync diagnostics. This feels strongly aligned with R023 and the project’s existing observability pattern.
-- **Candidate requirement: explicit over-limit state behavior.** The repo should likely define whether imports/finalize fail exactly at save time, whether draft creation is still allowed, and whether follow-up/export remain usable while over limit. The milestone context implies some of this, but the exact product contract is not yet explicit.
-- **Candidate requirement: export scope contract.** Clarify whether CSV/JSON exports include only contacts, or also encounters, circles, source-capture provenance, and follow-up state. This matters for launch expectations and privacy/trust.
-- **Candidate requirement: reminder delivery boundary.** Decide whether M003 is in-product inbox + due dates only, or includes local notifications/email/calendar delivery. Current context leaves this open and it materially affects scope.
-
-### Optional / likely advisory rather than binding
-
-- Rich reporting dashboards paired with export.
-- Multi-channel reminder delivery.
-- Sophisticated spreadsheet-grade bulk editing beyond a few high-value batch actions.
-- Pricing optimization details such as discounts or annual-plan tuning (already deferred as R026).
-
-### Clearly out of scope for M003
-
-- HubSpot sync/mapping/conflict workflows (owned by M004).
-- Team sharing / analytics (later milestones).
-- Broad AI enrichment expansion.
-- Any move that makes HubSpot or another provider the system of record.
+| SwiftUI | `swiftui` | installed |
+| React / Next.js | `vercel-react-best-practices` | installed |
+| Stripe | `wshobson/agents@stripe-integration` | available — install with `npx skills add wshobson/agents@stripe-integration` |
+| StoreKit 2 | `dpearson2699/swift-ios-skills@storekit` | available — install with `npx skills add dpearson2699/swift-ios-skills@storekit` |
+| PostgreSQL | `wshobson/agents@postgresql-table-design` | available — install with `npx skills add wshobson/agents@postgresql-table-design` |
 
 ## Sources
 
-- Existing milestone context, requirements, and decisions for M003/R009/R013/R022/R023 (source: local repo `.gsd/milestones/M003/M003-CONTEXT.md`, `.gsd/REQUIREMENTS.md`, `.gsd/DECISIONS.md`)
-- Current mobile truth/model/query patterns (source: local repo `AllMyCircles/Core/Persistence/RelationshipMemoryStore.swift`, `AllMyCircles/Features/People/ViewModels/PeopleOrganizationViewModel.swift`, `AllMyCircles/Features/Capture/ViewModels/CaptureFlowViewModel.swift`)
-- Current sync/failure visibility and live-backend seams (source: local repo `AllMyCircles/Features/Sync/Services/SyncCoordinator.swift`, `AllMyCircles/Features/Sync/ViewModels/SyncStatusViewModel.swift`, `AllMyCircles/Features/Sync/Services/LiveSyncBackendClient.swift`, `backend/schema/sync-schema.sql`)
-- Current web companion snapshot and live runtime contract (source: local repo `web-companion/lib/data/people.ts`, `web-companion/lib/data/live-people.ts`, `web-companion/app/(app)/people/page.tsx`, `web-companion/app/(app)/people/[id]/page.tsx`, `web-companion/app/(app)/circles/page.tsx`)
-- Stripe guidance for customer portal, customer sessions, webhooks, and mobile/digital-goods subscription management (source: Context7 `/websites/stripe`, query: `subscriptions checkout customer portal webhooks entitlements best practices for multi-platform web and iOS app access`)
-- Apple StoreKit 2 guidance for subscription status, entitlements, and App Store Server Notifications (source: Context7 `/websites/developer_apple_storekit`, query: `StoreKit 2 subscriptions currentEntitlements appAccountToken app store server notifications subscription status best practices`)
-- Next.js App Router guidance for search params and dynamic rendering behavior (source: Context7 `/vercel/next.js`, query: `App Router route handlers server components search params dynamic rendering no-store patterns`)
-- Skill discovery results for Stripe, StoreKit, Next.js, React, SwiftUI, and Postgres via `npx skills find` (source: local command output)
+- Stripe subscription integrations should treat Checkout and Billing Portal as hosted flows and rely on subscription webhooks for authoritative lifecycle updates (source: https://docs.stripe.com/billing/subscriptions/webhooks, https://docs.stripe.com/payments/checkout/build-subscriptions, https://docs.stripe.com/customer-management/integrate-customer-portal)
+- StoreKit 2 provides the authoritative device-side streams for current purchase access and cross-device/out-of-app updates, while `appAccountToken` links transactions back to the app’s own account model (source: https://developer.apple.com/documentation/storekit/transaction/currententitlements, https://developer.apple.com/documentation/storekit/transaction/updates, https://developer.apple.com/documentation/storekit/transaction/appaccounttoken)
+- SwiftData supports automatic migrations for additive schema evolution, but the container/schema boundary is explicit and larger changes may need a migration plan (source: Apple SwiftData docs via Context7: `ModelContainer` / `Schema` / `ModelConfiguration`)
+- The iOS app’s authoritative save/finalize/recall/sync queue boundary is `AllMyCircles/Core/Persistence/RelationshipMemoryStore.swift` (source: repository file)
+- All create/import flows already funnel through `AllMyCircles/Features/Capture/ViewModels/CaptureFlowViewModel.swift` (source: repository file)
+- The current mobile people/workspace state is recent-centric and capped in `AllMyCircles/Features/People/ViewModels/PeopleOrganizationViewModel.swift` (source: repository file)
+- The current premium diagnostic pattern is established in `AllMyCircles/Features/Sync/ViewModels/SyncStatusViewModel.swift` and `AllMyCircles/Features/Sync/Views/SyncStatusView.swift` (source: repository files)
+- The backend schema is still sync-first and contains no billing/entitlement/reminder structures in `backend/schema/sync-schema.sql` (source: repository file)
+- The executable web runtime and test harness are still plain Node in `web-companion/server.mjs`, `web-companion/scripts/run-tests.mjs`, and `web-companion/package.json` (source: repository files)
+- The web data/live seams and current search/auth limitations are in `web-companion/lib/data/people.ts`, `web-companion/lib/data/live-people.ts`, and `web-companion/lib/auth/session.ts` (source: repository files)
+- The current truthful lightweight web proof surface passed via `cd web-companion && npm test -- --runInBand src/__tests__/people-sync-continuity.test.js src/__tests__/people-live-continuity.test.js` (source: local command run on 2026-03-14)

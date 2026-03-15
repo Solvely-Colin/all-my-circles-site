@@ -23,23 +23,7 @@ struct DraftReviewView: View {
         Group {
             if let draft = viewModel.currentDraft {
                 ScrollView {
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-                    VStack(alignment: .leading, spacing: BentoTheme.Spacing.xLarge) {
-=======
                     VStack(alignment: .leading, spacing: 18) {
->>>>>>> gsd/M002/S04
-=======
-                    VStack(alignment: .leading, spacing: 18) {
->>>>>>> gsd/M002/S04
-=======
-                    VStack(alignment: .leading, spacing: 18) {
->>>>>>> gsd/M002/S04
-=======
-                    VStack(alignment: .leading, spacing: 18) {
->>>>>>> gsd/M002/S04
                         header(for: draft)
 
                         VStack(alignment: .leading, spacing: 18) {
@@ -77,41 +61,11 @@ struct DraftReviewView: View {
                         }
                         .accessibilityIdentifier("draftFinalizeCard")
                     }
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-                    .padding(BentoTheme.Spacing.large)
-                }
-                .background(BentoTheme.Palette.canvas.ignoresSafeArea())
-=======
                     .padding(20)
                 }
                 .background(BentoTheme.canvas)
                 .bentoScreenBackground()
                 .tint(BentoTheme.accent)
->>>>>>> gsd/M002/S04
-=======
-                    .padding(20)
-                }
-                .background(BentoTheme.canvas)
-                .bentoScreenBackground()
-                .tint(BentoTheme.accent)
->>>>>>> gsd/M002/S04
-=======
-                    .padding(20)
-                }
-                .background(BentoTheme.canvas)
-                .bentoScreenBackground()
-                .tint(BentoTheme.accent)
->>>>>>> gsd/M002/S04
-=======
-                    .padding(20)
-                }
-                .background(BentoTheme.canvas)
-                .bentoScreenBackground()
-                .tint(BentoTheme.accent)
->>>>>>> gsd/M002/S04
                 .navigationTitle("Review Draft")
                 .navigationBarTitleDisplayMode(.inline)
                 .onAppear { loadForm(from: draft) }
@@ -124,49 +78,6 @@ struct DraftReviewView: View {
     }
 
     private func header(for draft: ContactDraft) -> some View {
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-        BentoCard(tone: headerTone(for: draft), emphasis: true) {
-            VStack(alignment: .leading, spacing: BentoTheme.Spacing.medium) {
-                Text(displayName(for: draft))
-                    .font(.title2.bold())
-                    .foregroundStyle(BentoTheme.Palette.inkPrimary)
-                    .accessibilityIdentifier("draftReviewTitle")
-
-                Text(displayName(for: draft))
-                    .font(.headline)
-                    .hidden()
-                    .accessibilityIdentifier("draftReviewResolvedName")
-
-                Text("Keep import trust, match trust, and finalize readiness separate while you review this draft.")
-                    .font(.subheadline)
-                    .foregroundStyle(BentoTheme.Palette.inkSecondary)
-
-                HStack(spacing: BentoTheme.Spacing.small) {
-                    capsuleLabel(title: draft.captureEntryPoint.rawValue, tone: .active)
-                    capsuleLabel(title: draft.processingState.rawValue, tone: headerTone(for: draft))
-                    if let confidence = draft.confidenceScore {
-                        Text("Confidence: \(confidence.formatted(.percent.precision(.fractionLength(0))))")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(BentoTheme.Palette.inkPrimary)
-                            .accessibilityIdentifier("draftReviewOverallConfidence")
-                    }
-                }
-
-                Text("State: \(draft.processingState.rawValue)")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                    .accessibilityIdentifier("draftReviewProcessingState")
-                    .accessibilityLabel("State: \(draft.processingState.rawValue)")
-=======
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
         BentoCard(tone: .accent, prominence: 24) {
             BentoSectionHeader(
                 eyebrow: "Review draft",
@@ -197,14 +108,16 @@ struct DraftReviewView: View {
                         .foregroundStyle(BentoTheme.secondaryText)
                         .accessibilityIdentifier("draftReviewOverallConfidence")
                 }
->>>>>>> gsd/M002/S04
             }
         }
         .accessibilityIdentifier("draftReviewHeroCard")
     }
 
     private func identitySection(draft: ContactDraft) -> some View {
-        BentoSection(title: "Identity", eyebrow: "Person") {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Identity")
+                .font(.headline)
+
             ConfidenceFieldRow(
                 title: "Full name",
                 text: $fullName,
@@ -299,7 +212,10 @@ struct DraftReviewView: View {
     }
 
     private func encounterSection(draft: ContactDraft) -> some View {
-        BentoSection(title: "Encounter context", eyebrow: "Required before save") {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Encounter context")
+                .font(.headline)
+
             ConfidenceFieldRow(
                 title: "Event",
                 text: $eventName,
@@ -328,68 +244,40 @@ struct DraftReviewView: View {
             )
             .onChange(of: encounterNotes) { _, _ in saveEncounter() }
 
-            BentoFieldSurface {
-                VStack(alignment: .leading, spacing: BentoTheme.Spacing.small) {
-                    Toggle("Remember when you met", isOn: $usesOccurredAt)
-                        .tint(BentoTheme.Palette.evergreen)
-                        .accessibilityIdentifier("draftOccurredAtToggle")
-                        .onChange(of: usesOccurredAt) { _, enabled in
-                            if !enabled { occurredAt = Date() }
-                            saveEncounter()
-                        }
-
-                    if usesOccurredAt {
-                        DatePicker("Met on", selection: $occurredAt, displayedComponents: .date)
-                            .accessibilityIdentifier("draftOccurredAtPicker")
-                            .onChange(of: occurredAt) { _, _ in saveEncounter() }
-                    }
+            Toggle("Remember when you met", isOn: $usesOccurredAt)
+                .accessibilityIdentifier("draftOccurredAtToggle")
+                .onChange(of: usesOccurredAt) { _, enabled in
+                    if !enabled { occurredAt = Date() }
+                    saveEncounter()
                 }
+
+            if usesOccurredAt {
+                DatePicker("Met on", selection: $occurredAt, displayedComponents: .date)
+                    .accessibilityIdentifier("draftOccurredAtPicker")
+                    .onChange(of: occurredAt) { _, _ in saveEncounter() }
             }
         }
     }
 
     private func sourceSection(draft: ContactDraft) -> some View {
-        BentoSection(title: "Capture source", eyebrow: "Import trust") {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Capture source")
+                .font(.headline)
+
             if let provenance = draft.importProvenance {
-                BentoCard(tone: sourceTone(for: draft)) {
-                    VStack(alignment: .leading, spacing: BentoTheme.Spacing.small) {
-                        Text("Imported from")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(BentoTheme.Palette.inkPrimary)
-                            .accessibilityIdentifier("draftSourceProvenanceTitle")
-                        Text(importProvenanceLabel(for: provenance))
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(BentoTheme.Palette.inkPrimary)
-                            .accessibilityIdentifier("draftSourceProvenanceValue")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Imported from")
+                        .font(.subheadline.weight(.semibold))
+                        .accessibilityIdentifier("draftSourceProvenanceTitle")
+                    Text(importProvenanceLabel(for: provenance))
+                        .accessibilityIdentifier("draftSourceProvenanceValue")
 
-                        if let confidence = draft.importConfidenceScore {
-                            Text("Import confidence: \(confidence.formatted(.percent.precision(.fractionLength(0))))")
-                                .font(.footnote.weight(.medium))
-                                .foregroundStyle(importConfidenceColor(confidence))
-                                .accessibilityIdentifier("draftSourceConfidenceValue")
-                        }
-
-                        Text(importGuidance(for: draft))
-                            .font(.footnote)
-                            .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                            .accessibilityIdentifier("draftSourceGuidanceText")
+                    if let confidence = draft.importConfidenceScore {
+                        Text("Import confidence: \(confidence.formatted(.percent.precision(.fractionLength(0))))")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(importConfidenceColor(confidence))
+                            .accessibilityIdentifier("draftSourceConfidenceValue")
                     }
-<<<<<<< HEAD
-                }
-            }
-
-            if !draft.importRawSourceReference.isEmpty {
-                BentoFieldSurface {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Source reference")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(BentoTheme.Palette.inkPrimary)
-                        Text(draft.importRawSourceReference)
-                            .font(.caption.monospaced())
-                            .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                            .accessibilityIdentifier("draftSourceReferenceValue")
-                    }
-=======
 
                     Text(importGuidance(for: draft))
                         .font(.footnote)
@@ -413,23 +301,10 @@ struct DraftReviewView: View {
                         .font(.caption.monospaced())
                         .foregroundStyle(BentoTheme.secondaryText)
                         .accessibilityIdentifier("draftSourceReferenceValue")
->>>>>>> gsd/M002/S04
                 }
             }
 
             if !draft.importDiagnostics.isEmpty {
-<<<<<<< HEAD
-                BentoCard(tone: .warning) {
-                    VStack(alignment: .leading, spacing: BentoTheme.Spacing.small) {
-                        Text("Import diagnostics")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(BentoTheme.Palette.inkPrimary)
-                        ForEach(draft.importDiagnostics, id: \.rawValue) { diagnostic in
-                            Label(importDiagnosticMessage(for: diagnostic), systemImage: "exclamationmark.triangle")
-                                .font(.footnote)
-                                .foregroundStyle(BentoTheme.Palette.inkPrimary)
-                        }
-=======
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Import diagnostics")
                         .font(.subheadline.weight(.semibold))
@@ -437,40 +312,12 @@ struct DraftReviewView: View {
                         Label(importDiagnosticMessage(for: diagnostic), systemImage: "exclamationmark.triangle")
                             .font(.footnote)
                             .foregroundStyle(BentoTheme.warning)
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
                     }
-                    .accessibilityIdentifier("draftImportDiagnosticsCard")
                 }
+                .accessibilityIdentifier("draftImportDiagnosticsCard")
             }
 
             if let source = draft.sourceCaptures.first {
-<<<<<<< HEAD
-                BentoFieldSurface {
-                    VStack(alignment: .leading, spacing: BentoTheme.Spacing.xSmall) {
-                        Text(source.originalFilename.isEmpty ? source.captureKind.rawValue : source.originalFilename)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(BentoTheme.Palette.inkPrimary)
-                        if !source.assetReference.isEmpty {
-                            Text(source.assetReference)
-                                .font(.caption.monospaced())
-                                .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                        }
-                        if !source.extractedText.isEmpty {
-                            Text(source.extractedText)
-                                .font(.caption)
-                                .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                                .lineLimit(4)
-                        }
-=======
                 VStack(alignment: .leading, spacing: 6) {
                     Text(source.originalFilename.isEmpty ? source.captureKind.rawValue : source.originalFilename)
                         .font(.subheadline.weight(.medium))
@@ -484,7 +331,6 @@ struct DraftReviewView: View {
                             .font(.caption)
                             .foregroundStyle(BentoTheme.secondaryText)
                             .lineLimit(4)
->>>>>>> gsd/M002/S04
                     }
                 }
             }
@@ -492,11 +338,9 @@ struct DraftReviewView: View {
     }
 
     private func matchSection(draft: ContactDraft) -> some View {
-        BentoSection(title: "Possible existing matches", eyebrow: "Match trust") {
+        VStack(alignment: .leading, spacing: 12) {
             Text("Possible existing matches")
                 .font(.headline)
-                .foregroundStyle(.clear)
-                .frame(height: 0)
                 .accessibilityIdentifier("draftMatchSectionTitle")
 
             matchTrustCard(draft: draft)
@@ -504,48 +348,6 @@ struct DraftReviewView: View {
             if viewModel.matchCandidates.isEmpty {
                 Text("No existing people look close enough to merge automatically.")
                     .font(.footnote)
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-                    .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                    .accessibilityIdentifier("draftMatchNoCandidatesMessage")
-            } else {
-                ForEach(Array(viewModel.matchCandidates.enumerated()), id: \.element.contactID) { index, candidate in
-                    BentoCard(tone: matchTone(for: candidate)) {
-                        VStack(alignment: .leading, spacing: BentoTheme.Spacing.medium) {
-                            HStack(alignment: .top) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(candidate.contactFullName)
-                                        .font(.headline)
-                                        .foregroundStyle(BentoTheme.Palette.inkPrimary)
-                                    if !candidate.organizationName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                                        Text(candidate.organizationName)
-                                            .font(.footnote)
-                                            .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                                    }
-                                }
-                                Spacer()
-                                BentoConfidenceBadge(
-                                    label: matchConfidenceLabel(candidate.confidenceBand),
-                                    confidence: confidenceTone(for: candidate.confidenceBand)
-                                )
-                            }
-
-                            if !candidate.reasons.isEmpty {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    ForEach(candidate.reasons, id: \.label) { reason in
-                                        Text("• \(reason.label)")
-                                            .font(.caption)
-                                            .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                                    }
-=======
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
                     .foregroundStyle(BentoTheme.secondaryText)
                     .accessibilityIdentifier("draftMatchNoCandidatesMessage")
             } else {
@@ -559,47 +361,19 @@ struct DraftReviewView: View {
                                     Text(candidate.organizationName)
                                         .font(.footnote)
                                         .foregroundStyle(BentoTheme.secondaryText)
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
                                 }
                             }
-
-                            VStack(alignment: .leading, spacing: 8) {
-                                matchDecisionButton(
-                                    title: candidate.autoMergeEligible ? "Merge with this person" : "Choose this merge",
-                                    isSelected: isMergeDecisionSelected(candidate.contactID),
-                                    identifier: "draftMatchMergeAction_\(index)",
-                                    action: { selectMatchDecision(.mergeIntoExisting(contactID: candidate.contactID)) }
-                                )
-
-                                if candidate.autoMergeEligible {
-                                    Text("High-confidence match. Save will append this encounter to the existing person unless you keep it separate.")
-                                        .font(.caption)
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-                                        .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                                        .accessibilityIdentifier("draftMatchAutoMergeMessage_\(index)")
-                                }
-                            }
+                            Spacer()
+                            Text(matchConfidenceLabel(candidate.confidenceBand))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(matchConfidenceColor(candidate.confidenceBand))
                         }
-                    }
-=======
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
+
+                        if !candidate.reasons.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                ForEach(candidate.reasons, id: \.label) { reason in
+                                    Text("• \(reason.label)")
+                                        .font(.caption)
                                         .foregroundStyle(BentoTheme.secondaryText)
                                 }
                             }
@@ -628,16 +402,6 @@ struct DraftReviewView: View {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .stroke(BentoTheme.toneStroke(candidate.autoMergeEligible ? .accent : .support), lineWidth: 1)
                     )
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
                     .accessibilityIdentifier("draftMatchCandidateCard_\(index)")
                 }
             }
@@ -652,31 +416,13 @@ struct DraftReviewView: View {
             if draft.matchReviewState == .needsDecision && viewModel.selectedMatchDecision == .undecided {
                 Text(DraftValidationFailure.ambiguousMatchDecisionRequired.description)
                     .font(.footnote)
-                    .foregroundStyle(BentoTheme.Palette.warning)
+                    .foregroundStyle(.orange)
                     .accessibilityIdentifier("draftMatchAmbiguousMessage")
             }
         }
     }
 
     private func matchTrustCard(draft: ContactDraft) -> some View {
-<<<<<<< HEAD
-        BentoCard(tone: matchAttentionTone(draft.matchAttentionState)) {
-            VStack(alignment: .leading, spacing: BentoTheme.Spacing.small) {
-                Text("Matching confidence")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BentoTheme.Palette.inkPrimary)
-                    .accessibilityIdentifier("draftMatchTrustTitle")
-                Text(matchGuidance(for: draft))
-                    .font(.footnote)
-                    .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                    .accessibilityIdentifier("draftMatchGuidanceText")
-                Text("Review state: \(draft.matchReviewState.rawValue)")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                    .accessibilityIdentifier("draftMatchReviewStateValue")
-            }
-        }
-=======
         VStack(alignment: .leading, spacing: 6) {
             Text("Matching confidence")
                 .font(.subheadline.weight(.semibold))
@@ -697,51 +443,20 @@ struct DraftReviewView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(matchAttentionColor(draft.matchAttentionState).opacity(0.28), lineWidth: 1)
         )
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
     }
 
     private var diagnosticsSection: some View {
-        BentoSection(title: "Diagnostics", eyebrow: "Workflow trace") {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Diagnostics")
+                .font(.headline)
             Text(viewModel.diagnostics.phases.joined(separator: " → "))
                 .font(.caption.monospaced())
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-                .foregroundStyle(BentoTheme.Palette.inkSecondary)
-=======
                 .foregroundStyle(BentoTheme.secondaryText)
->>>>>>> gsd/M002/S04
-=======
-                .foregroundStyle(BentoTheme.secondaryText)
->>>>>>> gsd/M002/S04
-=======
-                .foregroundStyle(BentoTheme.secondaryText)
->>>>>>> gsd/M002/S04
-=======
-                .foregroundStyle(BentoTheme.secondaryText)
->>>>>>> gsd/M002/S04
                 .accessibilityIdentifier("draftReviewDiagnosticsPhases")
         }
     }
 
     private func finalizeSection(draft: ContactDraft) -> some View {
-<<<<<<< HEAD
-        BentoCard(tone: finalizeTone(for: draft), emphasis: true) {
-            VStack(alignment: .leading, spacing: BentoTheme.Spacing.medium) {
-                Text("Finalize")
-                    .font(.headline)
-                    .foregroundStyle(BentoTheme.Palette.inkPrimary)
-=======
         VStack(alignment: .leading, spacing: 12) {
             if draft.matchReviewState == .autoMergeEligible,
                case .mergeIntoExisting = viewModel.selectedMatchDecision {
@@ -750,17 +465,14 @@ struct DraftReviewView: View {
                     .foregroundStyle(BentoTheme.secondaryText)
                     .accessibilityIdentifier("draftFinalizeAutoMergeNotice")
             }
->>>>>>> gsd/M002/S04
 
-                if draft.matchReviewState == .autoMergeEligible,
-                   case .mergeIntoExisting = viewModel.selectedMatchDecision {
-                    Text("This will merge into an existing person and preserve their history while appending this encounter.")
-                        .font(.footnote)
-                        .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                        .accessibilityIdentifier("draftFinalizeAutoMergeNotice")
+            Button {
+                do {
+                    try viewModel.finalizeCurrentDraft()
+                    inlineError = nil
+                } catch {
+                    inlineError = String(describing: error)
                 }
-<<<<<<< HEAD
-=======
             } label: {
                 Text(finalizeButtonTitle(for: draft))
                     .frame(maxWidth: .infinity)
@@ -768,51 +480,17 @@ struct DraftReviewView: View {
             .buttonStyle(BentoPrimaryButtonStyle())
             .disabled(viewModel.draftValidationResult?.isValid != true)
             .accessibilityIdentifier("draftFinalizeButton")
->>>>>>> gsd/M002/S04
 
-                Button {
-                    do {
-                        try viewModel.finalizeCurrentDraft()
-                        inlineError = nil
-                    } catch {
-                        inlineError = String(describing: error)
-                    }
-                } label: {
-                    Text(finalizeButtonTitle(for: draft))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(finalizeTone(for: draft).tint)
-                .disabled(viewModel.draftValidationResult?.isValid != true)
-                .accessibilityIdentifier("draftFinalizeButton")
+            if let inlineError {
+                Text(inlineError)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
 
-<<<<<<< HEAD
-                if let inlineError {
-                    Text(inlineError)
-                        .font(.footnote)
-                        .foregroundStyle(BentoTheme.Palette.danger)
-                }
-
-                if draft.processingState == .blocked {
-                    Text("This draft stays local until the missing requirements are filled in.")
-                        .font(.footnote)
-                        .foregroundStyle(BentoTheme.Palette.inkSecondary)
-                }
-=======
             if draft.processingState == .blocked {
                 Text("This draft stays local until the missing requirements are filled in.")
                     .font(.footnote)
                     .foregroundStyle(BentoTheme.secondaryText)
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
-=======
->>>>>>> gsd/M002/S04
             }
         }
     }
@@ -890,24 +568,7 @@ struct DraftReviewView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-        .buttonStyle(.bordered)
-        .tint(isSelected ? BentoTheme.Palette.evergreen : BentoTheme.Palette.inkSecondary)
-=======
         .buttonStyle(BentoSecondaryButtonStyle(tone: isSelected ? .accent : .support))
->>>>>>> gsd/M002/S04
-=======
-        .buttonStyle(BentoSecondaryButtonStyle(tone: isSelected ? .accent : .support))
->>>>>>> gsd/M002/S04
-=======
-        .buttonStyle(BentoSecondaryButtonStyle(tone: isSelected ? .accent : .support))
->>>>>>> gsd/M002/S04
-=======
-        .buttonStyle(BentoSecondaryButtonStyle(tone: isSelected ? .accent : .support))
->>>>>>> gsd/M002/S04
         .accessibilityIdentifier(identifier)
     }
 
@@ -953,24 +614,20 @@ struct DraftReviewView: View {
         }
     }
 
-    private func confidenceTone(for band: DraftMatchConfidenceBand) -> BentoTheme.FieldConfidence {
+    private func matchConfidenceColor(_ band: DraftMatchConfidenceBand) -> Color {
         switch band {
-        case .high: return .strong
-        case .medium: return .medium
-        case .low, .none: return .manual
+        case .high: return .green
+        case .medium: return .orange
+        case .low, .none: return .secondary
         }
     }
 
-    private func matchAttentionTone(_ attention: DraftMatchAttentionState) -> BentoTheme.StatusTone {
+    private func matchAttentionColor(_ attention: DraftMatchAttentionState) -> Color {
         switch attention {
-        case .none: return .neutral
-        case .autoMergeReady: return .success
-        case .ambiguousCandidates: return .warning
+        case .none: return .secondary
+        case .autoMergeReady: return .green
+        case .ambiguousCandidates: return .orange
         }
-    }
-
-    private func matchTone(for candidate: ContactMatchCandidateSummary) -> BentoTheme.StatusTone {
-        candidate.autoMergeEligible ? .success : .warning
     }
 
     private func displayName(for draft: ContactDraft) -> String {
@@ -1019,44 +676,11 @@ struct DraftReviewView: View {
     private func importConfidenceColor(_ confidence: Double) -> Color {
         switch confidence {
         case 0.85...:
-            return BentoTheme.Palette.success
+            return .green
         case 0.6..<0.85:
-            return BentoTheme.Palette.warning
+            return .orange
         default:
-            return BentoTheme.Palette.danger
+            return .red
         }
-    }
-
-    private func headerTone(for draft: ContactDraft) -> BentoTheme.StatusTone {
-        switch draft.processingState {
-        case .readyForReview:
-            return viewModel.draftValidationResult?.isValid == true ? .success : .warning
-        case .blocked, .failed:
-            return .danger
-        case .processing:
-            return .active
-        case .finalized:
-            return .success
-        case .idle:
-            return .neutral
-        }
-    }
-
-    private func sourceTone(for draft: ContactDraft) -> BentoTheme.StatusTone {
-        draft.importDiagnostics.isEmpty ? .active : .warning
-    }
-
-    private func finalizeTone(for draft: ContactDraft) -> BentoTheme.StatusTone {
-        if draft.processingState == .blocked { return .danger }
-        return viewModel.draftValidationResult?.isValid == true ? .success : .warning
-    }
-
-    private func capsuleLabel(title: String, tone: BentoTheme.StatusTone) -> some View {
-        Text(title)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(tone.tint)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(tone.fill, in: Capsule())
     }
 }

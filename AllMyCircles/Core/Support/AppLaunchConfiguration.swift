@@ -8,9 +8,26 @@ struct AppLaunchConfiguration: Equatable {
         case syncLocalOnly
         case syncHealthy
         case syncNeedsAttention
+        case entitlementFreeAtLimit
+        case entitlementPaid
+        case entitlementStale
+
+        var prefersInMemoryStore: Bool {
+            switch self {
+            case .entitlementFreeAtLimit, .entitlementPaid, .entitlementStale:
+                return true
+            case .circlesAndHistory, .contextualRecall, .ambiguousMatchReview, .syncLocalOnly, .syncHealthy, .syncNeedsAttention:
+                return false
+            }
+        }
     }
 
     enum SyncRuntimeMode: String, Equatable {
+        case fake
+        case live
+    }
+
+    enum EntitlementRuntimeMode: String, Equatable {
         case fake
         case live
     }
@@ -20,9 +37,12 @@ struct AppLaunchConfiguration: Equatable {
     let uiTestMode: Bool
     let uiTestSeedScenario: UITestSeedScenario?
     let syncRuntimeMode: SyncRuntimeMode
+    let entitlementRuntimeMode: EntitlementRuntimeMode
     let hostedSyncBaseURL: String?
     let hostedSyncUserID: String?
     let hostedSyncBearerToken: String?
+    let hostedEntitlementBaseURL: String?
+    let hostedEntitlementEndpointPath: String?
 
     static let preview = AppLaunchConfiguration(
         resetPersistentStores: true,
@@ -30,9 +50,12 @@ struct AppLaunchConfiguration: Equatable {
         uiTestMode: true,
         uiTestSeedScenario: nil,
         syncRuntimeMode: .fake,
+        entitlementRuntimeMode: .fake,
         hostedSyncBaseURL: nil,
         hostedSyncUserID: nil,
-        hostedSyncBearerToken: nil
+        hostedSyncBearerToken: nil,
+        hostedEntitlementBaseURL: nil,
+        hostedEntitlementEndpointPath: nil
     )
 
     static var current: AppLaunchConfiguration {
@@ -49,6 +72,8 @@ struct AppLaunchConfiguration: Equatable {
 
         let runtimeValue = environment["AMC_SYNC_RUNTIME"]?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let syncRuntimeMode = SyncRuntimeMode(rawValue: runtimeValue ?? "") ?? .fake
+        let entitlementRuntimeValue = environment["AMC_ENTITLEMENT_RUNTIME"]?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let entitlementRuntimeMode = EntitlementRuntimeMode(rawValue: entitlementRuntimeValue ?? runtimeValue ?? "") ?? .fake
 
         return AppLaunchConfiguration(
             resetPersistentStores: arguments.contains("-AMCResetPersistentStores"),
@@ -56,10 +81,41 @@ struct AppLaunchConfiguration: Equatable {
             uiTestMode: arguments.contains("-AMCUITestMode"),
             uiTestSeedScenario: seedScenario,
             syncRuntimeMode: syncRuntimeMode,
+            entitlementRuntimeMode: entitlementRuntimeMode,
             hostedSyncBaseURL: environment["AMC_HOSTED_SYNC_BASE_URL"],
             hostedSyncUserID: environment["AMC_HOSTED_SYNC_USER_ID"],
-            hostedSyncBearerToken: environment["AMC_HOSTED_SYNC_BEARER_TOKEN"]
+            hostedSyncBearerToken: environment["AMC_HOSTED_SYNC_BEARER_TOKEN"],
+            hostedEntitlementBaseURL: environment["AMC_HOSTED_ENTITLEMENT_BASE_URL"],
+            hostedEntitlementEndpointPath: environment["AMC_HOSTED_ENTITLEMENT_ENDPOINT_PATH"]
         )
     }
-}
 
+    var hostedEntitlementRuntimeConfiguration: HostedEntitlementRuntimeConfiguration? {
+        guard entitlementRuntimeMode == .live,
+              let userID = hostedSyncUserID,
+              let baseURL = resolvedHostedEntitlementBaseURL else {
+            return nil
+        }
+
+        return HostedEntitlementRuntimeConfiguration(
+            baseURL: baseURL,
+            userID: userID,
+            bearerToken: hostedSyncBearerToken,
+            endpointPath: hostedEntitlementEndpointPath?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+                ? hostedEntitlementEndpointPath!.trimmingCharacters(in: .whitespacesAndNewlines)
+                : "/entitlement_snapshot_projection"
+        )
+    }
+
+    var prefersInMemoryStoreForUITests: Bool {
+        uiTestMode && (uiTestSeedScenario?.prefersInMemoryStore ?? false)
+    }
+
+    private var resolvedHostedEntitlementBaseURL: URL? {
+        let preferredValue = hostedEntitlementBaseURL?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fallbackValue = hostedSyncBaseURL?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let candidate = (preferredValue?.isEmpty == false ? preferredValue : fallbackValue) ?? ""
+        guard candidate.isEmpty == false else { return nil }
+        return URL(string: candidate)
+    }
+}

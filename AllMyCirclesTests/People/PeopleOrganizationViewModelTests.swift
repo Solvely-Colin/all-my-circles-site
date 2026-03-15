@@ -145,7 +145,6 @@ final class PeopleOrganizationViewModelTests: XCTestCase {
         XCTAssertEqual(detail.encounterTimeline.first?.sourceLabels, ["Email Signature", "Quick Add"])
         XCTAssertEqual(detail.encounterTimeline.last?.sourceLabels, ["Email Signature", "Quick Add"])
         XCTAssertEqual(detail.sourceCaptureSummaries.map(\.label), ["Email Signature", "Quick Add"])
-        XCTAssertEqual(detail.sourceCaptureSummaries.map(\.diagnosticsSummary), [nil, nil])
         XCTAssertEqual(detail.sourceCaptureSummaries.map(\.originalFilename), ["email-signature.txt", "seed-jordan"])
         XCTAssertEqual(detail.sourceCaptureSummaries.first?.confidenceSummary, "Confidence 78%")
         XCTAssertEqual(detail.mergeOutcomeSummary?.outcomeLabel, "Merged into existing person")

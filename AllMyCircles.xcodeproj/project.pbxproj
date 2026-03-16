@@ -110,6 +110,7 @@
 		D35A4539A6CE159EA3C193B2 /* CaptureHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE1E293CBA4552BA2836D0A /* CaptureHomeView.swift */; };
 		D4EFA9323AB7D12C8B717BDF /* RelationshipMemoryRecallPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D82D4F7E53327A63AB5432D /* RelationshipMemoryRecallPersistenceTests.swift */; };
 		A1B2C3D4E5F60718293A4B5C /* RelationshipMemoryWorkspaceProjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5E /* RelationshipMemoryWorkspaceProjectionTests.swift */; };
+		B1C2D3E4F5061728394A5B6C /* RelationshipMemoryWorkspaceActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B6D /* RelationshipMemoryWorkspaceActionTests.swift */; };
 		D5B5BDC860D088353C458744 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D98AFA8821664F164D8768 /* RootView.swift */; };
 		D9E7535EE20CB6AC0A50C30F /* PhoneContactImportMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7291850D0703C9E3DB8ABB73 /* PhoneContactImportMapper.swift */; };
 		DA3708E891D89EDDE9972282 /* LiveEntitlementSnapshotClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B97C7E985383D42675C057AA /* LiveEntitlementSnapshotClient.swift */; };
@@ -185,6 +186,7 @@
 		568AC3A3240909FC39B0EBA4 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		5D82D4F7E53327A63AB5432D /* RelationshipMemoryRecallPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryRecallPersistenceTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5E /* RelationshipMemoryWorkspaceProjectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryWorkspaceProjectionTests.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B6D /* RelationshipMemoryWorkspaceActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryWorkspaceActionTests.swift; sourceTree = "<group>"; };
 		5D941E3ECFE0FDA702315CEC /* AllMyCircles.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AllMyCircles.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		66F1A1868FB4D535CCE8F095 /* CaptureReviewFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureReviewFlowUITests.swift; sourceTree = "<group>"; };
 		677DC77E4AEF6F1361901919 /* CaptureFlowViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureFlowViewModelTests.swift; sourceTree = "<group>"; };
@@ -331,6 +333,7 @@
 				A8CCD94A734BDF0127A19758 /* RelationshipMemoryModelPersistenceTests.swift */,
 				5D82D4F7E53327A63AB5432D /* RelationshipMemoryRecallPersistenceTests.swift */,
 				A1B2C3D4E5F60718293A4B5E /* RelationshipMemoryWorkspaceProjectionTests.swift */,
+				B1C2D3E4F5061728394A5B6D /* RelationshipMemoryWorkspaceActionTests.swift */,
 			);
 			path = Persistence;
 			sourceTree = "<group>";
@@ -890,6 +893,7 @@
 				F673230CDA9166842D36A1A9 /* RelationshipMemoryModelPersistenceTests.swift in Sources */,
 				D4EFA9323AB7D12C8B717BDF /* RelationshipMemoryRecallPersistenceTests.swift in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* RelationshipMemoryWorkspaceProjectionTests.swift in Sources */,
+				B1C2D3E4F5061728394A5B6C /* RelationshipMemoryWorkspaceActionTests.swift in Sources */,
 				8559A75EEF9B461E0283DA79 /* RelationshipMemoryStore.swift in Sources */,
 				D5B5BDC860D088353C458744 /* RootView.swift in Sources */,
 				0EDFAC4771798AFD8ACC6FFF /* ScanImportView.swift in Sources */,

@@ -57,7 +57,7 @@ The first-pass selection model stays explicit and current-scope only: a separate
 
 ## Tasks
 
-- [ ] **T01: Add failing proof and a named verifier for bulk circle edits, premium gating, and curated CSV export** `est:1h`
+- [x] **T01: Add failing proof and a named verifier for bulk circle edits, premium gating, and curated CSV export** `est:1h`
   - Why: S03’s main risk is fake premium workflow UI. The first task must lock the bulk-edit, export, and gating boundary in executable proof before any runtime implementation can claim success.
   - Files: `AllMyCirclesTests/Persistence/RelationshipMemoryWorkspaceActionTests.swift`, `web-companion/src/__tests__/people-live-workspace-actions.test.js`, `web-companion/src/__tests__/people-workspace-actions.contract.tsx`, `web-companion/src/__tests__/people-workspace-export.contract.tsx`, `scripts/verify-m003-s03-workspace-actions.sh`
   - Do: Create failing-first Swift and web tests that assert explicit workspace action descriptors, circle-membership batch mutation on stable contact IDs, premium-gated blocking reasons, continuity-authenticated live bulk/export requests, curated CSV headers/rows, and one slice verifier that runs named test phases plus a runnable server bulk/download smoke while rejecting zero-test false greens.

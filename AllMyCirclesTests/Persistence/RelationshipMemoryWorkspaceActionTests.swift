@@ -8,12 +8,17 @@ final class RelationshipMemoryWorkspaceActionTests: XCTestCase {
         let store = try RelationshipMemoryStore(inMemory: true)
         let fixture = try makeWorkspaceActionFixture(store: store)
 
-        for contactID in fixture.selectedContactIDs {
-            try store.setMembership(contactID: contactID, circleID: fixture.targetCircleID, isMember: true)
-        }
-
+        let result = try store.applyBulkCircleMembership(
+            selectedContactIDs: fixture.selectedContactIDs,
+            circleID: fixture.targetCircleID,
+            operation: .add
+        )
         let memberIDs = try store.fetchMembers(in: fixture.targetCircleID).map(\.id)
 
+        XCTAssertEqual(result.updatedCount, 1)
+        XCTAssertEqual(result.skippedCount, 1)
+        XCTAssertEqual(result.circleID, fixture.targetCircleID)
+        XCTAssertEqual(result.operation, .add)
         XCTAssertTrue(
             fixture.selectedContactIDs.allSatisfy(memberIDs.contains),
             "S03 bulk circle membership updates must apply to every explicit selected contact id."
@@ -35,7 +40,11 @@ final class RelationshipMemoryWorkspaceActionTests: XCTestCase {
         let missingContactID = UUID()
 
         XCTAssertThrowsError(
-            try store.setMembership(contactID: missingContactID, circleID: fixture.targetCircleID, isMember: true)
+            try store.applyBulkCircleMembership(
+                selectedContactIDs: fixture.selectedContactIDs + [missingContactID],
+                circleID: fixture.targetCircleID,
+                operation: .add
+            )
         ) { error in
             XCTAssertEqual(
                 error as? RelationshipMemoryStore.StoreError,
@@ -49,12 +58,19 @@ final class RelationshipMemoryWorkspaceActionTests: XCTestCase {
             memberIDs.contains(fixture.unselectedVisibleContactID),
             "A bad explicit target id must not mutate unrelated contacts while the action fails."
         )
+        XCTAssertEqual(
+            Set(memberIDs),
+            Set(fixture.preexistingMemberIDs),
+            "Bulk failures must leave previously unrelated circle membership untouched."
+        )
     }
 
-    func testCuratedWorkspaceExportHelperIsStillMissingAndMustBecomeNamedContract() throws {
+    func testCuratedWorkspaceExportHelperProducesStableHeadersAndExcludesInternalOnlyFields() throws {
         let store = try RelationshipMemoryStore(inMemory: true)
         let fixture = try makeWorkspaceActionFixture(store: store)
-        let workspace = try store.fetchWorkspace(
+
+        let export = try store.curatedWorkspaceCSVExport(
+            selectedContactIDs: fixture.selectedContactIDs,
             query: ContactWorkspaceQuery(
                 circleIDs: [fixture.visibleWorkspaceCircleID],
                 sort: .lastEncounterDesc,
@@ -63,17 +79,8 @@ final class RelationshipMemoryWorkspaceActionTests: XCTestCase {
                 selectedPersonID: fixture.selectedContactIDs.last
             )
         )
-        let selectedSourceCapture = try XCTUnwrap(workspace.selectedPersonContinuity.sourceCaptures.first)
-        let storeSource = try loadRelationshipMemoryStoreSource()
 
-        guard storeSource.contains("curatedWorkspaceCSVExport") else {
-            XCTFail(
-                "S03 requires RelationshipMemoryStore.curatedWorkspaceCSVExport(selectedContactIDs:query:) so the workspace can emit stable CSV headers and exclude internal-only fields. The current store only exposes raw workspace rows plus continuity captures such as \(selectedSourceCapture.originalFilename) (remoteAssetID present: \(selectedSourceCapture.remoteAssetID != nil))."
-            )
-            return
-        }
-
-        for header in [
+        XCTAssertEqual(export.headers, [
             "Full Name",
             "Organization",
             "Role Title",
@@ -82,12 +89,30 @@ final class RelationshipMemoryWorkspaceActionTests: XCTestCase {
             "Last Encounter Event",
             "Last Encounter Location",
             "Notes"
-        ] {
-            XCTAssertTrue(
-                storeSource.contains("\"\(header)\""),
-                "S03 curated workspace export must keep a stable CSV header for \(header)."
+        ])
+        XCTAssertEqual(export.rowCount, 2)
+        XCTAssertEqual(export.columnCount, 8)
+        XCTAssertNotNil(
+            export.filename.range(
+                of: #"^all-my-circles-workspace-export-\d{4}-\d{2}-\d{2}\.csv$"#,
+                options: .regularExpression
             )
-        }
+        )
+        XCTAssertTrue(export.csv.contains("Morgan Diaz"))
+        XCTAssertTrue(export.csv.contains("Jordan Lee"))
+        XCTAssertFalse(export.csv.contains("remoteAssetID"))
+        XCTAssertFalse(export.csv.contains("asset-jordan"))
+        XCTAssertFalse(export.csv.contains("originalFilename"))
+        XCTAssertFalse(export.csv.contains("manualQuickAdd"))
+        XCTAssertFalse(export.csv.contains("recall-morgan"))
+
+        let jordanRow = try XCTUnwrap(export.rows.first(where: { $0.fullName == "Jordan Lee" }))
+        XCTAssertEqual(jordanRow.organization, "Studio North")
+        XCTAssertEqual(jordanRow.roleTitle, "Operator")
+        XCTAssertEqual(jordanRow.circles, "Builders; Climate")
+        XCTAssertEqual(jordanRow.lastEncounterEvent, "Workspace Bulk Edit Review")
+        XCTAssertEqual(jordanRow.lastEncounterLocation, "Atlas Hall")
+        XCTAssertEqual(jordanRow.notes, "Already in climate so skipped-count semantics stay testable.")
     }
 }
 
@@ -189,18 +214,4 @@ private func makePaidWorkspaceEntitlementSnapshot(referenceDate: Date = .now) ->
             summary: nil
         )
     )
-}
-
-private func loadRelationshipMemoryStoreSource(file: StaticString = #filePath) throws -> String {
-    let testFileURL = URL(fileURLWithPath: String(describing: file))
-    let repositoryRoot = testFileURL
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-    let sourceURL = repositoryRoot
-        .appendingPathComponent("AllMyCircles")
-        .appendingPathComponent("Core")
-        .appendingPathComponent("Persistence")
-        .appendingPathComponent("RelationshipMemoryStore.swift")
-    return try String(contentsOf: sourceURL, encoding: .utf8)
 }

@@ -118,6 +118,60 @@ export type WorkspaceContinuity = {
   sourceCaptures: WorkspaceSourceCapture[]
 }
 
+export type WorkspaceSelectionMode = 'explicit'
+
+export type WorkspaceSelectionState = {
+  mode: WorkspaceSelectionMode
+  selectedIds: string[]
+  selectedCount: number
+}
+
+export type WorkspaceActionDescriptor = {
+  enabled: boolean
+  reasonCode: string | null
+  message: string
+  upgradeLabel: string | null
+  selectionMode: WorkspaceSelectionMode
+}
+
+export type WorkspaceActionDescriptors = {
+  bulkEdit: WorkspaceActionDescriptor
+  exportCsv: WorkspaceActionDescriptor
+  attention?: WorkspaceActionDescriptor
+}
+
+export type WorkspaceBulkOperation = 'add' | 'remove'
+
+export type WorkspaceBulkAction = {
+  operation: WorkspaceBulkOperation
+  circleId: string
+}
+
+export type WorkspaceActionResult = {
+  updatedCount: number
+  skippedCount: number
+  circleId: string
+  operation: WorkspaceBulkOperation
+}
+
+export type WorkspaceExportState = {
+  filename: string
+  headers: string[]
+  rowCount: number
+  columnCount: number
+  selectedCount: number
+  selectionMode: WorkspaceSelectionMode
+}
+
+export type WorkspaceQueryState = {
+  query: string
+  circleIds: string[]
+  eventIds: string[]
+  sort: WorkspaceSort | string
+  page: number
+  selectedPersonId: string | null
+}
+
 export type WorkspaceProjection = {
   rows: WorkspaceRow[]
   querySummary: WorkspaceQuerySummary
@@ -126,6 +180,9 @@ export type WorkspaceProjection = {
   selectedPersonId: string | null
   selectedPersonTimeline: PersonDetail['timeline']
   selectedPersonContinuity: WorkspaceContinuity
+  selection?: WorkspaceSelectionState
+  actionResult?: WorkspaceActionResult | null
+  export?: WorkspaceExportState | null
 }
 
 export type SyncPanel = {
@@ -226,6 +283,10 @@ export type CompanionWorkspaceData = {
   selectedPersonId: string | null
   selectedPersonTimeline: PersonDetail['timeline']
   selectedPersonContinuity: WorkspaceContinuity
+  workspaceSelection: WorkspaceSelectionState
+  workspaceActions: WorkspaceActionDescriptors
+  workspaceActionResult: WorkspaceActionResult | null
+  workspaceExport: WorkspaceExportState
   syncPanel: SyncPanel
   entitlement: EntitlementSnapshot
   planPanel: EntitlementPlanPanel
@@ -234,6 +295,11 @@ export type CompanionWorkspaceData = {
 }
 
 import { getLiveCompanionSnapshot, searchLivePeople } from './live-people'
+import {
+  buildWorkspaceActionDescriptors,
+  buildWorkspaceExportState,
+  buildWorkspaceSelectionState
+} from './workspace-actions'
 
 function makeFixtureEntitlement(overrides: Partial<EntitlementSnapshot> = {}): EntitlementSnapshot {
   const contactUsage: ContactUsageSnapshot = {
@@ -687,6 +753,7 @@ function buildSeedWorkspaceProjection(input: {
   page?: string | number
   pageSize?: string | number
   selected?: string
+  selection?: string | string[]
 }): WorkspaceProjection {
   const query = input.query?.trim() ?? ''
   const normalizedQuery = query.toLowerCase()
@@ -728,6 +795,10 @@ function buildSeedWorkspaceProjection(input: {
   const start = Math.max((page - 1) * pageSize, 0)
   const rows = sortedRows.slice(start, start + pageSize)
   const selectedPerson = querySummary.selectedPersonId ? input.snapshot.peopleById[querySummary.selectedPersonId] : undefined
+  const selection = buildWorkspaceSelectionState({
+    selection: input.selection,
+    availableIds: rows.map((row) => row.id)
+  })
 
   return {
     rows,
@@ -744,7 +815,10 @@ function buildSeedWorkspaceProjection(input: {
     selectedPersonTimeline: selectedPerson?.timeline ?? [],
     selectedPersonContinuity: {
       sourceCaptures: normalizeWorkspaceSourceCaptures(selectedPerson?.sourceCaptures)
-    }
+    },
+    selection,
+    actionResult: null,
+    export: null
   }
 }
 
@@ -757,8 +831,21 @@ function resolveWorkspaceProjection(input: {
   page?: string | number
   pageSize?: string | number
   selected?: string
+  selection?: string | string[]
 }) {
-  return input.snapshot.workspace ?? buildSeedWorkspaceProjection(input)
+  const baseProjection = input.snapshot.workspace ?? buildSeedWorkspaceProjection(input)
+  const selection = buildWorkspaceSelectionState({
+    selection: input.selection,
+    fallbackSelection: baseProjection.selection ?? null,
+    availableIds: baseProjection.rows.map((row) => row.id)
+  })
+
+  return {
+    ...baseProjection,
+    selection,
+    actionResult: baseProjection.actionResult ?? null,
+    export: baseProjection.export ?? null
+  }
 }
 
 function searchSnapshot(snapshot: CompanionSnapshot, workspace: WorkspaceProjection, query: string, liveRuntime: boolean) {
@@ -804,6 +891,7 @@ export async function getCompanionWorkspaceData(input: {
   page?: string | number
   pageSize?: string | number
   selected?: string
+  selection?: string | string[]
 }): Promise<CompanionWorkspaceData> {
   const snapshot = await getCompanionSnapshot(input)
   const featureGates = getEntitlementFeatureStatuses(snapshot.entitlement)
@@ -816,7 +904,19 @@ export async function getCompanionWorkspaceData(input: {
     sort: input.sort,
     page: input.page,
     pageSize: input.pageSize,
-    selected: input.selected
+    selected: input.selected,
+    selection: input.selection
+  })
+  const workspaceSelection = workspaceProjection.selection ?? buildWorkspaceSelectionState({
+    availableIds: workspaceProjection.rows.map((row) => row.id)
+  })
+  const workspaceActions = buildWorkspaceActionDescriptors(snapshot.entitlement)
+  const workspaceExport = buildWorkspaceExportState({
+    workspace: {
+      snapshot,
+      workspaceRows: workspaceProjection.rows
+    },
+    selectedIds: workspaceSelection.selectedIds
   })
 
   return {
@@ -831,6 +931,10 @@ export async function getCompanionWorkspaceData(input: {
     selectedPersonId: workspaceProjection.selectedPersonId,
     selectedPersonTimeline: workspaceProjection.selectedPersonTimeline,
     selectedPersonContinuity: workspaceProjection.selectedPersonContinuity,
+    workspaceSelection,
+    workspaceActions,
+    workspaceActionResult: workspaceProjection.actionResult ?? null,
+    workspaceExport,
     syncPanel: snapshot.syncPanel,
     entitlement: snapshot.entitlement,
     planPanel: buildEntitlementPlanPanel(snapshot.entitlement, featureGates),

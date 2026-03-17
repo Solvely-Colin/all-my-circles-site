@@ -218,6 +218,72 @@ struct ContactWorkspaceResult: Equatable {
     let selectedPersonContinuity: ContactWorkspaceContinuityProjection
 }
 
+enum ContactWorkspaceBulkCircleMembershipOperation: String, Equatable {
+    case add
+    case remove
+
+    var isMember: Bool {
+        switch self {
+        case .add:
+            return true
+        case .remove:
+            return false
+        }
+    }
+}
+
+struct ContactWorkspaceBulkCircleMembershipResult: Equatable {
+    let updatedCount: Int
+    let skippedCount: Int
+    let circleID: UUID
+    let operation: ContactWorkspaceBulkCircleMembershipOperation
+}
+
+struct ContactWorkspaceCSVExportRow: Equatable {
+    static let headers = [
+        "Full Name",
+        "Organization",
+        "Role Title",
+        "Circles",
+        "Last Encounter Date",
+        "Last Encounter Event",
+        "Last Encounter Location",
+        "Notes"
+    ]
+
+    let fullName: String
+    let organization: String
+    let roleTitle: String
+    let circles: String
+    let lastEncounterDate: String
+    let lastEncounterEvent: String
+    let lastEncounterLocation: String
+    let notes: String
+
+    var values: [String] {
+        [
+            fullName,
+            organization,
+            roleTitle,
+            circles,
+            lastEncounterDate,
+            lastEncounterEvent,
+            lastEncounterLocation,
+            notes
+        ]
+    }
+}
+
+struct ContactWorkspaceCSVExportArtifact: Equatable {
+    let filename: String
+    let headers: [String]
+    let rows: [ContactWorkspaceCSVExportRow]
+    let csv: String
+
+    var rowCount: Int { rows.count }
+    var columnCount: Int { headers.count }
+}
+
 struct DraftMatchCandidatesResult: Equatable {
     let candidates: [DraftMatchCandidate]
     let confidenceBand: DraftMatchConfidenceBand
@@ -919,24 +985,41 @@ final class RelationshipMemoryStore {
     func setMembership(contactID: UUID, circleID: UUID, isMember: Bool) throws {
         let persistedContact = try requireContact(id: contactID)
         let persistedCircle = try requireCircle(id: circleID)
-
-        var circleIDs = persistedContact.circleIDs
-        if isMember {
-            if circleIDs.contains(persistedCircle.id) == false {
-                circleIDs.append(persistedCircle.id)
-            }
-        } else {
-            circleIDs.removeAll { $0 == persistedCircle.id }
-        }
-
-        persistedContact.circleIDs = circleIDs
-        let interestUnion = circleIDs
-            .compactMap { try? requireCircle(id: $0) }
-            .flatMap(Self.extractInterestTags(from:))
-        persistedContact.interestTags = Array(Set(persistedContact.interestTags + interestUnion)).sorted()
-        persistedContact.updatedAt = .now
+        _ = try updateMembership(for: persistedContact, circle: persistedCircle, isMember: isMember)
         persistedCircle.markUpdated()
         try save()
+    }
+
+    func applyBulkCircleMembership(
+        selectedContactIDs: [UUID],
+        circleID: UUID,
+        operation: ContactWorkspaceBulkCircleMembershipOperation
+    ) throws -> ContactWorkspaceBulkCircleMembershipResult {
+        let persistedCircle = try requireCircle(id: circleID)
+        let persistedContacts = try selectedContactIDs.map(requireContact(id:))
+
+        var updatedCount = 0
+        var skippedCount = 0
+        for contact in persistedContacts {
+            let didUpdate = try updateMembership(for: contact, circle: persistedCircle, isMember: operation.isMember)
+            if didUpdate {
+                updatedCount += 1
+            } else {
+                skippedCount += 1
+            }
+        }
+
+        if updatedCount > 0 {
+            persistedCircle.markUpdated()
+            try save()
+        }
+
+        return ContactWorkspaceBulkCircleMembershipResult(
+            updatedCount: updatedCount,
+            skippedCount: skippedCount,
+            circleID: persistedCircle.id,
+            operation: operation
+        )
     }
 
     func linkMostRecentEncounter(for contact: Contact, to event: Event) throws {
@@ -1158,6 +1241,61 @@ final class RelationshipMemoryStore {
             selectedPersonID: selectedContact?.id,
             selectedPersonTimeline: selectedContact.map(makeWorkspaceTimeline(for:)) ?? [],
             selectedPersonContinuity: selectedContact.map(makeWorkspaceContinuity(for:)) ?? ContactWorkspaceContinuityProjection(sourceCaptures: [])
+        )
+    }
+
+    func curatedWorkspaceCSVExport(
+        selectedContactIDs: [UUID],
+        query: ContactWorkspaceQuery = ContactWorkspaceQuery()
+    ) throws -> ContactWorkspaceCSVExportArtifact {
+        let workspace = try fetchWorkspace(query: query)
+        let visibleRowsByID = Dictionary(uniqueKeysWithValues: workspace.rows.map { ($0.id, $0) })
+        let circlesByID = try circleLookupByID()
+
+        let deduplicatedSelectedContactIDs = selectedContactIDs.reduce(into: [UUID]()) { partialResult, contactID in
+            if partialResult.contains(contactID) == false {
+                partialResult.append(contactID)
+            }
+        }
+
+        let rows = deduplicatedSelectedContactIDs.compactMap { selectedID -> ContactWorkspaceCSVExportRow? in
+            guard let workspaceRow = visibleRowsByID[selectedID] else {
+                return nil
+            }
+
+            guard let contact = try? requireContact(id: selectedID) else {
+                return nil
+            }
+
+            let latestEncounter = contact.encounters.sorted(by: Self.encounterSortDescending).first
+            let circleNames = contact.circleIDs
+                .compactMap { circlesByID[$0]?.name }
+                .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+
+            return ContactWorkspaceCSVExportRow(
+                fullName: workspaceRow.displayName,
+                organization: workspaceRow.organizationName,
+                roleTitle: contact.roleTitle,
+                circles: circleNames.joined(separator: "; "),
+                lastEncounterDate: latestEncounter?.occurredAt.map(Self.csvDateString(from:)) ?? "",
+                lastEncounterEvent: latestEncounter?.eventName ?? "",
+                lastEncounterLocation: latestEncounter?.locationName ?? "",
+                notes: contact.notes
+            )
+        }
+
+        let headers = ContactWorkspaceCSVExportRow.headers
+        let csv = ([headers] + rows.map { $0.values })
+            .map { values in
+                values.map(Self.escapeCSVCell).joined(separator: ",")
+            }
+            .joined(separator: "\n")
+
+        return ContactWorkspaceCSVExportArtifact(
+            filename: Self.workspaceCSVFilename(),
+            headers: headers,
+            rows: rows,
+            csv: csv
         )
     }
 
@@ -1395,6 +1533,29 @@ final class RelationshipMemoryStore {
             throw StoreError.eventNotFound(id)
         }
         return event
+    }
+
+    @discardableResult
+    private func updateMembership(for contact: Contact, circle: Circle, isMember: Bool) throws -> Bool {
+        let wasMember = contact.circleIDs.contains(circle.id)
+        guard wasMember != isMember else {
+            return false
+        }
+
+        var circleIDs = contact.circleIDs
+        if isMember {
+            circleIDs.append(circle.id)
+        } else {
+            circleIDs.removeAll { $0 == circle.id }
+        }
+
+        contact.circleIDs = circleIDs
+        let interestUnion = circleIDs
+            .compactMap { try? requireCircle(id: $0) }
+            .flatMap(Self.extractInterestTags(from:))
+        contact.interestTags = Array(Set(contact.interestTags + interestUnion)).sorted()
+        contact.updatedAt = .now
+        return true
     }
 
     private func makeRecallResult(
@@ -1656,6 +1817,28 @@ final class RelationshipMemoryStore {
         case .phoneContactCard:
             return "Phone Contact"
         }
+    }
+
+    private static func csvDateString(from date: Date) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate]
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        return formatter.string(from: date)
+    }
+
+    private static func workspaceCSVFilename(referenceDate: Date = .now) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate]
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        return "all-my-circles-workspace-export-\(formatter.string(from: referenceDate)).csv"
+    }
+
+    private static func escapeCSVCell(_ value: String) -> String {
+        if value.contains(where: { $0 == "," || $0 == "\n" || $0 == "\"" }) {
+            let escaped = value.replacingOccurrences(of: "\"", with: "\"\"")
+            return "\"\(escaped)\""
+        }
+        return value
     }
 
     private static func smartRuleSeedSummary(from metadata: [String: Any]) -> String {

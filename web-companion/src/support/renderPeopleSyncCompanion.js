@@ -49,6 +49,10 @@ export async function renderPeopleSyncCompanion(input) {
     selectedPersonId: workspace.selectedPersonId,
     selectedPersonTimeline: workspace.selectedPersonTimeline,
     selectedPersonContinuity: workspace.selectedPersonContinuity,
+    workspaceSelection: workspace.workspaceSelection,
+    workspaceActions: workspace.workspaceActions,
+    workspaceActionResult: workspace.workspaceActionResult,
+    workspaceExport: workspace.workspaceExport,
     async openPerson(name) {
       const person = workspace.recentPeople.find((candidate) => candidate.name === name)
         ?? workspace.searchResults.find((candidate) => candidate.name === name)

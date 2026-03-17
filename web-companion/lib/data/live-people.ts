@@ -12,7 +12,10 @@ import type {
   PersonSummary,
   SearchResult,
   SyncPanel,
-  WebSession
+  WebSession,
+  WorkspaceActionResult,
+  WorkspaceExportState,
+  WorkspaceSelectionState
 } from './people'
 
 export type LiveContinuityRuntime = {
@@ -31,6 +34,10 @@ type LiveWorkspaceRow = {
   name: string
   displayName: string
   organizationName: string
+  circleNames: string[]
+  lastEncounterSummary: string
+  matchReasons: string[]
+  matchedTerms: string[]
   sortValue?: string | null
 }
 
@@ -82,6 +89,9 @@ type LiveWorkspaceSnapshot = {
   selectedPersonId: string | null
   selectedPersonTimeline: PersonDetail['timeline']
   selectedPersonContinuity: LiveWorkspaceContinuity
+  selection: WorkspaceSelectionState
+  actionResult: WorkspaceActionResult | null
+  export: WorkspaceExportState | null
 }
 
 type LiveCompanionSnapshot = CompanionSnapshot & {
@@ -153,6 +163,9 @@ function normalizeWorkspaceSnapshot(value: unknown, peopleById: Record<string, P
   const emptyState = record.emptyState == null ? null : normalizeWorkspaceEmptyState(record.emptyState)
   const selectedPersonId = requireNullableText(record.selectedPersonId ?? querySummary.selectedPersonId, 'workspace.selectedPersonId')
   const selectedPersonDetail = selectedPersonId ? peopleById[selectedPersonId] : undefined
+  const selection = normalizeWorkspaceSelection(record.selection, rows)
+  const actionResult = record.actionResult == null ? null : normalizeWorkspaceActionResult(record.actionResult)
+  const exportState = record.export == null ? null : normalizeWorkspaceExportState(record.export)
 
   return {
     rows,
@@ -165,7 +178,10 @@ function normalizeWorkspaceSnapshot(value: unknown, peopleById: Record<string, P
       : normalizeTimeline(record.selectedPersonTimeline, 'workspace.selectedPersonTimeline'),
     selectedPersonContinuity: record.selectedPersonContinuity == null
       ? { sourceCaptures: (selectedPersonDetail?.sourceCaptures ?? []).map(normalizeSourceCaptureSummary) }
-      : normalizeSelectedPersonContinuity(record.selectedPersonContinuity)
+      : normalizeSelectedPersonContinuity(record.selectedPersonContinuity),
+    selection,
+    actionResult,
+    export: exportState
   }
 }
 
@@ -177,6 +193,10 @@ function normalizeWorkspaceRow(value: unknown, index: number): LiveWorkspaceRow 
     name: displayName,
     displayName,
     organizationName: requireText(record.organizationName ?? '', `workspace.rows[${index}].organizationName`),
+    circleNames: requireStringArray(record.circleNames ?? [], `workspace.rows[${index}].circleNames`),
+    lastEncounterSummary: requireText(record.lastEncounterSummary ?? '', `workspace.rows[${index}].lastEncounterSummary`),
+    matchReasons: requireStringArray(record.matchReasons ?? [], `workspace.rows[${index}].matchReasons`),
+    matchedTerms: requireStringArray(record.matchedTerms ?? [], `workspace.rows[${index}].matchedTerms`),
     sortValue: requireNullableText(record.sortValue, `workspace.rows[${index}].sortValue`)
   }
 }
@@ -227,6 +247,56 @@ function normalizeWorkspaceEmptyState(value: unknown): LiveWorkspaceEmptyState {
     reasonCode: requireText(record.reasonCode, 'workspace.emptyState.reasonCode'),
     summary: requireText(record.summary, 'workspace.emptyState.summary'),
     appliedFilters: normalizeAppliedFilters(record.appliedFilters)
+  }
+}
+
+function normalizeWorkspaceSelection(value: unknown, rows: LiveWorkspaceRow[]): WorkspaceSelectionState {
+  const record = requireRecord(value ?? {}, 'workspace.selection')
+  const mode = record.mode == null ? 'explicit' : requireText(record.mode, 'workspace.selection.mode')
+  if (mode !== 'explicit') {
+    throw invalidPayload('workspace.selection.mode must be explicit.')
+  }
+
+  const availableIDs = new Set(rows.map((row) => row.id))
+  const selectedIds = requireStringArray(record.selectedIds ?? [], 'workspace.selection.selectedIds')
+    .filter((selectedId) => availableIDs.has(selectedId))
+
+  return {
+    mode: 'explicit',
+    selectedIds,
+    selectedCount: selectedIds.length
+  }
+}
+
+function normalizeWorkspaceActionResult(value: unknown): WorkspaceActionResult {
+  const record = requireRecord(value, 'workspace.actionResult')
+  const operation = requireText(record.operation, 'workspace.actionResult.operation')
+  if (operation !== 'add' && operation !== 'remove') {
+    throw invalidPayload('workspace.actionResult.operation must be add or remove.')
+  }
+
+  return {
+    updatedCount: requireNumber(record.updatedCount, 'workspace.actionResult.updatedCount'),
+    skippedCount: requireNumber(record.skippedCount, 'workspace.actionResult.skippedCount'),
+    circleId: requireText(record.circleId, 'workspace.actionResult.circleId'),
+    operation
+  }
+}
+
+function normalizeWorkspaceExportState(value: unknown): WorkspaceExportState {
+  const record = requireRecord(value, 'workspace.export')
+  const selectionMode = record.selectionMode == null ? 'explicit' : requireText(record.selectionMode, 'workspace.export.selectionMode')
+  if (selectionMode !== 'explicit') {
+    throw invalidPayload('workspace.export.selectionMode must be explicit.')
+  }
+
+  return {
+    filename: requireText(record.filename, 'workspace.export.filename'),
+    headers: requireStringArray(record.headers ?? [], 'workspace.export.headers'),
+    rowCount: requireNumber(record.rowCount, 'workspace.export.rowCount'),
+    columnCount: requireNumber(record.columnCount, 'workspace.export.columnCount'),
+    selectedCount: requireNumber(record.selectedCount, 'workspace.export.selectedCount'),
+    selectionMode
   }
 }
 
@@ -447,7 +517,7 @@ function invalidPayload(message: string) {
   })
 }
 
-function resolveContinuityAuth(session: WebSession) {
+export function resolveContinuityAuth(session: WebSession) {
   const continuityUserId = session.continuityUserId?.trim() ?? ''
   const continuityBearerToken = session.continuityBearerToken?.trim() ?? ''
 

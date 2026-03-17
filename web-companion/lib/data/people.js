@@ -1,4 +1,9 @@
 import { getLiveCompanionSnapshot, searchLivePeople } from './live-people.js'
+import {
+  buildWorkspaceActionDescriptors,
+  buildWorkspaceExportState,
+  buildWorkspaceSelectionState
+} from './workspace-actions.js'
 
 function makeFixtureEntitlement(overrides = {}) {
   const contactUsage = {
@@ -408,6 +413,10 @@ function buildSeedWorkspaceProjection(input) {
   const start = Math.max((page - 1) * pageSize, 0)
   const rows = sortedRows.slice(start, start + pageSize)
   const selectedPerson = querySummary.selectedPersonId ? input.snapshot.peopleById[querySummary.selectedPersonId] : undefined
+  const selection = buildWorkspaceSelectionState({
+    selection: input.selection,
+    availableIds: rows.map((row) => row.id)
+  })
 
   return {
     rows,
@@ -424,12 +433,27 @@ function buildSeedWorkspaceProjection(input) {
     selectedPersonTimeline: selectedPerson?.timeline ?? [],
     selectedPersonContinuity: {
       sourceCaptures: normalizeWorkspaceSourceCaptures(selectedPerson?.sourceCaptures)
-    }
+    },
+    selection,
+    actionResult: null,
+    export: null
   }
 }
 
 function resolveWorkspaceProjection(input) {
-  return input.snapshot.workspace ?? buildSeedWorkspaceProjection(input)
+  const baseProjection = input.snapshot.workspace ?? buildSeedWorkspaceProjection(input)
+  const selection = buildWorkspaceSelectionState({
+    selection: input.selection,
+    fallbackSelection: baseProjection.selection ?? null,
+    availableIds: baseProjection.rows.map((row) => row.id)
+  })
+
+  return {
+    ...baseProjection,
+    selection,
+    actionResult: baseProjection.actionResult ?? null,
+    export: baseProjection.export ?? null
+  }
 }
 
 function searchSnapshot(snapshot, workspace, query, liveRuntime) {
@@ -475,7 +499,19 @@ export async function getCompanionWorkspaceData(input) {
     sort: input.sort,
     page: input.page,
     pageSize: input.pageSize,
-    selected: input.selected
+    selected: input.selected,
+    selection: input.selection
+  })
+  const workspaceSelection = workspaceProjection.selection ?? buildWorkspaceSelectionState({
+    availableIds: workspaceProjection.rows.map((row) => row.id)
+  })
+  const workspaceActions = buildWorkspaceActionDescriptors(snapshot.entitlement)
+  const workspaceExport = buildWorkspaceExportState({
+    workspace: {
+      snapshot,
+      workspaceRows: workspaceProjection.rows
+    },
+    selectedIds: workspaceSelection.selectedIds
   })
 
   return {
@@ -490,6 +526,10 @@ export async function getCompanionWorkspaceData(input) {
     selectedPersonId: workspaceProjection.selectedPersonId,
     selectedPersonTimeline: workspaceProjection.selectedPersonTimeline,
     selectedPersonContinuity: workspaceProjection.selectedPersonContinuity,
+    workspaceSelection,
+    workspaceActions,
+    workspaceActionResult: workspaceProjection.actionResult ?? null,
+    workspaceExport,
     syncPanel: snapshot.syncPanel,
     entitlement: snapshot.entitlement,
     planPanel: buildEntitlementPlanPanel(snapshot.entitlement, featureGates),

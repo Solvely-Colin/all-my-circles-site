@@ -116,7 +116,7 @@ struct QuickAddView: View {
                 .autocorrectionDisabled(keyboard == .URL || keyboard == .emailAddress)
                 .font(.body)
                 .foregroundStyle(BentoTheme.primaryText)
-                .lineLimit(axis == .vertical ? 3...6 : 1)
+                .lineLimit(axis == .vertical ? 3...6 : 1...1)
                 .padding(14)
                 .background(BentoTheme.elevated, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(

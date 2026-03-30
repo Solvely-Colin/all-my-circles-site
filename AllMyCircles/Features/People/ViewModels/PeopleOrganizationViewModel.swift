@@ -137,6 +137,22 @@ final class PeopleOrganizationViewModel {
         try refreshRecallState()
     }
 
+    func createCircle(name: String, emoji: String, notes: String) throws {
+        let circle = Circle(name: name, emoji: emoji, notes: notes)
+        try store.save(circle: circle)
+        try refresh()
+    }
+
+    func updateCircle(id: UUID, name: String, emoji: String, notes: String) throws {
+        try store.updateCircle(id: id, name: name, emoji: emoji, notes: notes)
+        try refresh()
+    }
+
+    func deleteCircle(id: UUID) throws {
+        try store.deleteCircle(id: id)
+        try refresh()
+    }
+
     func toggleMembership(contactID: UUID, circleID: UUID) throws {
         try store.setMembership(contactID: contactID, circleID: circleID, isMember: !(personDetails[contactID]?.membershipOptions.first(where: { $0.id == circleID })?.isMember ?? false))
         try refresh()
@@ -144,6 +160,23 @@ final class PeopleOrganizationViewModel {
 
     func members(forCircleID circleID: UUID) throws -> [RecentPersonSummary] {
         try store.fetchMembers(in: circleID).map(makeRecentSummary)
+    }
+
+    func logEncounter(
+        contactID: UUID,
+        occurredAt: Date?,
+        locationName: String,
+        eventName: String,
+        notes: String
+    ) throws {
+        try store.recordEncounter(
+            for: contactID,
+            occurredAt: occurredAt,
+            locationName: locationName,
+            eventName: eventName,
+            notes: notes
+        )
+        try refresh()
     }
 
     func personDetail(for contactID: UUID) -> PersonDetailSnapshot? {

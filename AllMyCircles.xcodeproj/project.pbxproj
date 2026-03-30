@@ -20,6 +20,7 @@
 		1240304208E83BABA1FE98D0 /* PhoneContactImportMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7291850D0703C9E3DB8ABB73 /* PhoneContactImportMapper.swift */; };
 		19CD3D5DC5FB7D6BBAE2473F /* SyncStatusViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85A7B0CDAFAE41FBE88E0C43 /* SyncStatusViewModelTests.swift */; };
 		1B2A7FD34D6DC3611DC1D097 /* AllMyCirclesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB60A3D0ED9BC1B4AEC71D17 /* AllMyCirclesApp.swift */; };
+		1B5B239FFAF88AD97C9690D1 /* RelationshipMemoryWorkspaceActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D4D1ED082C99D41EC990228 /* RelationshipMemoryWorkspaceActionTests.swift */; };
 		21B4C7986932346CF1968F0D /* CaptureHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE1E293CBA4552BA2836D0A /* CaptureHomeView.swift */; };
 		22344960DB7717F16214AD80 /* AuthSessionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A629DCE8B70423E137A40FDA /* AuthSessionClient.swift */; };
 		299E67BB94231C62FAF8C98C /* AdditionalIngestionSourcesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4538520A2BAE88FBA22FB415 /* AdditionalIngestionSourcesUITests.swift */; };
@@ -45,15 +46,19 @@
 		4FD429FF860437841CEE9A74 /* AuthSessionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A629DCE8B70423E137A40FDA /* AuthSessionClient.swift */; };
 		52FA9DA4004A23DF97C59E37 /* PhoneContactImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5023558A7E2A4908B2D63CD2 /* PhoneContactImportView.swift */; };
 		5535A2FF4FEA928EC1D0E36C /* LiveSyncBackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7E5F779A1B331957FAEF820 /* LiveSyncBackendClient.swift */; };
+		5579B7E2A5A5083383A881D2 /* RelationshipMemoryWorkspaceProjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CBA77018E1E85141968D13 /* RelationshipMemoryWorkspaceProjectionTests.swift */; };
 		584A8F6B48750B0E737FF43C /* UITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0399BCBD60FE2E375FC2A127 /* UITestSupport.swift */; };
 		59BE9548BE51B87DF0EDEF43 /* SyncCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9936AB216E6589499B2C0E49 /* SyncCoordinatorTests.swift */; };
+		59DAE67F368BF63D7F61159D /* CircleCreateEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FAAF09330B3ACDEE790AD85 /* CircleCreateEditView.swift */; };
 		5C7DA067E5B17BA8A0772FEA /* PeopleOrganizationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73CC5BADD4240D9D7A8E316E /* PeopleOrganizationViewModel.swift */; };
+		60A361FD3BC5F40AEFBB982D /* ScanCameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D3037521FAC8B448280193 /* ScanCameraView.swift */; };
 		61246D89B4DB8F692BE85072 /* PersonDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E4C1E4769CC0E7CE6D4303 /* PersonDetailView.swift */; };
 		6183F00BBACC7900BEE220EB /* DraftFinalizeValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1948E35E409BB33FDB33473E /* DraftFinalizeValidator.swift */; };
 		662D3F804ED3CC2553D78AAE /* CaptureFlowViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94421D2314EDA4AAF8EE227C /* CaptureFlowViewModel.swift */; };
 		674B55998A1A61018EEAB634 /* EntitlementUITestSeederTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E802D7CE5E5372A5864C389 /* EntitlementUITestSeederTests.swift */; };
 		67CF861B803045EB8E433D7F /* ContactDraftMatchingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9098D3238581C47F63F7FA /* ContactDraftMatchingTests.swift */; };
 		67F0A52D6B3798CA1C7C2029 /* CaptureFlowViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94421D2314EDA4AAF8EE227C /* CaptureFlowViewModel.swift */; };
+		69D5C013B350B65B33602EFA /* ScanCameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D3037521FAC8B448280193 /* ScanCameraView.swift */; };
 		69E657A86F47478D62DA9C72 /* EncounterDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEAF9E771274B39260B2A28E /* EncounterDraft.swift */; };
 		6D4CF622DD009DF8888B89C0 /* AccountSyncStatusUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C8231C2F19B370FCBD84B5 /* AccountSyncStatusUITests.swift */; };
 		72DB748B697A75EE6CAC54AA /* EntitlementSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 324FA030A46C4A9CC2F8A1AE /* EntitlementSnapshot.swift */; };
@@ -82,11 +87,13 @@
 		98BF5E4E73172204C73EA5E1 /* EntitlementSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1445F4D5CDD7D6B966EDD9B /* EntitlementSnapshotTests.swift */; };
 		9940F2B66161E95075ACA39B /* CirclesHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 308AB48FEC1E827400429CE6 /* CirclesHomeView.swift */; };
 		9ADF8600BE3C2B0C50B67B83 /* PeopleRecallViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F858BFAE68FF0B19CC802D /* PeopleRecallViewModelTests.swift */; };
+		9CD196A283710E73511F9D76 /* EncounterCreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F6CF92E4FBBB6402923EA51 /* EncounterCreateView.swift */; };
 		9CF7D2294C05448D31194A83 /* LiveSyncBackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7E5F779A1B331957FAEF820 /* LiveSyncBackendClient.swift */; };
 		9E081013390D627292A91E27 /* Event.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D42A7B7BFD0E0C2076EDC34 /* Event.swift */; };
 		9E5C9E3964F8088DB772FCF1 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D98AFA8821664F164D8768 /* RootView.swift */; };
 		A4A31CC570F4DD8F6D756653 /* SyncModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B994525B3189FEE0D4AD06 /* SyncModels.swift */; };
 		A4DFEDC6BF7B84FE9FEEFBD1 /* Contact.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223D2715D0354E80167260D3 /* Contact.swift */; };
+		A9638541F6A90D635F8F40E2 /* WorkspaceSyncContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BAECEB91DC223E1F83555B2 /* WorkspaceSyncContractTests.swift */; };
 		AD4D82C0D1FC1F131DDC1A02 /* AllMyCirclesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB60A3D0ED9BC1B4AEC71D17 /* AllMyCirclesApp.swift */; };
 		AE4A686B04A567B75EF828CC /* CircleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BF7F72D9F1BFDA5A79EF1B6 /* CircleDetailView.swift */; };
 		AEDA6606D4E5097D4AEE2A3A /* DraftFinalizeValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DE83CD4202CF4D9851D3A74 /* DraftFinalizeValidatorTests.swift */; };
@@ -109,8 +116,6 @@
 		D22DCC449ED5FA3CE1AE0BC4 /* ContactDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357388530DAF85A8FB98D4C1 /* ContactDraft.swift */; };
 		D35A4539A6CE159EA3C193B2 /* CaptureHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE1E293CBA4552BA2836D0A /* CaptureHomeView.swift */; };
 		D4EFA9323AB7D12C8B717BDF /* RelationshipMemoryRecallPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D82D4F7E53327A63AB5432D /* RelationshipMemoryRecallPersistenceTests.swift */; };
-		A1B2C3D4E5F60718293A4B5C /* RelationshipMemoryWorkspaceProjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5E /* RelationshipMemoryWorkspaceProjectionTests.swift */; };
-		B1C2D3E4F5061728394A5B6C /* RelationshipMemoryWorkspaceActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B6D /* RelationshipMemoryWorkspaceActionTests.swift */; };
 		D5B5BDC860D088353C458744 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D98AFA8821664F164D8768 /* RootView.swift */; };
 		D9E7535EE20CB6AC0A50C30F /* PhoneContactImportMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7291850D0703C9E3DB8ABB73 /* PhoneContactImportMapper.swift */; };
 		DA3708E891D89EDDE9972282 /* LiveEntitlementSnapshotClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B97C7E985383D42675C057AA /* LiveEntitlementSnapshotClient.swift */; };
@@ -120,17 +125,22 @@
 		DC6FE4CB62C89923425F6769 /* SyncStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6DE5959C19BD2139C908941 /* SyncStatusView.swift */; };
 		DCB210F902F937ACA50FA6C4 /* UITestSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B1F6FD462DBA7EAEB567F50 /* UITestSeeder.swift */; };
 		DDEDA4FB485E1CEF0F470689 /* ImportedSourcePersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54E561D6FF2049BA6B6E4543 /* ImportedSourcePersistenceTests.swift */; };
+		DE317272C9386DC91DF2555B /* CircleCreateEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FAAF09330B3ACDEE790AD85 /* CircleCreateEditView.swift */; };
 		DF756EB9275FAA55EAA271B8 /* SyncStatusViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D82CEB0DA7DF49729D50BE /* SyncStatusViewModel.swift */; };
+		E138DF14F966A039F6A5478E /* DocumentCameraCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893860B07113C9D3AE87AF7C /* DocumentCameraCoordinator.swift */; };
 		E2253622D750AB2EBB4F3373 /* SyncStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6DE5959C19BD2139C908941 /* SyncStatusView.swift */; };
 		E226B0F6B2252034B77B6D97 /* SyncCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09F678054FFD2BB2CB912089 /* SyncCoordinator.swift */; };
+		E3B3A366ABC3511AAF67A2A7 /* DocumentCameraCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893860B07113C9D3AE87AF7C /* DocumentCameraCoordinator.swift */; };
 		E3CF79AD8A79B7E2295E11AD /* LinkedInImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D28BC7C1CA37FCD0A31DB9 /* LinkedInImportService.swift */; };
 		E64BDA6279ACF5FBC4C6AD93 /* PeopleOrganizationViewModelEntitlementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEA8D371A84C7CA9AAF7F046 /* PeopleOrganizationViewModelEntitlementTests.swift */; };
+		E78439BE5F5AC0289560FB10 /* VisionTextExtractionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A0407361BA49C738E76E61 /* VisionTextExtractionService.swift */; };
 		EEBD6E6D39E0ED5448FBD44D /* EntitlementStatusViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A605BC848442207CC36954B8 /* EntitlementStatusViewModel.swift */; };
-		A1B2C3D4E5F60718293A4B5D /* WorkspaceSyncContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5F /* WorkspaceSyncContractTests.swift */; };
 		F08A4B47775086AE6DE71F51 /* LiveSyncBackendClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1153909BCAFA34119518217 /* LiveSyncBackendClientTests.swift */; };
 		F1FAA203AAFF79ABCA56BFAE /* PeopleHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB63E825A55C2CB94031740C /* PeopleHomeView.swift */; };
 		F673230CDA9166842D36A1A9 /* RelationshipMemoryModelPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8CCD94A734BDF0127A19758 /* RelationshipMemoryModelPersistenceTests.swift */; };
 		F93F7C4372885DDFC21C8C39 /* SyncStatusViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D82CEB0DA7DF49729D50BE /* SyncStatusViewModel.swift */; };
+		FDACA5F349B863C2830363FB /* VisionTextExtractionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A0407361BA49C738E76E61 /* VisionTextExtractionService.swift */; };
+		FDC303FD7F3414418ABD18E0 /* EncounterCreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F6CF92E4FBBB6402923EA51 /* EncounterCreateView.swift */; };
 		FE2C89BAC50C03BE4BC72DFB /* ValidationStatusCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 875F9DFDDF9E12F4E4AE188C /* ValidationStatusCard.swift */; };
 /* End PBXBuildFile section */
 
@@ -162,9 +172,12 @@
 		10D245E89C98E822EB7E0A64 /* ContextualRecallUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextualRecallUITests.swift; sourceTree = "<group>"; };
 		1219EFB887120A6A903FE19A /* DraftPersistenceRecoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftPersistenceRecoveryTests.swift; sourceTree = "<group>"; };
 		1948E35E409BB33FDB33473E /* DraftFinalizeValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftFinalizeValidator.swift; sourceTree = "<group>"; };
+		1BAECEB91DC223E1F83555B2 /* WorkspaceSyncContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceSyncContractTests.swift; sourceTree = "<group>"; };
+		21D3037521FAC8B448280193 /* ScanCameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanCameraView.swift; sourceTree = "<group>"; };
 		223D2715D0354E80167260D3 /* Contact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Contact.swift; sourceTree = "<group>"; };
 		26B994525B3189FEE0D4AD06 /* SyncModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncModels.swift; sourceTree = "<group>"; };
 		2DDAA2189489C64581B393C6 /* Encounter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Encounter.swift; sourceTree = "<group>"; };
+		2FAAF09330B3ACDEE790AD85 /* CircleCreateEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleCreateEditView.swift; sourceTree = "<group>"; };
 		308AB48FEC1E827400429CE6 /* CirclesHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CirclesHomeView.swift; sourceTree = "<group>"; };
 		324FA030A46C4A9CC2F8A1AE /* EntitlementSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementSnapshot.swift; sourceTree = "<group>"; };
 		34947583E8CFDCF4D5027CFF /* EntitlementStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementStatusView.swift; sourceTree = "<group>"; };
@@ -182,12 +195,12 @@
 		4E802D7CE5E5372A5864C389 /* EntitlementUITestSeederTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementUITestSeederTests.swift; sourceTree = "<group>"; };
 		5023558A7E2A4908B2D63CD2 /* PhoneContactImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneContactImportView.swift; sourceTree = "<group>"; };
 		5188E05069914E1F7EFA72F8 /* CaptureFlowAdditionalSourcesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureFlowAdditionalSourcesTests.swift; sourceTree = "<group>"; };
+		51A0407361BA49C738E76E61 /* VisionTextExtractionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionTextExtractionService.swift; sourceTree = "<group>"; };
 		54E561D6FF2049BA6B6E4543 /* ImportedSourcePersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportedSourcePersistenceTests.swift; sourceTree = "<group>"; };
 		568AC3A3240909FC39B0EBA4 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		5D82D4F7E53327A63AB5432D /* RelationshipMemoryRecallPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryRecallPersistenceTests.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F60718293A4B5E /* RelationshipMemoryWorkspaceProjectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryWorkspaceProjectionTests.swift; sourceTree = "<group>"; };
-		B1C2D3E4F5061728394A5B6D /* RelationshipMemoryWorkspaceActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryWorkspaceActionTests.swift; sourceTree = "<group>"; };
 		5D941E3ECFE0FDA702315CEC /* AllMyCircles.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AllMyCircles.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5F6CF92E4FBBB6402923EA51 /* EncounterCreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncounterCreateView.swift; sourceTree = "<group>"; };
 		66F1A1868FB4D535CCE8F095 /* CaptureReviewFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureReviewFlowUITests.swift; sourceTree = "<group>"; };
 		677DC77E4AEF6F1361901919 /* CaptureFlowViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureFlowViewModelTests.swift; sourceTree = "<group>"; };
 		6DF57C05C5E1181D3DD9828B /* TestSourceAssetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSourceAssetStore.swift; sourceTree = "<group>"; };
@@ -199,8 +212,10 @@
 		8480D15A36C85529BDA70ECC /* SourceAssetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceAssetStore.swift; sourceTree = "<group>"; };
 		85A7B0CDAFAE41FBE88E0C43 /* SyncStatusViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStatusViewModelTests.swift; sourceTree = "<group>"; };
 		875F9DFDDF9E12F4E4AE188C /* ValidationStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValidationStatusCard.swift; sourceTree = "<group>"; };
+		893860B07113C9D3AE87AF7C /* DocumentCameraCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentCameraCoordinator.swift; sourceTree = "<group>"; };
 		8A9098D3238581C47F63F7FA /* ContactDraftMatchingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactDraftMatchingTests.swift; sourceTree = "<group>"; };
 		8D018E4E8A3362A0A04F104F /* EntitlementAndContactLimitUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementAndContactLimitUITests.swift; sourceTree = "<group>"; };
+		8D4D1ED082C99D41EC990228 /* RelationshipMemoryWorkspaceActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryWorkspaceActionTests.swift; sourceTree = "<group>"; };
 		8E55A2930FE462E73077FCDC /* DraftReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftReviewView.swift; sourceTree = "<group>"; };
 		90D28BC7C1CA37FCD0A31DB9 /* LinkedInImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkedInImportService.swift; sourceTree = "<group>"; };
 		916658BA161F9CD6655E9496 /* BentoTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoTheme.swift; sourceTree = "<group>"; };
@@ -215,6 +230,7 @@
 		A8CCD94A734BDF0127A19758 /* RelationshipMemoryModelPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryModelPersistenceTests.swift; sourceTree = "<group>"; };
 		AD934C6515D226F335B0C809 /* QuickAddView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddView.swift; sourceTree = "<group>"; };
 		AE04BCDDB06A73F595DB8D57 /* ContactLimitEnforcementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactLimitEnforcementTests.swift; sourceTree = "<group>"; };
+		B0CBA77018E1E85141968D13 /* RelationshipMemoryWorkspaceProjectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelationshipMemoryWorkspaceProjectionTests.swift; sourceTree = "<group>"; };
 		B97C7E985383D42675C057AA /* LiveEntitlementSnapshotClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveEntitlementSnapshotClient.swift; sourceTree = "<group>"; };
 		BB60A3D0ED9BC1B4AEC71D17 /* AllMyCirclesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllMyCirclesApp.swift; sourceTree = "<group>"; };
 		C22FA4C6D3A491F2CD75CE6F /* Circle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Circle.swift; sourceTree = "<group>"; };
@@ -230,7 +246,6 @@
 		EB63E825A55C2CB94031740C /* PeopleHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeopleHomeView.swift; sourceTree = "<group>"; };
 		EC266B33747A64ED8F99C6B9 /* TextExtractionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextExtractionService.swift; sourceTree = "<group>"; };
 		EEA8D371A84C7CA9AAF7F046 /* PeopleOrganizationViewModelEntitlementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeopleOrganizationViewModelEntitlementTests.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F60718293A4B5F /* WorkspaceSyncContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceSyncContractTests.swift; sourceTree = "<group>"; };
 		F1445F4D5CDD7D6B966EDD9B /* EntitlementSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementSnapshotTests.swift; sourceTree = "<group>"; };
 		F7E5F779A1B331957FAEF820 /* LiveSyncBackendClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSyncBackendClient.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -332,8 +347,8 @@
 				54E561D6FF2049BA6B6E4543 /* ImportedSourcePersistenceTests.swift */,
 				A8CCD94A734BDF0127A19758 /* RelationshipMemoryModelPersistenceTests.swift */,
 				5D82D4F7E53327A63AB5432D /* RelationshipMemoryRecallPersistenceTests.swift */,
-				A1B2C3D4E5F60718293A4B5E /* RelationshipMemoryWorkspaceProjectionTests.swift */,
-				B1C2D3E4F5061728394A5B6D /* RelationshipMemoryWorkspaceActionTests.swift */,
+				8D4D1ED082C99D41EC990228 /* RelationshipMemoryWorkspaceActionTests.swift */,
+				B0CBA77018E1E85141968D13 /* RelationshipMemoryWorkspaceProjectionTests.swift */,
 			);
 			path = Persistence;
 			sourceTree = "<group>";
@@ -342,10 +357,10 @@
 			isa = PBXGroup;
 			children = (
 				D1153909BCAFA34119518217 /* LiveSyncBackendClientTests.swift */,
-				A1B2C3D4E5F60718293A4B5F /* WorkspaceSyncContractTests.swift */,
 				9936AB216E6589499B2C0E49 /* SyncCoordinatorTests.swift */,
 				E0A0AB9DEE34B52A1A8B16A6 /* SyncMetadataAndQueueTests.swift */,
 				85A7B0CDAFAE41FBE88E0C43 /* SyncStatusViewModelTests.swift */,
+				1BAECEB91DC223E1F83555B2 /* WorkspaceSyncContractTests.swift */,
 			);
 			path = Sync;
 			sourceTree = "<group>";
@@ -375,8 +390,10 @@
 		6908796FDB0D2A787BD44780 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				2FAAF09330B3ACDEE790AD85 /* CircleCreateEditView.swift */,
 				4BF7F72D9F1BFDA5A79EF1B6 /* CircleDetailView.swift */,
 				308AB48FEC1E827400429CE6 /* CirclesHomeView.swift */,
+				5F6CF92E4FBBB6402923EA51 /* EncounterCreateView.swift */,
 				EB63E825A55C2CB94031740C /* PeopleHomeView.swift */,
 				06E4C1E4769CC0E7CE6D4303 /* PersonDetailView.swift */,
 			);
@@ -423,6 +440,7 @@
 		750B9E3E1C8E2566E746FD92 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				893860B07113C9D3AE87AF7C /* DocumentCameraCoordinator.swift */,
 				99A777783EEB77F7F5A34158 /* EmailSignatureImportService.swift */,
 				3AE6FBBDE94D5590D717BF4C /* FixtureTextExtractionService.swift */,
 				D458D9A5D0493907FEC2D851 /* ImportedSourceModels.swift */,
@@ -430,6 +448,7 @@
 				7291850D0703C9E3DB8ABB73 /* PhoneContactImportMapper.swift */,
 				8480D15A36C85529BDA70ECC /* SourceAssetStore.swift */,
 				EC266B33747A64ED8F99C6B9 /* TextExtractionService.swift */,
+				51A0407361BA49C738E76E61 /* VisionTextExtractionService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -505,6 +524,7 @@
 				38C4C3E4A34A6C9CD312C37B /* LinkedInImportView.swift */,
 				5023558A7E2A4908B2D63CD2 /* PhoneContactImportView.swift */,
 				AD934C6515D226F335B0C809 /* QuickAddView.swift */,
+				21D3037521FAC8B448280193 /* ScanCameraView.swift */,
 				399CBD148FC19B9A9D34911C /* ScanImportView.swift */,
 				B57A81D5FD1B0EB2C72E45C5 /* Components */,
 			);
@@ -794,16 +814,19 @@
 				67F0A52D6B3798CA1C7C2029 /* CaptureFlowViewModel.swift in Sources */,
 				21B4C7986932346CF1968F0D /* CaptureHomeView.swift in Sources */,
 				7AA572690A13ED333817CC2F /* Circle.swift in Sources */,
+				59DAE67F368BF63D7F61159D /* CircleCreateEditView.swift in Sources */,
 				AE4A686B04A567B75EF828CC /* CircleDetailView.swift in Sources */,
 				9940F2B66161E95075ACA39B /* CirclesHomeView.swift in Sources */,
 				01D93248DB0A8F075962FD51 /* ConfidenceFieldRow.swift in Sources */,
 				A4DFEDC6BF7B84FE9FEEFBD1 /* Contact.swift in Sources */,
 				D22DCC449ED5FA3CE1AE0BC4 /* ContactDraft.swift in Sources */,
+				E138DF14F966A039F6A5478E /* DocumentCameraCoordinator.swift in Sources */,
 				B1BC327115483BAA58F5EAEB /* DraftFinalizeValidator.swift in Sources */,
 				CE119993AB6B232DEEA7C54D /* DraftReviewView.swift in Sources */,
 				7BE6B3D251E9CE4F17BA9BDF /* EmailSignatureImportService.swift in Sources */,
 				3255FA148218696C277BA3F7 /* EmailSignatureImportView.swift in Sources */,
 				8AF4AC1DECA55D8A398AFDE4 /* Encounter.swift in Sources */,
+				FDC303FD7F3414418ABD18E0 /* EncounterCreateView.swift in Sources */,
 				69E657A86F47478D62DA9C72 /* EncounterDraft.swift in Sources */,
 				72DB748B697A75EE6CAC54AA /* EntitlementSnapshot.swift in Sources */,
 				41C1025A94D9384E6776B9C8 /* EntitlementStatusView.swift in Sources */,
@@ -823,6 +846,7 @@
 				7E190922372B7959BFFC354A /* QuickAddView.swift in Sources */,
 				DA3C74ED08AFCA027D9455A6 /* RelationshipMemoryStore.swift in Sources */,
 				9E5C9E3964F8088DB772FCF1 /* RootView.swift in Sources */,
+				69D5C013B350B65B33602EFA /* ScanCameraView.swift in Sources */,
 				B644E8118A098D5730EFACBF /* ScanImportView.swift in Sources */,
 				4A8FAE65B6F828C9108D75F9 /* SourceAssetStore.swift in Sources */,
 				89F43C49E45B0CE839ECB982 /* SourceCapture.swift in Sources */,
@@ -834,6 +858,7 @@
 				DAB3E9A7525254E7F4E85B4A /* TextExtractionService.swift in Sources */,
 				DCB210F902F937ACA50FA6C4 /* UITestSeeder.swift in Sources */,
 				2B36B1E92D5525C60E64EA0C /* ValidationStatusCard.swift in Sources */,
+				FDACA5F349B863C2830363FB /* VisionTextExtractionService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -850,6 +875,7 @@
 				06645D8761A7D8DD4FF1EEB4 /* CaptureFlowViewModelTests.swift in Sources */,
 				D35A4539A6CE159EA3C193B2 /* CaptureHomeView.swift in Sources */,
 				033822656E0D935EEBC2B625 /* Circle.swift in Sources */,
+				DE317272C9386DC91DF2555B /* CircleCreateEditView.swift in Sources */,
 				2E3C28ACB4C95BA31E8A47CE /* CircleDetailView.swift in Sources */,
 				83B9CD15B164D82515000B78 /* CirclesHomeView.swift in Sources */,
 				3C09835E2658653E41BA2CA0 /* ConfidenceFieldRow.swift in Sources */,
@@ -857,6 +883,7 @@
 				D135FE724DCDD27E97DA1D22 /* ContactDraft.swift in Sources */,
 				67CF861B803045EB8E433D7F /* ContactDraftMatchingTests.swift in Sources */,
 				91D7E2F856AD0D26BF634500 /* ContactLimitEnforcementTests.swift in Sources */,
+				E3B3A366ABC3511AAF67A2A7 /* DocumentCameraCoordinator.swift in Sources */,
 				6183F00BBACC7900BEE220EB /* DraftFinalizeValidator.swift in Sources */,
 				AEDA6606D4E5097D4AEE2A3A /* DraftFinalizeValidatorTests.swift in Sources */,
 				0BB2DECD1FF3B443E0E8B226 /* DraftPersistenceRecoveryTests.swift in Sources */,
@@ -864,6 +891,7 @@
 				7FCB68724AD987B0C8243679 /* EmailSignatureImportService.swift in Sources */,
 				7596D4A8CCF399B89B18EB49 /* EmailSignatureImportView.swift in Sources */,
 				B7CD5D1F8A01F4EBEEA7A00D /* Encounter.swift in Sources */,
+				9CD196A283710E73511F9D76 /* EncounterCreateView.swift in Sources */,
 				8ECAD93AB2AB43F391CE2474 /* EncounterDraft.swift in Sources */,
 				DA4F2D24BC9C794D002497AE /* EntitlementSnapshot.swift in Sources */,
 				98BF5E4E73172204C73EA5E1 /* EntitlementSnapshotTests.swift in Sources */,
@@ -880,7 +908,6 @@
 				0136D7828127D1198C8D476A /* LiveEntitlementSnapshotClient.swift in Sources */,
 				9CF7D2294C05448D31194A83 /* LiveSyncBackendClient.swift in Sources */,
 				F08A4B47775086AE6DE71F51 /* LiveSyncBackendClientTests.swift in Sources */,
-				A1B2C3D4E5F60718293A4B5D /* WorkspaceSyncContractTests.swift in Sources */,
 				F1FAA203AAFF79ABCA56BFAE /* PeopleHomeView.swift in Sources */,
 				5C7DA067E5B17BA8A0772FEA /* PeopleOrganizationViewModel.swift in Sources */,
 				E64BDA6279ACF5FBC4C6AD93 /* PeopleOrganizationViewModelEntitlementTests.swift in Sources */,
@@ -892,10 +919,11 @@
 				C1A1FC4BED2D9439DEE4F16B /* QuickAddView.swift in Sources */,
 				F673230CDA9166842D36A1A9 /* RelationshipMemoryModelPersistenceTests.swift in Sources */,
 				D4EFA9323AB7D12C8B717BDF /* RelationshipMemoryRecallPersistenceTests.swift in Sources */,
-				A1B2C3D4E5F60718293A4B5C /* RelationshipMemoryWorkspaceProjectionTests.swift in Sources */,
-				B1C2D3E4F5061728394A5B6C /* RelationshipMemoryWorkspaceActionTests.swift in Sources */,
 				8559A75EEF9B461E0283DA79 /* RelationshipMemoryStore.swift in Sources */,
+				1B5B239FFAF88AD97C9690D1 /* RelationshipMemoryWorkspaceActionTests.swift in Sources */,
+				5579B7E2A5A5083383A881D2 /* RelationshipMemoryWorkspaceProjectionTests.swift in Sources */,
 				D5B5BDC860D088353C458744 /* RootView.swift in Sources */,
+				60A361FD3BC5F40AEFBB982D /* ScanCameraView.swift in Sources */,
 				0EDFAC4771798AFD8ACC6FFF /* ScanImportView.swift in Sources */,
 				8A0784746A0A7EB12F40ED71 /* SourceAssetStore.swift in Sources */,
 				099C9B11335AA12B524DB92C /* SourceCapture.swift in Sources */,
@@ -912,6 +940,8 @@
 				09B2063FD41FB8E6F2BCD2DD /* TextExtractionService.swift in Sources */,
 				88ADA3A410C283D4F111B9D0 /* UITestSeeder.swift in Sources */,
 				FE2C89BAC50C03BE4BC72DFB /* ValidationStatusCard.swift in Sources */,
+				E78439BE5F5AC0289560FB10 /* VisionTextExtractionService.swift in Sources */,
+				A9638541F6A90D635F8F40E2 /* WorkspaceSyncContractTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -942,7 +972,6 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				OTHER_LDFLAGS = "$(inherited) -framework AppIntents";
 				PRODUCT_BUNDLE_IDENTIFIER = com.allmycircles.ios.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -961,7 +990,6 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				OTHER_LDFLAGS = "$(inherited) -framework AppIntents";
 				PRODUCT_BUNDLE_IDENTIFIER = com.allmycircles.ios.uitests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -988,7 +1016,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				OTHER_LDFLAGS = "$(inherited) -framework AppIntents";
 				PRODUCT_BUNDLE_IDENTIFIER = com.allmycircles.ios;
 				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphonesimulator*]" = com.allmycircles.ios;
 				SDKROOT = iphoneos;
@@ -1007,7 +1034,6 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				OTHER_LDFLAGS = "$(inherited) -framework AppIntents";
 				PRODUCT_BUNDLE_IDENTIFIER = com.allmycircles.ios.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1177,7 +1203,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				OTHER_LDFLAGS = "$(inherited) -framework AppIntents";
 				PRODUCT_BUNDLE_IDENTIFIER = com.allmycircles.ios;
 				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphonesimulator*]" = com.allmycircles.ios;
 				SDKROOT = iphoneos;
@@ -1196,7 +1221,6 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				OTHER_LDFLAGS = "$(inherited) -framework AppIntents";
 				PRODUCT_BUNDLE_IDENTIFIER = com.allmycircles.ios.uitests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";

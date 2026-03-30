@@ -4,6 +4,8 @@ struct PersonDetailView: View {
     let detail: PersonDetailSnapshot
     var organizationViewModel: PeopleOrganizationViewModel?
 
+    @State private var showingLogEncounter = false
+
     var body: some View {
         ZStack {
             BentoTheme.canvas.ignoresSafeArea()
@@ -147,6 +149,28 @@ struct PersonDetailView: View {
         .tint(BentoTheme.accent)
         .navigationTitle(detail.contact.fullName)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let organizationViewModel {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showingLogEncounter = true
+                    } label: {
+                        Label("Log Encounter", systemImage: "plus.circle")
+                    }
+                    .accessibilityIdentifier("personDetailLogEncounterButton")
+                }
+            }
+        }
+        .sheet(isPresented: $showingLogEncounter) {
+            if let organizationViewModel {
+                EncounterCreateView(
+                    contactName: detail.contact.fullName,
+                    contactID: detail.contact.id,
+                    organizationViewModel: organizationViewModel,
+                    onDismiss: { showingLogEncounter = false }
+                )
+            }
+        }
         .accessibilityIdentifier("personDetailView")
     }
 

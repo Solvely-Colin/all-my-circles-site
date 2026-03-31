@@ -4,8 +4,6 @@ struct RootView: View {
     let launchConfiguration: AppLaunchConfiguration
     @Bindable var viewModel: CaptureFlowViewModel
     let sessionClient: AuthSessionClient
-    let syncCoordinator: SyncCoordinator
-    @Bindable var syncStatusViewModel: SyncStatusViewModel
     @Bindable var entitlementStatusViewModel: EntitlementStatusViewModel
     @State private var organizationViewModel: PeopleOrganizationViewModel
 
@@ -13,15 +11,11 @@ struct RootView: View {
         launchConfiguration: AppLaunchConfiguration,
         viewModel: CaptureFlowViewModel,
         sessionClient: AuthSessionClient,
-        syncCoordinator: SyncCoordinator,
-        syncStatusViewModel: SyncStatusViewModel,
         entitlementStatusViewModel: EntitlementStatusViewModel
     ) {
         self.launchConfiguration = launchConfiguration
         self.viewModel = viewModel
         self.sessionClient = sessionClient
-        self.syncCoordinator = syncCoordinator
-        self.syncStatusViewModel = syncStatusViewModel
         self.entitlementStatusViewModel = entitlementStatusViewModel
         _organizationViewModel = State(initialValue: PeopleOrganizationViewModel(store: viewModel.store))
     }
@@ -29,10 +23,17 @@ struct RootView: View {
     var body: some View {
         TabView {
             NavigationStack {
+                HomeStubView()
+            }
+            .tabItem {
+                Label("Home", systemImage: "house")
+            }
+
+            NavigationStack {
                 CaptureHomeView(viewModel: viewModel, launchConfiguration: launchConfiguration)
             }
             .tabItem {
-                Label("Capture", systemImage: "camera.viewfinder")
+                Label("Capture", systemImage: "camera")
             }
 
             NavigationStack {
@@ -54,50 +55,55 @@ struct RootView: View {
             }
 
             NavigationStack {
-                EntitlementStatusView(viewModel: entitlementStatusViewModel, identifierPrefix: "planEntitlement")
+                SearchStubView()
             }
             .tabItem {
-                Label("Plan", systemImage: "creditcard")
-            }
-
-            NavigationStack {
-                SyncStatusView(viewModel: syncStatusViewModel)
-            }
-            .tabItem {
-                Label("Sync", systemImage: syncTabIcon)
+                Label("Search", systemImage: "magnifyingglass")
             }
         }
         .task {
             try? viewModel.refreshState()
             try? organizationViewModel.refresh()
             await entitlementStatusViewModel.refresh()
-            await syncStatusViewModel.refresh()
         }
         .task(id: refreshKey) {
             try? viewModel.refreshState()
             try? organizationViewModel.refresh()
             await entitlementStatusViewModel.refresh()
-            await syncStatusViewModel.refresh()
         }
     }
 
     private var refreshKey: Int {
         viewModel.savedContacts.count
             + (viewModel.currentDraft == nil ? 0 : 1)
-            + syncStatusViewModel.status.pendingCount
     }
+}
 
-    private var syncTabIcon: String {
-        switch syncStatusViewModel.status.state {
-        case .localOnly:
-            return "externaldrive.badge.person.crop"
-        case .syncing:
-            return "arrow.triangle.2.circlepath"
-        case .healthy:
-            return "checkmark.icloud"
-        case .needsAttention:
-            return "exclamationmark.icloud"
-        }
+// MARK: - Stub views (replaced by SOLA-134 and search feature)
+
+private struct HomeStubView: View {
+    var body: some View {
+        ContentUnavailableView(
+            "Home",
+            systemImage: "house",
+            description: Text("Coming soon.")
+        )
+        .bentoScreenBackground()
+        .navigationTitle("Home")
+        .navigationBarTitleDisplayMode(.large)
+    }
+}
+
+private struct SearchStubView: View {
+    var body: some View {
+        ContentUnavailableView(
+            "Search",
+            systemImage: "magnifyingglass",
+            description: Text("Coming soon.")
+        )
+        .bentoScreenBackground()
+        .navigationTitle("Search")
+        .navigationBarTitleDisplayMode(.large)
     }
 }
 
@@ -109,16 +115,12 @@ struct RootView: View {
         textExtractionService: FixtureTextExtractionService()
     )
     let sessionClient = AuthSessionClient()
-    let coordinator = SyncCoordinator(store: store, backend: SyncBackendClientFake())
-    let syncViewModel = SyncStatusViewModel(session: sessionClient, store: store, coordinator: coordinator)
     let entitlementViewModel = EntitlementStatusViewModel(session: sessionClient, store: store)
 
     return RootView(
         launchConfiguration: .preview,
         viewModel: captureViewModel,
         sessionClient: sessionClient,
-        syncCoordinator: coordinator,
-        syncStatusViewModel: syncViewModel,
         entitlementStatusViewModel: entitlementViewModel
     )
 }

@@ -17,7 +17,7 @@ struct AllMyCirclesApp: App {
         )
         let extractionService: TextExtractionServicing = launchConfiguration.useFixtureCaptureData
             ? FixtureTextExtractionService()
-            : FixtureTextExtractionService()
+            : VisionTextExtractionService()
         _launchConfiguration = State(initialValue: launchConfiguration)
 
         if launchConfiguration.uiTestMode {
@@ -67,8 +67,6 @@ struct AllMyCirclesApp: App {
                 launchConfiguration: launchConfiguration,
                 viewModel: viewModel,
                 sessionClient: sessionClient,
-                syncCoordinator: syncCoordinator,
-                syncStatusViewModel: syncStatusViewModel,
                 entitlementStatusViewModel: entitlementStatusViewModel
             )
         }

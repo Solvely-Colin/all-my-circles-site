@@ -43,6 +43,8 @@ struct AppLaunchConfiguration: Equatable {
     let hostedSyncBearerToken: String?
     let hostedEntitlementBaseURL: String?
     let hostedEntitlementEndpointPath: String?
+    let hostedEntitlementUserID: String?
+    let hostedEntitlementBearerToken: String?
 
     static let preview = AppLaunchConfiguration(
         resetPersistentStores: true,
@@ -55,7 +57,9 @@ struct AppLaunchConfiguration: Equatable {
         hostedSyncUserID: nil,
         hostedSyncBearerToken: nil,
         hostedEntitlementBaseURL: nil,
-        hostedEntitlementEndpointPath: nil
+        hostedEntitlementEndpointPath: nil,
+        hostedEntitlementUserID: nil,
+        hostedEntitlementBearerToken: nil
     )
 
     static var current: AppLaunchConfiguration {
@@ -86,21 +90,25 @@ struct AppLaunchConfiguration: Equatable {
             hostedSyncUserID: environment["AMC_HOSTED_SYNC_USER_ID"],
             hostedSyncBearerToken: environment["AMC_HOSTED_SYNC_BEARER_TOKEN"],
             hostedEntitlementBaseURL: environment["AMC_HOSTED_ENTITLEMENT_BASE_URL"],
-            hostedEntitlementEndpointPath: environment["AMC_HOSTED_ENTITLEMENT_ENDPOINT_PATH"]
+            hostedEntitlementEndpointPath: environment["AMC_HOSTED_ENTITLEMENT_ENDPOINT_PATH"],
+            hostedEntitlementUserID: environment["AMC_HOSTED_ENTITLEMENT_USER_ID"],
+            hostedEntitlementBearerToken: environment["AMC_HOSTED_ENTITLEMENT_BEARER_TOKEN"]
         )
     }
 
     var hostedEntitlementRuntimeConfiguration: HostedEntitlementRuntimeConfiguration? {
         guard entitlementRuntimeMode == .live,
-              let userID = hostedSyncUserID,
+              let userID = hostedEntitlementUserID?.trimmingCharacters(in: .whitespacesAndNewlines),
+              userID.isEmpty == false,
               let baseURL = resolvedHostedEntitlementBaseURL else {
             return nil
         }
 
+        let token = hostedEntitlementBearerToken?.trimmingCharacters(in: .whitespacesAndNewlines)
         return HostedEntitlementRuntimeConfiguration(
             baseURL: baseURL,
             userID: userID,
-            bearerToken: hostedSyncBearerToken,
+            bearerToken: (token?.isEmpty == false) ? token : nil,
             endpointPath: hostedEntitlementEndpointPath?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
                 ? hostedEntitlementEndpointPath!.trimmingCharacters(in: .whitespacesAndNewlines)
                 : "/entitlement_snapshot_projection"
@@ -112,9 +120,7 @@ struct AppLaunchConfiguration: Equatable {
     }
 
     private var resolvedHostedEntitlementBaseURL: URL? {
-        let preferredValue = hostedEntitlementBaseURL?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let fallbackValue = hostedSyncBaseURL?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let candidate = (preferredValue?.isEmpty == false ? preferredValue : fallbackValue) ?? ""
+        let candidate = hostedEntitlementBaseURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard candidate.isEmpty == false else { return nil }
         return URL(string: candidate)
     }

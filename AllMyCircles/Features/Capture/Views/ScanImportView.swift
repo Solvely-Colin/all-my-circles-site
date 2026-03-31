@@ -14,82 +14,83 @@ struct ScanImportView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                BentoCard(tone: .accent, prominence: 24) {
-                    BentoSectionHeader(
-                        eyebrow: eyebrow,
-                        title: title,
-                        detail: detail
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(eyebrow)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppTheme.accent)
+                        .textCase(.uppercase)
+                    Text(title)
+                        .font(.headline)
+                    Text(detail)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        inlineBadge("Camera scan")
+                        inlineBadge("Auto-extract")
+                        inlineBadge("Review before save")
+                    }
+                    .padding(.top, 2)
+                }
+                .padding(.vertical, 4)
+            }
+
+            if isLoading {
+                Section {
+                    HStack(spacing: 16) {
+                        ProgressView()
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Extracting contact info…")
+                                .font(.subheadline.weight(.semibold))
+                            Text("Running Vision OCR on the captured image.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            } else {
+                Section("How it works") {
+                    instructionRow(
+                        icon: "camera.viewfinder",
+                        title: "Point and scan",
+                        detail: "Hold the camera steady over the \(entryPoint == .businessCard ? "card" : "badge"). The app captures a still automatically."
                     )
-                    HStack(spacing: 10) {
-                        BentoPill(text: "Camera scan", tone: .accent)
-                        BentoPill(text: "Auto-extract", tone: .support)
-                        BentoPill(text: "Review before save", tone: .warm)
-                    }
+                    instructionRow(
+                        icon: "text.magnifyingglass",
+                        title: "Auto-extract",
+                        detail: "Vision OCR pulls name, company, email, phone, and context from the image."
+                    )
+                    instructionRow(
+                        icon: "pencil.and.list.clipboard",
+                        title: "Review and confirm",
+                        detail: "Every extracted field stays editable. Encounter context is required before anything is saved."
+                    )
                 }
+            }
 
-                if isLoading {
-                    BentoCard(tone: .support) {
-                        HStack(spacing: 16) {
-                            ProgressView()
-                                .tint(BentoTheme.accent)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Extracting contact info…")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(BentoTheme.primaryText)
-                                Text("Running Vision OCR on the captured image.")
-                                    .font(.footnote)
-                                    .foregroundStyle(BentoTheme.secondaryText)
-                            }
+            if let errorMessage {
+                Section {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Extraction issue")
+                                .font(.subheadline.weight(.semibold))
+                            Text(errorMessage)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                            Text("You can still continue to the review step and fill in the details manually.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
                         }
                     }
-                } else {
-                    BentoCard(tone: .neutral) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("How it works")
-                                .font(.headline)
-                                .foregroundStyle(BentoTheme.primaryText)
-
-                            instructionRow(
-                                icon: "camera.viewfinder",
-                                title: "Point and scan",
-                                detail: "Hold the camera steady over the \(entryPoint == .businessCard ? "card" : "badge"). The app captures a still automatically."
-                            )
-                            instructionRow(
-                                icon: "text.magnifyingglass",
-                                title: "Auto-extract",
-                                detail: "Vision OCR pulls name, company, email, phone, and context from the image."
-                            )
-                            instructionRow(
-                                icon: "pencil.and.list.clipboard",
-                                title: "Review and confirm",
-                                detail: "Every extracted field stays editable. Encounter context is required before anything is saved."
-                            )
-                        }
-                    }
+                    .padding(.vertical, 4)
                 }
+            }
 
-                if let errorMessage {
-                    BentoCard(tone: .warning) {
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: "exclamationmark.triangle")
-                                .foregroundStyle(BentoTheme.warning)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Extraction issue")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(BentoTheme.primaryText)
-                                Text(errorMessage)
-                                    .font(.footnote)
-                                    .foregroundStyle(BentoTheme.secondaryText)
-                                Text("You can still continue to the review step and fill in the details manually.")
-                                    .font(.footnote)
-                                    .foregroundStyle(BentoTheme.secondaryText)
-                            }
-                        }
-                    }
-                }
-
+            Section {
                 Button {
                     if useFixtures {
                         startFixtureImport()
@@ -97,25 +98,20 @@ struct ScanImportView: View {
                         showingCamera = true
                     }
                 } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "camera")
-                            .font(.headline)
-                        Text(scanButtonTitle)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .frame(maxWidth: .infinity)
+                    Label(scanButtonTitle, systemImage: "camera")
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(BentoPrimaryButtonStyle())
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .disabled(isLoading)
                 .accessibilityIdentifier("scanImportButton")
             }
-            .padding(20)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .background(BentoTheme.canvas)
-        .bentoScreenBackground()
-        .tint(BentoTheme.accent)
         .navigationDestination(isPresented: $shouldNavigateToReview) {
             DraftReviewView(viewModel: viewModel)
                 .onAppear {
@@ -197,18 +193,27 @@ struct ScanImportView: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(BentoTheme.accent)
+                .foregroundStyle(AppTheme.accent)
                 .frame(width: 24, alignment: .center)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BentoTheme.primaryText)
                 Text(detail)
                     .font(.footnote)
-                    .foregroundStyle(BentoTheme.secondaryText)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .padding(.vertical, 2)
+    }
+
+    private func inlineBadge(_ text: String) -> some View {
+        Text(text)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(AppTheme.accent)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(AppTheme.accent.opacity(0.12), in: Capsule())
     }
 }

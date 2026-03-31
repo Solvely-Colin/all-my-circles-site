@@ -33,27 +33,12 @@ struct PeopleHomeView: View {
     var body: some View {
         List {
             Section {
-                BentoCard(tone: .accent, prominence: 22) {
-                    BentoSectionHeader(
-                        eyebrow: "People",
-                        title: "Recall the relationships that matter",
-                        detail: "Search by company, event, location, or shared interest."
-                    )
-                }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .accessibilityIdentifier("peopleRecallHeroCard")
-            }
-
-            Section {
                 EntitlementStatusView(
                     viewModel: entitlementStatusViewModel,
                     embedded: true,
                     showsDetailsCard: false,
                     showsBlockedCreateCard: false
                 )
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
             }
 
             if let draft = viewModel.currentDraft {
@@ -87,10 +72,6 @@ struct PeopleHomeView: View {
                 recallEmptySection
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(BentoTheme.canvas)
-        .bentoScreenBackground()
-        .tint(BentoTheme.accent)
         .navigationTitle("People")
         .task {
             try? organizationViewModel.refresh()
@@ -110,19 +91,15 @@ struct PeopleHomeView: View {
             NavigationLink {
                 DraftReviewView(viewModel: viewModel)
             } label: {
-                BentoCard(tone: .warm, prominence: 18) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(recoveryTitle(for: draft))
-                        .font(.headline)
-                        .foregroundStyle(BentoTheme.primaryText)
+                        .font(.body)
                     Text("Resume unfinished \(draft.captureEntryPoint.rawValue) draft")
                         .font(.subheadline)
-                        .foregroundStyle(BentoTheme.secondaryText)
-                    Text("State: \(draft.processingState.rawValue)")
-                        .font(.caption)
-                        .foregroundStyle(BentoTheme.secondaryText)
+                        .foregroundStyle(.secondary)
                 }
+                .padding(.vertical, 2)
             }
-            .buttonStyle(.plain)
             .accessibilityIdentifier("recoveredDraftRow")
             .accessibilityLabel("Resume unfinished \(draft.captureEntryPoint.rawValue) draft")
         }
@@ -136,96 +113,86 @@ struct PeopleHomeView: View {
         upgradeMessage: String?
     ) -> some View {
         Section("Create") {
-            BentoCard(tone: .danger, prominence: 18) {
-                BentoSectionHeader(
-                    eyebrow: "Blocked create",
-                    title: "Add contact is blocked",
-                    detail: "The People workspace stays readable while the free-tier creation limit is enforced at finalize time."
-                )
+            VStack(alignment: .leading, spacing: 6) {
+                Label("Add contact is blocked", systemImage: "xmark.circle")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.red)
 
                 Text(code)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(BentoTheme.danger)
+                    .foregroundStyle(.red)
                     .accessibilityIdentifier("peopleCreateBlockedCode")
 
                 Text(message)
                     .font(.subheadline)
-                    .foregroundStyle(BentoTheme.secondaryText)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("peopleCreateBlockedMessage")
 
                 if let usageLabel, !usageLabel.isEmpty {
                     Text(usageLabel)
                         .font(.footnote)
-                        .foregroundStyle(BentoTheme.secondaryText)
+                        .foregroundStyle(.secondary)
                         .accessibilityIdentifier("peopleContactUsageSummary")
                 }
 
                 if let upgradeMessage, !upgradeMessage.isEmpty {
                     Text(upgradeMessage)
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(BentoTheme.primaryText)
                         .accessibilityIdentifier("peopleUpgradeMessage")
                 }
             }
+            .padding(.vertical, 4)
             .accessibilityIdentifier("peopleCreateBlockedCard")
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
         }
     }
 
     private var recallSection: some View {
         Section {
-            BentoCard(tone: .support, prominence: 18) {
-                Text("Recall people by company, event, location, notes, or interests.")
-                    .font(.footnote)
-                    .foregroundStyle(BentoTheme.secondaryText)
+            Text("Recall people by company, event, location, notes, or interests.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
 
-                TextField(
-                    "Search people memories",
-                    text: Binding(
-                        get: { organizationViewModel.recallQuery },
-                        set: { try? organizationViewModel.updateRecallQuery($0) }
-                    )
+            TextField(
+                "Search people memories",
+                text: Binding(
+                    get: { organizationViewModel.recallQuery },
+                    set: { try? organizationViewModel.updateRecallQuery($0) }
                 )
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .accessibilityIdentifier("peopleRecallQueryField")
-                .bentoFieldBackground(tone: .support)
-                .focused($isSearchFocused)
-                .onSubmit {
-                    organizationViewModel.saveRecentSearch(organizationViewModel.recallQuery)
-                }
+            )
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .accessibilityIdentifier("peopleRecallQueryField")
+            .focused($isSearchFocused)
+            .onSubmit {
+                organizationViewModel.saveRecentSearch(organizationViewModel.recallQuery)
+            }
 
-                if !organizationViewModel.availableCircles.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(organizationViewModel.availableCircles) { circle in
-                                let selected = selectedCircleIDs.contains(circle.id)
-                                Button {
-                                    toggleCircleFilter(circle.id)
-                                } label: {
-                                    Text(circle.name)
-                                        .font(.subheadline.weight(.medium))
-                                        .padding(.horizontal, 12)
-                                        .padding(.vertical, 8)
-                                        .background(selected ? BentoTheme.accentSoft : BentoTheme.elevated)
-                                        .foregroundStyle(selected ? BentoTheme.accent : BentoTheme.primaryText)
-                                        .clipShape(Capsule())
-                                        .overlay(
-                                            Capsule()
-                                                .stroke(selected ? BentoTheme.accent.opacity(0.2) : BentoTheme.border, lineWidth: 1)
-                                        )
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("peopleRecallFilter_\(slug(circle.name))")
+            if !organizationViewModel.availableCircles.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(organizationViewModel.availableCircles) { circle in
+                            let selected = selectedCircleIDs.contains(circle.id)
+                            Button {
+                                toggleCircleFilter(circle.id)
+                            } label: {
+                                Text(circle.name)
+                                    .font(.subheadline.weight(.medium))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 8)
+                                    .background(
+                                        selected ? AppTheme.accent.opacity(0.12) : Color(.tertiarySystemFill),
+                                        in: Capsule()
+                                    )
+                                    .foregroundStyle(selected ? AppTheme.accent : Color.primary)
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("peopleRecallFilter_\(slug(circle.name))")
                         }
-                        .padding(.vertical, 2)
                     }
+                    .padding(.vertical, 2)
                 }
             }
-            .padding(.vertical, 4)
         } header: {
             Text("Recall")
         }
@@ -268,24 +235,23 @@ struct PeopleHomeView: View {
                     )
                     .onAppear { viewModel.selectSavedContact(result.personDetailSnapshot.contact) }
                 } label: {
-                    BentoCard(tone: .neutral, prominence: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(result.fullName)
-                            .font(.headline)
-                            .foregroundStyle(BentoTheme.primaryText)
+                            .font(.body)
                         if !result.organizationName.isEmpty {
                             Text(result.organizationName)
                                 .font(.subheadline)
-                                .foregroundStyle(BentoTheme.secondaryText)
+                                .foregroundStyle(.secondary)
                         }
                         if let reasons = recallReasonText(for: result), !reasons.isEmpty {
                             Text(reasons)
                                 .font(.caption)
-                                .foregroundStyle(BentoTheme.secondaryText)
+                                .foregroundStyle(.secondary)
                                 .accessibilityIdentifier("peopleRecallResultReason_\(result.fullName)")
                         }
                     }
+                    .padding(.vertical, 2)
                 }
-                .buttonStyle(.plain)
                 .accessibilityIdentifier("peopleRecallResultRow_\(result.fullName)")
             }
         } header: {
@@ -303,14 +269,13 @@ struct PeopleHomeView: View {
                 } label: {
                     HStack {
                         Image(systemName: "clock")
-                            .foregroundStyle(BentoTheme.secondaryText)
+                            .foregroundStyle(.secondary)
                         Text(query)
                             .font(.subheadline)
-                            .foregroundStyle(BentoTheme.primaryText)
                         Spacer()
                         Image(systemName: "arrow.up.left")
                             .font(.caption)
-                            .foregroundStyle(BentoTheme.tertiaryText)
+                            .foregroundStyle(.tertiary)
                     }
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -330,25 +295,24 @@ struct PeopleHomeView: View {
     private var recallEmptySection: some View {
         Section {
             if let state = organizationViewModel.emptyRecallState {
-                BentoCard(tone: .support, prominence: 16) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(state.title)
                         .font(.headline)
-                        .foregroundStyle(BentoTheme.primaryText)
                         .accessibilityIdentifier("peopleRecallEmptyTitle")
                     if !state.message.isEmpty {
                         Text(state.message)
                             .font(.subheadline)
-                            .foregroundStyle(BentoTheme.secondaryText)
+                            .foregroundStyle(.secondary)
                             .accessibilityIdentifier("peopleRecallEmptyMessage")
                     }
                     if !state.appliedFiltersSummary.isEmpty {
                         Text(state.appliedFiltersSummary)
                             .font(.caption)
-                            .foregroundStyle(BentoTheme.secondaryText)
+                            .foregroundStyle(.secondary)
                             .accessibilityIdentifier("peopleRecallEmptyFilters")
                     }
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, 4)
             }
         } header: {
             Text("Recall Results")
@@ -366,23 +330,22 @@ struct PeopleHomeView: View {
                 )
                 .onAppear { viewModel.selectSavedContact(contact) }
             } label: {
-                BentoCard(tone: .neutral, prominence: 16) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(person.fullName)
-                        .font(.headline)
-                        .foregroundStyle(BentoTheme.primaryText)
+                        .font(.body)
                     if !person.organizationName.isEmpty {
                         Text(person.organizationName)
                             .font(.subheadline)
-                            .foregroundStyle(BentoTheme.secondaryText)
+                            .foregroundStyle(.secondary)
                     }
                     if !person.lastEncounterSummary.isEmpty {
                         Text(person.lastEncounterSummary)
                             .font(.caption)
-                            .foregroundStyle(BentoTheme.secondaryText)
+                            .foregroundStyle(.secondary)
                     }
                 }
+                .padding(.vertical, 2)
             }
-            .buttonStyle(.plain)
             .accessibilityIdentifier("\(identifierPrefix)_\(person.fullName)")
         }
     }
@@ -390,10 +353,8 @@ struct PeopleHomeView: View {
     private var selectedCircleIDs: [UUID] {
         organizationViewModel.recallFilters.flatMap { filter in
             switch filter {
-            case .circleIDs(let ids):
-                return ids
-            case .eventIDs:
-                return []
+            case .circleIDs(let ids): return ids
+            case .eventIDs: return []
             }
         }
     }

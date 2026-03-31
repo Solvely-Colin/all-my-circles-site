@@ -8,67 +8,74 @@ struct ValidationStatusCard: View {
     let lastProcessingErrorAt: Date?
 
     var body: some View {
-        BentoCard(tone: statusTone, prominence: 22) {
+        VStack(alignment: .leading, spacing: 12) {
             Label(statusTitle, systemImage: statusIcon)
                 .font(.headline)
-                .foregroundStyle(BentoTheme.toneColor(statusTone))
+                .foregroundStyle(statusColor)
                 .accessibilityIdentifier("draftReviewStatusTitle")
 
             Text(statusSummary)
                 .font(.subheadline)
-                .foregroundStyle(BentoTheme.secondaryText)
+                .foregroundStyle(.secondary)
                 .accessibilityIdentifier("draftReviewStatusSummary")
 
             if !validationResult.isValid {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("To save this person")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(BentoTheme.primaryText)
                     ForEach(validationResult.failures, id: \.rawValue) { failure in
                         Label(failure.description, systemImage: "exclamationmark.circle")
-                            .foregroundStyle(BentoTheme.primaryText)
                     }
                 }
                 .accessibilityIdentifier("validationStatusCard")
             }
 
             if let lastProcessingErrorCode, let lastProcessingErrorMessage {
-                BentoCard(tone: .danger, prominence: 16) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text("Last processing issue")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(BentoTheme.primaryText)
+                        .foregroundStyle(.red)
                     Text(lastProcessingErrorCode)
                         .font(.caption.monospaced())
-                        .foregroundStyle(BentoTheme.secondaryText)
+                        .foregroundStyle(.secondary)
                     Text(lastProcessingErrorMessage)
                         .font(.caption)
-                        .foregroundStyle(BentoTheme.secondaryText)
+                        .foregroundStyle(.secondary)
                     if let lastProcessingErrorAt {
                         Text(lastProcessingErrorAt.formatted(date: .abbreviated, time: .shortened))
                             .font(.caption2)
-                            .foregroundStyle(BentoTheme.tertiaryText)
+                            .foregroundStyle(.tertiary)
                     }
                 }
-                .padding(.top, 4)
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.red.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .accessibilityIdentifier("draftProcessingErrorCard")
             }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(statusColor.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private var statusColor: Color {
+        switch processingState {
+        case .processing: return .blue
+        case .failed, .blocked: return .red
+        case .readyForReview: return validationResult.isValid ? .green : .orange
+        case .finalized: return .green
+        case .idle: return Color(.secondaryLabel)
         }
     }
 
     private var statusTitle: String {
         switch processingState {
-        case .processing:
-            return "Processing capture"
-        case .failed:
-            return "Processing needs attention"
-        case .blocked:
-            return "Save blocked"
-        case .readyForReview:
-            return validationResult.isValid ? "Ready to save" : "Review needed before save"
-        case .finalized:
-            return "Saved"
-        case .idle:
-            return "Draft not started"
+        case .processing: return "Processing capture"
+        case .failed: return "Processing needs attention"
+        case .blocked: return "Save blocked"
+        case .readyForReview: return validationResult.isValid ? "Ready to save" : "Review needed before save"
+        case .finalized: return "Saved"
+        case .idle: return "Draft not started"
         }
     }
 
@@ -92,33 +99,12 @@ struct ValidationStatusCard: View {
 
     private var statusIcon: String {
         switch processingState {
-        case .processing:
-            return "hourglass"
-        case .failed:
-            return "exclamationmark.triangle"
-        case .blocked:
-            return "xmark.circle"
-        case .readyForReview:
-            return validationResult.isValid ? "checkmark.circle" : "square.and.pencil"
-        case .finalized:
-            return "checkmark.seal"
-        case .idle:
-            return "circle"
-        }
-    }
-
-    private var statusTone: BentoTone {
-        switch processingState {
-        case .processing:
-            return .support
-        case .failed, .blocked:
-            return .danger
-        case .readyForReview:
-            return validationResult.isValid ? .success : .warning
-        case .finalized:
-            return .success
-        case .idle:
-            return .neutral
+        case .processing: return "hourglass"
+        case .failed: return "exclamationmark.triangle"
+        case .blocked: return "xmark.circle"
+        case .readyForReview: return validationResult.isValid ? "checkmark.circle" : "square.and.pencil"
+        case .finalized: return "checkmark.seal"
+        case .idle: return "circle"
         }
     }
 }

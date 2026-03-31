@@ -54,9 +54,6 @@ struct DraftReviewView: View {
                         .padding(20)
                     }
                 }
-                .background(BentoTheme.canvas)
-                .bentoScreenBackground()
-                .tint(BentoTheme.accent)
                 .navigationTitle(stepTitles[currentStep])
                 .navigationBarTitleDisplayMode(.inline)
                 .onAppear { loadForm(from: draft) }
@@ -78,7 +75,7 @@ struct DraftReviewView: View {
         HStack(spacing: 6) {
             ForEach(0..<3) { index in
                 Capsule()
-                    .fill(index == currentStep ? BentoTheme.accent : BentoTheme.border)
+                    .fill(index == currentStep ? AppTheme.accent : Color(.separator))
                     .frame(height: 4)
                     .frame(maxWidth: index == currentStep ? .infinity : 28)
                     .animation(.easeInOut(duration: 0.25), value: currentStep)
@@ -89,25 +86,19 @@ struct DraftReviewView: View {
     // MARK: - Person header (shared across steps)
 
     private func personHeader(for draft: ContactDraft) -> some View {
-        BentoCard(tone: .accent, prominence: 20) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(displayName(for: draft))
-                        .font(.title3.bold())
-                        .foregroundStyle(BentoTheme.primaryText)
-                        .accessibilityIdentifier("draftReviewTitle")
+        VStack(alignment: .leading, spacing: 8) {
+            Text(displayName(for: draft))
+                .font(.title3.bold())
+                .accessibilityIdentifier("draftReviewTitle")
 
-                    HStack(spacing: 8) {
-                        BentoPill(text: entryPointLabel(for: draft), tone: .accent)
-                        if let confidence = draft.confidenceScore, confidence > 0 {
-                            BentoPill(
-                                text: "\(confidence.formatted(.percent.precision(.fractionLength(0)))) confidence",
-                                tone: confidence >= 0.75 ? .success : .warm
-                            )
-                        }
-                    }
+            HStack(spacing: 8) {
+                inlineBadge(entryPointLabel(for: draft), color: AppTheme.accent)
+                if let confidence = draft.confidenceScore, confidence > 0 {
+                    inlineBadge(
+                        "\(confidence.formatted(.percent.precision(.fractionLength(0)))) confidence",
+                        color: confidence >= 0.75 ? .green : .orange
+                    )
                 }
-                Spacer()
             }
         }
         .accessibilityIdentifier("draftReviewHeroCard")
@@ -128,23 +119,17 @@ struct DraftReviewView: View {
             }
 
             if draft.importProvenance != nil || !draft.importDiagnostics.isEmpty {
-                BentoCard(tone: draft.importDiagnostics.isEmpty ? .support : .warning) {
-                    sourceSection(draft: draft)
-                }
+                sourceSection(draft: draft)
             }
 
-            BentoCard(tone: .neutral) {
-                identitySection(draft: draft)
-            }
+            identitySection(draft: draft)
         }
     }
 
     // MARK: - Step 1: Encounter context
 
     private func encounterStep(draft: ContactDraft) -> some View {
-        BentoCard(tone: .support) {
-            encounterSection(draft: draft)
-        }
+        encounterSection(draft: draft)
     }
 
     // MARK: - Step 2: Save
@@ -152,15 +137,9 @@ struct DraftReviewView: View {
     private func saveStep(draft: ContactDraft) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             if !viewModel.matchCandidates.isEmpty || draft.matchReviewState == .needsDecision {
-                BentoCard(tone: draft.matchReviewState == .needsDecision ? .warning : .accent) {
-                    matchSection(draft: draft)
-                }
+                matchSection(draft: draft)
             }
-
-            BentoCard(tone: draft.matchReviewState == .needsDecision ? .warning : .accent) {
-                finalizeSection(draft: draft)
-            }
-            .accessibilityIdentifier("draftFinalizeCard")
+            finalizeSection(draft: draft)
         }
     }
 
@@ -181,7 +160,8 @@ struct DraftReviewView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(BentoSecondaryButtonStyle(tone: .support))
+                .buttonStyle(.bordered)
+                .controlSize(.large)
             }
 
             if currentStep < 2 {
@@ -197,7 +177,8 @@ struct DraftReviewView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(BentoPrimaryButtonStyle())
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
             }
         }
         .padding(.top, 4)
@@ -312,7 +293,7 @@ struct DraftReviewView: View {
 
             Text("Every save requires at least one context detail — where, when, what event, or a note.")
                 .font(.footnote)
-                .foregroundStyle(BentoTheme.secondaryText)
+                .foregroundStyle(.secondary)
 
             ConfidenceFieldRow(
                 title: "Event",
@@ -381,15 +362,14 @@ struct DraftReviewView: View {
 
                     Text(importGuidance(for: draft))
                         .font(.footnote)
-                        .foregroundStyle(BentoTheme.secondaryText)
+                        .foregroundStyle(.secondary)
                         .accessibilityIdentifier("draftSourceGuidanceText")
                 }
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(BentoTheme.elevated, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(BentoTheme.toneStroke(.support), lineWidth: 1)
+                .background(
+                    Color(.secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
                 )
             }
 
@@ -400,12 +380,11 @@ struct DraftReviewView: View {
                     ForEach(draft.importDiagnostics, id: \.rawValue) { diagnostic in
                         Label(importDiagnosticMessage(for: diagnostic), systemImage: "exclamationmark.triangle")
                             .font(.footnote)
-                            .foregroundStyle(BentoTheme.warning)
+                            .foregroundStyle(.orange)
                     }
                 }
                 .accessibilityIdentifier("draftImportDiagnosticsCard")
             }
-
         }
     }
 
@@ -419,13 +398,13 @@ struct DraftReviewView: View {
 
             Text(matchGuidance(for: draft))
                 .font(.footnote)
-                .foregroundStyle(BentoTheme.secondaryText)
+                .foregroundStyle(.secondary)
                 .accessibilityIdentifier("draftMatchGuidanceText")
 
             if viewModel.matchCandidates.isEmpty {
                 Text("No existing people look close enough to merge automatically.")
                     .font(.footnote)
-                    .foregroundStyle(BentoTheme.secondaryText)
+                    .foregroundStyle(.secondary)
                     .accessibilityIdentifier("draftMatchNoCandidatesMessage")
             } else {
                 ForEach(Array(viewModel.matchCandidates.enumerated()), id: \.element.contactID) { index, candidate in
@@ -437,7 +416,7 @@ struct DraftReviewView: View {
                                 if !candidate.organizationName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                     Text(candidate.organizationName)
                                         .font(.footnote)
-                                        .foregroundStyle(BentoTheme.secondaryText)
+                                        .foregroundStyle(.secondary)
                                 }
                             }
                             Spacer()
@@ -451,7 +430,7 @@ struct DraftReviewView: View {
                                 ForEach(candidate.reasons, id: \.label) { reason in
                                     Text("• \(reason.label)")
                                         .font(.caption)
-                                        .foregroundStyle(BentoTheme.secondaryText)
+                                        .foregroundStyle(.secondary)
                                 }
                             }
                         }
@@ -466,16 +445,15 @@ struct DraftReviewView: View {
                         if candidate.autoMergeEligible {
                             Text("High-confidence match. Save will append this encounter to the existing person unless you keep it separate.")
                                 .font(.caption)
-                                .foregroundStyle(BentoTheme.secondaryText)
+                                .foregroundStyle(.secondary)
                                 .accessibilityIdentifier("draftMatchAutoMergeMessage_\(index)")
                         }
                     }
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(BentoTheme.elevated, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .stroke(BentoTheme.toneStroke(candidate.autoMergeEligible ? .accent : .support), lineWidth: 1)
+                    .background(
+                        Color(.secondarySystemGroupedBackground),
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous)
                     )
                     .accessibilityIdentifier("draftMatchCandidateCard_\(index)")
                 }
@@ -491,7 +469,7 @@ struct DraftReviewView: View {
             if draft.matchReviewState == .needsDecision && viewModel.selectedMatchDecision == .undecided {
                 Text(DraftValidationFailure.ambiguousMatchDecisionRequired.description)
                     .font(.footnote)
-                    .foregroundStyle(BentoTheme.warning)
+                    .foregroundStyle(.orange)
                     .accessibilityIdentifier("draftMatchAmbiguousMessage")
             }
         }
@@ -505,7 +483,7 @@ struct DraftReviewView: View {
                case .mergeIntoExisting = viewModel.selectedMatchDecision {
                 Text("This will merge into an existing person and preserve their history while appending this encounter.")
                     .font(.footnote)
-                    .foregroundStyle(BentoTheme.secondaryText)
+                    .foregroundStyle(.secondary)
                     .accessibilityIdentifier("draftFinalizeAutoMergeNotice")
             }
 
@@ -514,7 +492,7 @@ struct DraftReviewView: View {
                     ForEach(failures, id: \.rawValue) { failure in
                         Label(failure.description, systemImage: "exclamationmark.circle")
                             .font(.footnote)
-                            .foregroundStyle(BentoTheme.warning)
+                            .foregroundStyle(.orange)
                     }
                 }
             }
@@ -530,16 +508,18 @@ struct DraftReviewView: View {
                 Text(finalizeButtonTitle(for: draft))
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(BentoPrimaryButtonStyle())
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
             .disabled(viewModel.draftValidationResult?.isValid != true)
             .accessibilityIdentifier("draftFinalizeButton")
 
             if let inlineError {
                 Text(inlineError)
                     .font(.footnote)
-                    .foregroundStyle(BentoTheme.danger)
+                    .foregroundStyle(.red)
             }
         }
+        .accessibilityIdentifier("draftFinalizeCard")
     }
 
     // MARK: - Form state
@@ -610,17 +590,31 @@ struct DraftReviewView: View {
 
     // MARK: - Button helpers
 
+    @ViewBuilder
     private func matchDecisionButton(title: String, isSelected: Bool, identifier: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack {
-                Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                Text(title)
-                Spacer()
+        if isSelected {
+            Button(action: action) {
+                HStack {
+                    Image(systemName: "largecircle.fill.circle")
+                    Text(title)
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier(identifier)
+        } else {
+            Button(action: action) {
+                HStack {
+                    Image(systemName: "circle")
+                    Text(title)
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier(identifier)
         }
-        .buttonStyle(BentoSecondaryButtonStyle(tone: isSelected ? .accent : .support))
-        .accessibilityIdentifier(identifier)
     }
 
     private func isMergeDecisionSelected(_ contactID: UUID) -> Bool {
@@ -631,6 +625,15 @@ struct DraftReviewView: View {
     }
 
     // MARK: - Display helpers
+
+    private func inlineBadge(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(color.opacity(0.12), in: Capsule())
+    }
 
     private func finalizeButtonTitle(for draft: ContactDraft) -> String {
         if draft.matchReviewState == .autoMergeEligible,
@@ -687,9 +690,9 @@ struct DraftReviewView: View {
 
     private func matchConfidenceColor(_ band: DraftMatchConfidenceBand) -> Color {
         switch band {
-        case .high: return BentoTheme.success
-        case .medium: return BentoTheme.warning
-        case .low, .none: return BentoTheme.tertiaryText
+        case .high: return .green
+        case .medium: return .orange
+        case .low, .none: return Color(.tertiaryLabel)
         }
     }
 
@@ -722,9 +725,10 @@ struct DraftReviewView: View {
 
     private func importConfidenceColor(_ confidence: Double) -> Color {
         switch confidence {
-        case 0.85...: return BentoTheme.success
-        case 0.6..<0.85: return BentoTheme.warning
-        default: return BentoTheme.danger
+        case 0.85...: return .green
+        case 0.6..<0.85: return .orange
+        default: return .red
         }
     }
 }
+

@@ -262,9 +262,43 @@ struct URLSessionLiveSyncTransport: LiveSyncTransporting {
     }
 }
 
-private struct HostedFailurePayload: Decodable {
+private struct HostedFailurePayload: Codable, Equatable {
     let code: String
     let message: String
+}
+
+private struct HostedSourceCapturePayload: Codable, Equatable {
+    let id: UUID
+    let userID: String
+    let contactID: UUID
+    let captureKind: String
+    let assetReference: String
+    let originalFilename: String
+    let mimeType: String
+    let extractedText: String
+    let confidenceScore: Double?
+    let remoteAssetID: String?
+    let storageBucket: String?
+    let storageObjectKey: String?
+    let storagePublicURL: String?
+    let createdAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case userID = "user_id"
+        case contactID = "contact_id"
+        case captureKind = "capture_kind"
+        case assetReference = "asset_reference"
+        case originalFilename = "original_filename"
+        case mimeType = "mime_type"
+        case extractedText = "extracted_text"
+        case confidenceScore = "confidence_score"
+        case remoteAssetID = "remote_asset_id"
+        case storageBucket = "storage_bucket"
+        case storageObjectKey = "storage_object_key"
+        case storagePublicURL = "storage_public_url"
+        case createdAt = "created_at"
+    }
 }
 
 private struct HostedContactPayload: Codable, Equatable {
@@ -332,12 +366,12 @@ private struct HostedCircleMembershipPayload: Codable, Equatable {
     let notes: String
     let smartRuleSeedSummary: String?
 
-    init(from payload: SyncCircleMembershipPayload) {
-        self.circleID = payload.circleID
-        self.circleName = payload.circleName
-        self.circleEmoji = payload.circleEmoji
-        self.notes = payload.notes
-        self.smartRuleSeedSummary = payload.smartRuleSeedSummary
+    init(_ payload: SyncCircleMembershipPayload) {
+        circleID = payload.circleID
+        circleName = payload.circleName
+        circleEmoji = payload.circleEmoji
+        notes = payload.notes
+        smartRuleSeedSummary = payload.smartRuleSeedSummary
     }
 
     enum CodingKeys: String, CodingKey {
@@ -359,15 +393,15 @@ private struct HostedEncounterContextPayload: Codable, Equatable {
     let notes: String
     let interestTags: [String]
 
-    init(from payload: SyncEncounterContextPayload) {
-        self.encounterID = payload.encounterID
-        self.occurredAt = payload.occurredAt
-        self.eventID = payload.eventID
-        self.eventName = payload.eventName
-        self.linkedEventName = payload.linkedEventName
-        self.locationName = payload.locationName
-        self.notes = payload.notes
-        self.interestTags = payload.interestTags
+    init(_ payload: SyncEncounterContextPayload) {
+        encounterID = payload.encounterID
+        occurredAt = payload.occurredAt
+        eventID = payload.eventID
+        eventName = payload.eventName
+        linkedEventName = payload.linkedEventName
+        locationName = payload.locationName
+        notes = payload.notes
+        interestTags = payload.interestTags
     }
 
     enum CodingKeys: String, CodingKey {
@@ -390,13 +424,13 @@ private struct HostedSourceCaptureReferencePayload: Codable, Equatable {
     let remoteAssetID: String?
     let createdAt: Date
 
-    init(from payload: SyncSourceCaptureReferencePayload) {
-        self.sourceCaptureID = payload.sourceCaptureID
-        self.captureKind = payload.captureKind
-        self.assetReference = payload.assetReference
-        self.originalFilename = payload.originalFilename
-        self.remoteAssetID = payload.remoteAssetID
-        self.createdAt = payload.createdAt
+    init(_ payload: SyncSourceCaptureReferencePayload) {
+        sourceCaptureID = payload.sourceCaptureID
+        captureKind = payload.captureKind
+        assetReference = payload.assetReference
+        originalFilename = payload.originalFilename
+        remoteAssetID = payload.remoteAssetID
+        createdAt = payload.createdAt
     }
 
     enum CodingKeys: String, CodingKey {
@@ -405,40 +439,6 @@ private struct HostedSourceCaptureReferencePayload: Codable, Equatable {
         case assetReference = "asset_reference"
         case originalFilename = "original_filename"
         case remoteAssetID = "remote_asset_id"
-        case createdAt = "created_at"
-    }
-}
-
-private struct HostedSourceCapturePayload: Codable, Equatable {
-    let id: UUID
-    let userID: String
-    let contactID: UUID
-    let captureKind: String
-    let assetReference: String
-    let originalFilename: String
-    let mimeType: String
-    let extractedText: String
-    let confidenceScore: Double?
-    let remoteAssetID: String?
-    let storageBucket: String?
-    let storageObjectKey: String?
-    let storagePublicURL: String?
-    let createdAt: Date
-
-    enum CodingKeys: String, CodingKey {
-        case id
-        case userID = "user_id"
-        case contactID = "contact_id"
-        case captureKind = "capture_kind"
-        case assetReference = "asset_reference"
-        case originalFilename = "original_filename"
-        case mimeType = "mime_type"
-        case extractedText = "extracted_text"
-        case confidenceScore = "confidence_score"
-        case remoteAssetID = "remote_asset_id"
-        case storageBucket = "storage_bucket"
-        case storageObjectKey = "storage_object_key"
-        case storagePublicURL = "storage_public_url"
         case createdAt = "created_at"
     }
 }

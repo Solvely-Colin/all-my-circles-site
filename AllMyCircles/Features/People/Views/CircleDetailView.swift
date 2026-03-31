@@ -30,15 +30,15 @@ struct CircleDetailView: View {
                             NavigationLink {
                                 PersonDetailView(detail: detail, organizationViewModel: organizationViewModel)
                             } label: {
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: 2) {
                                     Text(member.fullName)
-                                        .foregroundStyle(BentoTheme.primaryText)
                                     if !member.organizationName.isEmpty {
                                         Text(member.organizationName)
                                             .font(.caption)
-                                            .foregroundStyle(BentoTheme.secondaryText)
+                                            .foregroundStyle(.secondary)
                                     }
                                 }
+                                .padding(.vertical, 2)
                             }
                             .accessibilityIdentifier("circleMemberRow_\(member.fullName)")
                             .draggable(member.id.uuidString)
@@ -56,10 +56,6 @@ struct CircleDetailView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(BentoTheme.canvas)
-        .bentoScreenBackground()
-        .tint(BentoTheme.accent)
         .navigationTitle(circle.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -113,13 +109,11 @@ struct CircleDetailView: View {
     }
 
     private func detailRow(_ title: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.caption)
-                .foregroundStyle(BentoTheme.secondaryText)
+                .foregroundStyle(.secondary)
             Text(value)
-                .font(.body)
-                .foregroundStyle(BentoTheme.primaryText)
         }
         .padding(.vertical, 2)
     }

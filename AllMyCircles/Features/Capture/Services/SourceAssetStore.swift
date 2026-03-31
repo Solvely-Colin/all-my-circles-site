@@ -9,6 +9,7 @@ struct PersistedSourceAsset: Equatable, Sendable {
 @MainActor
 protocol SourceAssetStoring: AnyObject {
     func persistAsset(for entryPoint: CaptureEntryPoint, suggestedFilename: String?) throws -> PersistedSourceAsset
+    func persistImageAsset(for entryPoint: CaptureEntryPoint, imageData: Data) throws -> PersistedSourceAsset
 }
 
 final class SourceAssetStore: SourceAssetStoring {
@@ -40,6 +41,19 @@ final class SourceAssetStore: SourceAssetStoring {
             assetReference: destination.path,
             originalFilename: filename,
             mimeType: "text/plain"
+        )
+    }
+
+    func persistImageAsset(for entryPoint: CaptureEntryPoint, imageData: Data) throws -> PersistedSourceAsset {
+        let filename = "\(entryPoint.rawValue)-\(UUID().uuidString).jpg"
+        try fileManager.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
+        let destination = baseDirectory.appendingPathComponent(filename)
+        try imageData.write(to: destination)
+
+        return PersistedSourceAsset(
+            assetReference: destination.path,
+            originalFilename: filename,
+            mimeType: "image/jpeg"
         )
     }
 

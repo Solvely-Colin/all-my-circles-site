@@ -37,7 +37,7 @@ struct LinkedInImportView: View {
 
             if let inlineErrorMessage {
                 Text(inlineErrorMessage)
-                    .foregroundStyle(BentoTheme.danger)
+                    .foregroundStyle(.red)
                     .accessibilityIdentifier("linkedInImportErrorMessage")
             }
 

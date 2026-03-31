@@ -16,7 +16,6 @@ struct ConfidenceFieldRow: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BentoTheme.primaryText)
                 Spacer()
                 confidenceBadge
             }
@@ -25,33 +24,28 @@ struct ConfidenceFieldRow: View {
                 .textInputAutocapitalization(textInputAutocapitalization)
                 .keyboardType(keyboardType)
                 .textContentType(textContentType)
-                .foregroundStyle(BentoTheme.primaryText)
                 .accessibilityIdentifier(accessibilityIdentifier ?? "")
-                .bentoFieldBackground(tone: confidenceTone)
+                .fieldBackground()
         }
     }
 
     @ViewBuilder
     private var confidenceBadge: some View {
         if let confidence {
-            BentoPill(
-                text: confidence.formatted(.percent.precision(.fractionLength(0))),
-                tone: confidenceTone
-            )
+            let color: Color = confidence >= 0.85 ? .green : confidence >= 0.6 ? .orange : .red
+            Text(confidence.formatted(.percent.precision(.fractionLength(0))))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(color)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(color.opacity(0.12), in: Capsule())
         } else {
-            BentoPill(text: "Manual", tone: .support)
-        }
-    }
-
-    private var confidenceTone: BentoTone {
-        guard let confidence else { return .support }
-        switch confidence {
-        case 0.85...:
-            return .success
-        case 0.6..<0.85:
-            return .warning
-        default:
-            return .danger
+            Text("Manual")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color(.secondaryLabel))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Color(.secondarySystemFill), in: Capsule())
         }
     }
 }

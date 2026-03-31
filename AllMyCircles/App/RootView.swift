@@ -88,7 +88,6 @@ private struct HomeStubView: View {
             systemImage: "house",
             description: Text("Coming soon.")
         )
-        .bentoScreenBackground()
         .navigationTitle("Home")
         .navigationBarTitleDisplayMode(.large)
     }
@@ -101,7 +100,6 @@ private struct SearchStubView: View {
             systemImage: "magnifyingglass",
             description: Text("Coming soon.")
         )
-        .bentoScreenBackground()
         .navigationTitle("Search")
         .navigationBarTitleDisplayMode(.large)
     }
@@ -123,4 +121,5 @@ private struct SearchStubView: View {
         sessionClient: sessionClient,
         entitlementStatusViewModel: entitlementViewModel
     )
+    .tint(AppTheme.accent)
 }

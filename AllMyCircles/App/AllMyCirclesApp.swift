@@ -69,6 +69,7 @@ struct AllMyCirclesApp: App {
                 sessionClient: sessionClient,
                 entitlementStatusViewModel: entitlementStatusViewModel
             )
+            .tint(AppTheme.accent)
         }
     }
 

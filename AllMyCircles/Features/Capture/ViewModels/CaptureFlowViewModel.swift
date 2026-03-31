@@ -117,10 +117,21 @@ final class CaptureFlowViewModel {
         try refreshMatchSurface(for: draft.id)
     }
 
+    func startScanImport(entryPoint: CaptureEntryPoint, imageData: Data) async throws {
+        precondition(entryPoint != .quickAdd, "Quick add uses startQuickAdd")
+        try discardCurrentDraftIfNeeded()
+        let persistedAsset = try sourceAssetStore.persistImageAsset(for: entryPoint, imageData: imageData)
+        try await performScanImport(entryPoint: entryPoint, persistedAsset: persistedAsset)
+    }
+
     func startScanImport(entryPoint: CaptureEntryPoint, suggestedFilename: String? = nil) async throws {
         precondition(entryPoint != .quickAdd, "Quick add uses startQuickAdd")
         try discardCurrentDraftIfNeeded()
         let persistedAsset = try sourceAssetStore.persistAsset(for: entryPoint, suggestedFilename: suggestedFilename)
+        try await performScanImport(entryPoint: entryPoint, persistedAsset: persistedAsset)
+    }
+
+    private func performScanImport(entryPoint: CaptureEntryPoint, persistedAsset: PersistedSourceAsset) async throws {
         let sourceCapture = SourceCaptureDraft(
             captureKind: sourceCaptureKind(for: entryPoint),
             assetReference: persistedAsset.assetReference,

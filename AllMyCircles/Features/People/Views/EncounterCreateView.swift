@@ -20,97 +20,45 @@ struct EncounterCreateView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    BentoCard(tone: .accent, prominence: 22) {
-                        BentoSectionHeader(
-                            eyebrow: "Log Encounter",
-                            title: contactName,
-                            detail: "Record where you met, what you discussed, and any follow-up notes."
+            Form {
+                Section {
+                    Toggle("Include date", isOn: $includeDate)
+                        .accessibilityIdentifier("encounterIncludeDateToggle")
+                    if includeDate {
+                        DatePicker(
+                            "Date",
+                            selection: $occurredAt,
+                            in: ...Date.now,
+                            displayedComponents: [.date]
                         )
+                        .accessibilityIdentifier("encounterDatePicker")
                     }
-                    .padding(.horizontal, 16)
+                } header: {
+                    Text("When")
+                }
 
-                    BentoCard(tone: .neutral, prominence: 20) {
-                        VStack(alignment: .leading, spacing: 14) {
-                            // When
-                            VStack(alignment: .leading, spacing: 6) {
-                                HStack {
-                                    Text("When")
-                                        .font(.caption.weight(.semibold))
-                                        .foregroundStyle(BentoTheme.secondaryText)
-                                    Spacer()
-                                    Toggle("", isOn: $includeDate)
-                                        .labelsHidden()
-                                        .accessibilityIdentifier("encounterIncludeDateToggle")
-                                }
-                                if includeDate {
-                                    DatePicker(
-                                        "",
-                                        selection: $occurredAt,
-                                        in: ...Date.now,
-                                        displayedComponents: [.date]
-                                    )
-                                    .labelsHidden()
-                                    .datePickerStyle(.compact)
-                                    .accessibilityIdentifier("encounterDatePicker")
-                                }
-                            }
+                Section("Context") {
+                    TextField("Location (e.g. conference, office, coffee shop)", text: $locationName)
+                        .accessibilityIdentifier("encounterLocationField")
+                    TextField("Event or occasion name", text: $eventName)
+                        .accessibilityIdentifier("encounterEventNameField")
+                    TextField("Notes — what you discussed, shared interests, follow-up…", text: $notes, axis: .vertical)
+                        .lineLimit(4...8)
+                        .accessibilityIdentifier("encounterNotesField")
+                }
 
-                            // Where
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("Where")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(BentoTheme.secondaryText)
-                                TextField("Location (e.g. conference, office, coffee shop)", text: $locationName)
-                                    .bentoFieldBackground(tone: .neutral)
-                                    .accessibilityIdentifier("encounterLocationField")
-                            }
-
-                            // What event
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("Event")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(BentoTheme.secondaryText)
-                                TextField("Event or occasion name", text: $eventName)
-                                    .bentoFieldBackground(tone: .neutral)
-                                    .accessibilityIdentifier("encounterEventNameField")
-                            }
-
-                            // Notes / why
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("Notes")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(BentoTheme.secondaryText)
-                                TextField(
-                                    "What you discussed, shared interests, follow-up actions…",
-                                    text: $notes,
-                                    axis: .vertical
-                                )
-                                .lineLimit(4...8)
-                                .bentoFieldBackground(tone: .neutral)
-                                .accessibilityIdentifier("encounterNotesField")
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 16)
-
+                Section {
                     Button {
                         saveEncounter()
                     } label: {
                         Text("Log Encounter")
+                            .fontWeight(.semibold)
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(BentoPrimaryButtonStyle())
                     .disabled(isSaveDisabled)
-                    .padding(.horizontal, 16)
                     .accessibilityIdentifier("encounterSaveButton")
                 }
-                .padding(.vertical, 16)
             }
-            .scrollContentBackground(.hidden)
-            .background(BentoTheme.canvas)
-            .bentoScreenBackground()
             .navigationTitle("Log Encounter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

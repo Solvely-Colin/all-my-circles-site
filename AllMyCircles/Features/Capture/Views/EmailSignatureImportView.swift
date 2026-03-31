@@ -32,7 +32,7 @@ struct EmailSignatureImportView: View {
 
             if let errorMessage {
                 Text(errorMessage)
-                    .foregroundStyle(BentoTheme.danger)
+                    .foregroundStyle(.red)
             }
         }
         .navigationTitle("Email Signature")

@@ -7,37 +7,29 @@ struct PersonDetailView: View {
     @State private var showingLogEncounter = false
 
     var body: some View {
-        ZStack {
-            BentoTheme.canvas.ignoresSafeArea()
-
-            List {
-                Section {
-                BentoCard(tone: .accent, prominence: 22) {
-                    BentoSectionHeader(
-                        eyebrow: "Contact",
-                        title: detail.contact.fullName
-                    )
-                    detailRow("Full name", value: detail.contact.fullName, identifier: "personDetailName")
-                    detailRow("Organization", value: detail.contact.organizationName)
-                    detailRow("Role", value: detail.contact.roleTitle)
-                    detailRow("Email", value: detail.contact.emailAddress)
-                    detailRow("Phone", value: detail.contact.phoneNumber)
-                    detailRow("LinkedIn", value: detail.contact.linkedInURL)
-                    detailRow("Notes", value: detail.contact.notes)
-                }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .accessibilityIdentifier("personDetailIdentityHeroCard")
+        List {
+            Section("Contact") {
+                detailRow("Full name", value: detail.contact.fullName, identifier: "personDetailName")
+                detailRow("Organization", value: detail.contact.organizationName)
+                detailRow("Role", value: detail.contact.roleTitle)
+                detailRow("Email", value: detail.contact.emailAddress)
+                detailRow("Phone", value: detail.contact.phoneNumber)
+                detailRow("LinkedIn", value: detail.contact.linkedInURL)
+                detailRow("Notes", value: detail.contact.notes)
             }
+            .accessibilityIdentifier("personDetailIdentityHeroCard")
 
             Section("Circle Memberships") {
-                BentoCard(tone: .support, prominence: 18) {
-                    detailRow(
-                        "Circles",
-                        value: detail.circleNames.isEmpty ? "None" : detail.circleNames.joined(separator: ", "),
-                        identifier: "personDetailCircleMembershipsValue"
-                    )
-
+                if detail.circleNames.isEmpty && (organizationViewModel == nil || detail.membershipOptions.isEmpty) {
+                    Text("Not in any circles")
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("personDetailCircleMembershipsValue")
+                } else {
+                    if !detail.circleNames.isEmpty {
+                        Text(detail.circleNames.joined(separator: ", "))
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("personDetailCircleMembershipsValue")
+                    }
                     if let organizationViewModel, !detail.membershipOptions.isEmpty {
                         ForEach(detail.membershipOptions) { option in
                             Toggle(isOn: membershipBinding(for: option)) {
@@ -47,8 +39,6 @@ struct PersonDetailView: View {
                         }
                     }
                 }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
             }
 
             Section {
@@ -64,11 +54,10 @@ struct PersonDetailView: View {
                             .accessibilityHidden(true)
                     }
                     ForEach(Array(detail.encounterTimeline.enumerated()), id: \.element.id) { index, encounter in
-                        BentoCard(tone: .neutral, prominence: 16) {
+                        VStack(alignment: .leading, spacing: 4) {
                             if !encounter.eventName.isEmpty {
                                 Text(encounter.eventName)
-                                    .font(.headline)
-                                    .foregroundStyle(BentoTheme.primaryText)
+                                    .font(.subheadline.weight(.semibold))
                             }
                             let supporting = [encounter.locationName, encounter.occurredAt.map { $0.formatted(date: .abbreviated, time: .omitted) }]
                                 .compactMap { $0 }
@@ -77,12 +66,11 @@ struct PersonDetailView: View {
                             if !supporting.isEmpty {
                                 Text(supporting)
                                     .font(.caption)
-                                    .foregroundStyle(BentoTheme.secondaryText)
+                                    .foregroundStyle(.secondary)
                             }
                             if !encounter.notes.isEmpty {
                                 Text(encounter.notes)
                                     .font(.body)
-                                    .foregroundStyle(BentoTheme.primaryText)
                             }
                             if let linkedEventName = encounter.linkedEventName, !linkedEventName.isEmpty {
                                 detailRow("Linked event", value: linkedEventName, identifier: "personDetailLinkedEvent_\(index)")
@@ -97,10 +85,8 @@ struct PersonDetailView: View {
                                 detailRow("Source", value: sourceLabel, identifier: "personDetailSource_\(index)")
                             }
                         }
+                        .padding(.vertical, 2)
                         .accessibilityIdentifier("personDetailEncounterRow_\(index)")
-                        .padding(.vertical, 4)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
                     }
                 }
             } header: {
@@ -110,19 +96,15 @@ struct PersonDetailView: View {
 
             if let mergeOutcomeSummary = detail.mergeOutcomeSummary {
                 Section(mergeOutcomeSummary.title) {
-                    BentoCard(tone: .warm, prominence: 18) {
-                        detailRow("Outcome", value: mergeOutcomeSummary.outcomeLabel, identifier: "personDetailMergeOutcome")
-                        detailRow("Details", value: mergeOutcomeSummary.message, identifier: "personDetailMergeMessage")
-                    }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    detailRow("Outcome", value: mergeOutcomeSummary.outcomeLabel, identifier: "personDetailMergeOutcome")
+                    detailRow("Details", value: mergeOutcomeSummary.message, identifier: "personDetailMergeMessage")
                 }
             }
 
             if detail.sourceCaptureSummaries.isEmpty == false {
                 Section("Source captures") {
                     ForEach(Array(detail.sourceCaptureSummaries.enumerated()), id: \.element.id) { index, sourceCapture in
-                        BentoCard(tone: .support, prominence: 16) {
+                        VStack(alignment: .leading, spacing: 4) {
                             detailRow("Kind", value: sourceCapture.label, identifier: "personDetailSourceKind_\(index)")
                             detailRow("Original file", value: sourceCapture.originalFilename, identifier: "personDetailSourceFile_\(index)")
                             if let confidenceSummary = sourceCapture.confidenceSummary {
@@ -132,20 +114,12 @@ struct PersonDetailView: View {
                                 detailRow("Diagnostics", value: diagnosticsSummary, identifier: "personDetailSourceDiagnostics_\(index)")
                             }
                         }
+                        .padding(.vertical, 2)
                         .accessibilityIdentifier("personDetailSourceCaptureRow_\(index)")
-                        .padding(.vertical, 4)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
                     }
                 }
             }
-            }
-            .scrollContentBackground(.hidden)
-            .background(Color.clear)
         }
-        .background(BentoTheme.canvas)
-        .bentoScreenBackground()
-        .tint(BentoTheme.accent)
         .navigationTitle(detail.contact.fullName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -187,10 +161,10 @@ struct PersonDetailView: View {
     @ViewBuilder
     private func detailRow(_ title: String, value: String, identifier: String? = nil) -> some View {
         if !value.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.caption)
-                    .foregroundStyle(BentoTheme.secondaryText)
+                    .foregroundStyle(.secondary)
                 Text(value)
                     .font(.body)
                     .accessibilityIdentifier(identifier ?? "")

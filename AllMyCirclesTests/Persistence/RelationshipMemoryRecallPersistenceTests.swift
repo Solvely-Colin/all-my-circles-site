@@ -68,7 +68,7 @@ final class RelationshipMemoryRecallPersistenceTests: XCTestCase {
         XCTAssertEqual(diagnostics.normalizedQuery, "nonexistent memory")
         XCTAssertEqual(diagnostics.appliedFilters, [.circleIDs([fixture.builderCircleID])])
         XCTAssertEqual(diagnostics.emptyStateReason, .noMatches)
-        XCTAssertEqual(diagnostics.suggestedFallback, .recentPeople)
+        XCTAssertEqual(diagnostics.suggestedFallback, .adjustFilters)
     }
 }
 

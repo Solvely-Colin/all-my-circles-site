@@ -496,9 +496,13 @@ final class RelationshipMemoryStore {
             reviewState = .autoMergeEligible
             attentionState = .autoMergeReady
             suggestedDecision = .mergeIntoExisting(contactID: candidates[0].contact.id)
-        } else {
+        } else if candidates.count > 1 {
             reviewState = .needsDecision
             attentionState = .ambiguousCandidates
+            suggestedDecision = .undecided
+        } else {
+            reviewState = .noCandidates
+            attentionState = .none
             suggestedDecision = .undecided
         }
 
@@ -987,6 +991,25 @@ final class RelationshipMemoryStore {
         let persistedCircle = try requireCircle(id: circleID)
         _ = try updateMembership(for: persistedContact, circle: persistedCircle, isMember: isMember)
         persistedCircle.markUpdated()
+        try save()
+    }
+
+    func updateCircle(id: UUID, name: String, emoji: String, notes: String) throws {
+        let circle = try requireCircle(id: id)
+        circle.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        circle.emoji = emoji.trimmingCharacters(in: .whitespacesAndNewlines)
+        circle.notes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        circle.markUpdated()
+        try save()
+    }
+
+    func deleteCircle(id: UUID) throws {
+        let circle = try requireCircle(id: id)
+        let members = try fetchMembers(in: id)
+        for member in members {
+            _ = try updateMembership(for: member, circle: circle, isMember: false)
+        }
+        context.delete(circle)
         try save()
     }
 

@@ -123,4 +123,40 @@ final class ContactDraftMatchingTests: XCTestCase {
         XCTAssertTrue(result.availableDecisions.contains(.keepSeparate))
         XCTAssertEqual(result.attentionState, .autoMergeReady)
     }
+
+    func testLowConfidenceContextOnlyCandidateDoesNotRequireExplicitDecisionToFinalize() throws {
+        let store = try RelationshipMemoryStore(inMemory: true)
+
+        let existingDraft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Morgan Diaz",
+            organizationName: "River Labs",
+            encounterDrafts: [
+                EncounterDraft(locationName: "Pier 48", eventName: "Founder Dinner")
+            ],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "morgan")]
+        )
+        _ = try store.finalizeDraft(id: existingDraft.id)
+
+        let incomingDraft = try store.createDraft(
+            captureEntryPoint: .quickAdd,
+            processingState: .readyForReview,
+            fullName: "Jordan Lee",
+            organizationName: "Studio North",
+            encounterDrafts: [
+                EncounterDraft(locationName: "Pier 48", eventName: "Founder Dinner")
+            ],
+            sourceCaptures: [SourceCaptureDraft(captureKind: .manualQuickAdd, originalFilename: "jordan")]
+        )
+
+        let result = try store.matchCandidates(forDraftID: incomingDraft.id)
+        let finalized = try store.finalizeDraft(id: incomingDraft.id)
+
+        XCTAssertEqual(result.candidates.count, 1)
+        XCTAssertEqual(result.candidates.first?.confidenceBand, .low)
+        XCTAssertEqual(result.reviewState, .noCandidates)
+        XCTAssertEqual(result.attentionState, .none)
+        XCTAssertEqual(finalized.fullName, "Jordan Lee")
+    }
 }

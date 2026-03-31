@@ -13,7 +13,9 @@ enum TestSupport {
         hostedSyncUserID: String? = nil,
         hostedSyncBearerToken: String? = nil,
         hostedEntitlementBaseURL: String? = nil,
-        hostedEntitlementEndpointPath: String? = nil
+        hostedEntitlementEndpointPath: String? = nil,
+        hostedEntitlementUserID: String? = nil,
+        hostedEntitlementBearerToken: String? = nil
     ) -> AppLaunchConfiguration {
         AppLaunchConfiguration(
             resetPersistentStores: resetPersistentStores,
@@ -26,7 +28,9 @@ enum TestSupport {
             hostedSyncUserID: hostedSyncUserID,
             hostedSyncBearerToken: hostedSyncBearerToken,
             hostedEntitlementBaseURL: hostedEntitlementBaseURL,
-            hostedEntitlementEndpointPath: hostedEntitlementEndpointPath
+            hostedEntitlementEndpointPath: hostedEntitlementEndpointPath,
+            hostedEntitlementUserID: hostedEntitlementUserID,
+            hostedEntitlementBearerToken: hostedEntitlementBearerToken
         )
     }
 

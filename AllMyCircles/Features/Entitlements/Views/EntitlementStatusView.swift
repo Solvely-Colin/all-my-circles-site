@@ -9,16 +9,82 @@ struct EntitlementStatusView: View {
 
     var body: some View {
         if embedded {
-            content
+            embeddedRow
         } else {
-            ScrollView {
-                content
-                    .padding(20)
+            List {
+                Section {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(viewModel.status.badgeText)
+                                .font(.title3.weight(.semibold))
+                                .accessibilityIdentifier(id("StatusBadge"))
+                            Text(viewModel.status.summary)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(viewModel.status.usageLabel)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.trailing)
+                            .accessibilityIdentifier(id("UsageLabel"))
+                    }
+                    .padding(.vertical, 4)
+                } header: {
+                    Text("Entitlement")
+                }
+                .accessibilityIdentifier(id("StatusHeroCard"))
+
+                if showsDetailsCard {
+                    Section("Details") {
+                        detailRow(title: "Account", value: viewModel.status.accountLabel, identifier: id("AccountLabel"))
+                        detailRow(title: "Authority", value: viewModel.status.authorityLabel, identifier: id("AuthorityLabel"))
+                        detailRow(title: "Usage", value: viewModel.status.usageLabel, identifier: id("UsageDetailsLabel"))
+                        detailRow(title: "Refresh", value: viewModel.status.refreshLabel, identifier: id("LastRefreshLabel"))
+                        if let lastSuccessfulRefreshLabel = viewModel.status.lastSuccessfulRefreshLabel {
+                            detailRow(
+                                title: "Last success",
+                                value: lastSuccessfulRefreshLabel,
+                                identifier: id("LastSuccessfulRefreshLabel")
+                            )
+                        }
+                    }
+                }
+
+                if showsBlockedCreateCard && viewModel.shouldShowBlockedCreateDetails {
+                    Section("Blocked") {
+                        if let code = viewModel.status.blockedCreateReasonCode {
+                            detailRow(title: "Reason code", value: code, identifier: id("BlockedCodeLabel"))
+                        }
+                        if let message = viewModel.status.blockedCreateMessage {
+                            Text(message)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier(id("BlockedMessageLabel"))
+                        }
+                    }
+                    .accessibilityIdentifier(id("BlockedCreateCard"))
+                }
+
+                if viewModel.shouldShowAttentionDetails {
+                    Section("Attention") {
+                        if let code = viewModel.status.attentionCode {
+                            detailRow(title: "Attention code", value: code, identifier: id("AttentionCodeLabel"))
+                        }
+                        detailRow(title: "Last refreshed", value: viewModel.status.refreshLabel, identifier: id("LastRefreshLabel"))
+                        if let summary = viewModel.status.attentionSummary {
+                            Text(summary)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier(id("AttentionSummaryLabel"))
+                        }
+                    }
+                    .accessibilityIdentifier(id("AttentionCard"))
+                }
             }
             .navigationTitle("Plan")
-            .background(BentoTheme.canvas)
-            .bentoScreenBackground()
-            .tint(BentoTheme.accent)
             .task {
                 await viewModel.refresh()
             }
@@ -28,140 +94,50 @@ struct EntitlementStatusView: View {
         }
     }
 
-    private var content: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            statusHeroSection
-            if showsDetailsCard {
-                statusDetailsSection
-            }
-            if showsBlockedCreateCard && viewModel.shouldShowBlockedCreateDetails {
-                blockedCreateSection
-            }
-            if viewModel.shouldShowAttentionDetails {
-                attentionSection
-            }
-        }
-        .padding(embedded ? 0 : 0)
-    }
-
-    private var statusHeroSection: some View {
-        BentoCard(tone: heroTone, prominence: 24) {
-            BentoSectionHeader(
-                eyebrow: "Entitlement",
-                title: viewModel.status.badgeText,
-                detail: viewModel.status.summary
-            )
-
-            HStack(spacing: 10) {
-                BentoPill(text: viewModel.status.accountLabel, tone: .support)
-                BentoPill(text: viewModel.status.authorityLabel, tone: heroTone)
-            }
-
-            HStack(alignment: .firstTextBaseline) {
+    private var embeddedRow: some View {
+        HStack {
+            Image(systemName: heroIcon)
+                .foregroundStyle(heroColor)
+            VStack(alignment: .leading, spacing: 1) {
                 Text(viewModel.status.badgeText)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(BentoTheme.primaryText)
+                    .font(.subheadline.weight(.semibold))
                     .accessibilityIdentifier(id("StatusBadge"))
-                Spacer()
                 Text(viewModel.status.usageLabel)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(BentoTheme.secondaryText)
-                    .multilineTextAlignment(.trailing)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                     .accessibilityIdentifier(id("UsageLabel"))
             }
+            Spacer()
         }
         .accessibilityIdentifier(id("StatusHeroCard"))
     }
 
-    private var statusDetailsSection: some View {
-        BentoCard(tone: .neutral) {
-            BentoSectionHeader(
-                eyebrow: "Details",
-                title: "Plan diagnostics"
-            )
-
-            detailRow(title: "Account", value: viewModel.status.accountLabel, identifier: id("AccountLabel"))
-            detailRow(title: "Authority", value: viewModel.status.authorityLabel, identifier: id("AuthorityLabel"))
-            detailRow(title: "Usage", value: viewModel.status.usageLabel, identifier: id("UsageDetailsLabel"))
-            detailRow(title: "Refresh", value: viewModel.status.refreshLabel, identifier: id("LastRefreshLabel"))
-            if let lastSuccessfulRefreshLabel = viewModel.status.lastSuccessfulRefreshLabel {
-                detailRow(
-                    title: "Last success",
-                    value: lastSuccessfulRefreshLabel,
-                    identifier: id("LastSuccessfulRefreshLabel")
-                )
-            }
-        }
-    }
-
-    private var blockedCreateSection: some View {
-        BentoCard(tone: .warning) {
-            BentoSectionHeader(
-                eyebrow: "Blocked",
-                title: "New contacts are blocked",
-                detail: "Existing people, circles, and recall remain usable."
-            )
-
-            if let code = viewModel.status.blockedCreateReasonCode {
-                detailRow(title: "Reason code", value: code, identifier: id("BlockedCodeLabel"))
-            }
-
-            if let message = viewModel.status.blockedCreateMessage {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(BentoTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier(id("BlockedMessageLabel"))
-            }
-        }
-        .accessibilityIdentifier(id("BlockedCreateCard"))
-    }
-
-    private var attentionSection: some View {
-        BentoCard(tone: .danger) {
-            BentoSectionHeader(
-                eyebrow: "Attention needed",
-                title: "Plan status requires action"
-            )
-
-            if let code = viewModel.status.attentionCode {
-                detailRow(title: "Attention code", value: code, identifier: id("AttentionCodeLabel"))
-            }
-            detailRow(title: "Last refreshed", value: viewModel.status.refreshLabel, identifier: id("LastRefreshLabel"))
-
-            if let summary = viewModel.status.attentionSummary {
-                Text(summary)
-                    .font(.footnote)
-                    .foregroundStyle(BentoTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier(id("AttentionSummaryLabel"))
-            }
-        }
-        .accessibilityIdentifier(id("AttentionCard"))
-    }
-
-    private var heroTone: BentoTone {
+    private var heroColor: Color {
         switch viewModel.status.state {
-        case .healthy:
-            return .accent
-        case .blocked:
-            return .warning
-        case .needsAttention:
-            return .danger
+        case .healthy: return AppTheme.accent
+        case .blocked: return .orange
+        case .needsAttention: return .red
+        }
+    }
+
+    private var heroIcon: String {
+        switch viewModel.status.state {
+        case .healthy: return "checkmark.circle"
+        case .blocked: return "exclamationmark.circle"
+        case .needsAttention: return "xmark.circle"
         }
     }
 
     private func detailRow(title: String, value: String, identifier: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .foregroundStyle(BentoTheme.secondaryText)
+                .foregroundStyle(.secondary)
             Spacer()
             Text(value)
                 .multilineTextAlignment(.trailing)
-                .foregroundStyle(BentoTheme.primaryText)
                 .accessibilityIdentifier(identifier)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 2)
     }
 
     private func id(_ suffix: String) -> String {

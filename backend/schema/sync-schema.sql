@@ -260,55 +260,5 @@ select
     from jsonb_array_elements(coalesce(c.encounter_context, '[]'::jsonb)) entry
     order by nullif(entry->>'occurred_at', '')::timestamptz desc nulls last, entry->>'location_name' asc
     limit 1
-  ) as last_location_name,
-  trim(both ' ' from concat_ws(
-    ' ',
-    c.full_name,
-    c.organization_name,
-    c.role_title,
-    c.notes,
-    (
-      select string_agg(coalesce(nullif(entry->>'circle_name', ''), ''), ' ')
-      from jsonb_array_elements(coalesce(c.circle_memberships, '[]'::jsonb)) entry
-    ),
-    (
-      select string_agg(coalesce(nullif(entry->>'event_name', ''), nullif(entry->>'linked_event_name', ''), ''), ' ')
-      from jsonb_array_elements(coalesce(c.encounter_context, '[]'::jsonb)) entry
-    ),
-    (
-      select string_agg(coalesce(nullif(entry->>'location_name', ''), ''), ' ')
-      from jsonb_array_elements(coalesce(c.encounter_context, '[]'::jsonb)) entry
-    ),
-    (
-      select string_agg(coalesce(nullif(entry->>'original_filename', ''), ''), ' ')
-      from jsonb_array_elements(coalesce(c.source_capture_references, '[]'::jsonb)) entry
-    )
-  )) as workspace_search_document,
-  c.remote_record_id,
-  c.sync_state,
-  c.pending_asset_count,
-  c.last_attempted_at,
-  c.last_synced_at,
-  c.retry_count,
-  c.last_failure_phase,
-  c.last_failure_code,
-  c.last_failure_summary,
-  c.created_at,
-  c.updated_at
+  ) as last_location_name
 from contacts c;
-
-create or replace view workspace_contact_timeline_projection as
-select
-  c.user_id,
-  c.id as contact_id,
-  nullif(entry->>'encounter_id', '')::uuid as encounter_id,
-  nullif(entry->>'event_id', '')::uuid as event_id,
-  coalesce(nullif(entry->>'event_name', ''), nullif(entry->>'linked_event_name', ''), '') as event_name,
-  nullif(entry->>'linked_event_name', '') as linked_event_name,
-  coalesce(entry->>'location_name', '') as location_name,
-  coalesce(entry->>'notes', '') as notes,
-  nullif(entry->>'occurred_at', '')::timestamptz as occurred_at,
-  coalesce(entry->'interest_tags', '[]'::jsonb) as interest_tags,
-  coalesce(c.source_capture_references, '[]'::jsonb) as source_capture_references
-from contacts c
-cross join lateral jsonb_array_elements(coalesce(c.encounter_context, '[]'::jsonb)) entry;

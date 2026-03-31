@@ -14,4 +14,14 @@ final class TestSourceAssetStore: SourceAssetStoring {
             mimeType: "text/plain"
         )
     }
+
+    func persistImageAsset(for entryPoint: CaptureEntryPoint, imageData: Data) throws -> PersistedSourceAsset {
+        persistedEntryPoints.append(entryPoint)
+        let filename = "\(entryPoint.rawValue)-test.jpg"
+        return PersistedSourceAsset(
+            assetReference: "/tmp/\(filename)",
+            originalFilename: filename,
+            mimeType: "image/jpeg"
+        )
+    }
 }

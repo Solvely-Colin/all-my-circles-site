@@ -23,7 +23,11 @@ struct RootView: View {
     var body: some View {
         TabView {
             NavigationStack {
-                HomeStubView()
+                HomeView(
+                    viewModel: viewModel,
+                    organizationViewModel: organizationViewModel,
+                    launchConfiguration: launchConfiguration
+                )
             }
             .tabItem {
                 Label("Home", systemImage: "house")
@@ -79,19 +83,7 @@ struct RootView: View {
     }
 }
 
-// MARK: - Stub views (replaced by SOLA-134 and search feature)
-
-private struct HomeStubView: View {
-    var body: some View {
-        ContentUnavailableView(
-            "Home",
-            systemImage: "house",
-            description: Text("Coming soon.")
-        )
-        .navigationTitle("Home")
-        .navigationBarTitleDisplayMode(.large)
-    }
-}
+// MARK: - Stub views
 
 private struct SearchStubView: View {
     var body: some View {

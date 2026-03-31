@@ -87,6 +87,16 @@ struct EmptyRecallState: Equatable {
     let appliedFiltersSummary: String
 }
 
+struct RecentEncounterSummary: Equatable, Identifiable {
+    let id: UUID
+    let contactID: UUID
+    let contactName: String
+    let locationName: String
+    let eventName: String
+    let occurredAt: Date?
+    let noteSnippet: String
+}
+
 @Observable
 @MainActor
 final class PeopleOrganizationViewModel {
@@ -95,6 +105,7 @@ final class PeopleOrganizationViewModel {
     private static let maxRecentSearches = 8
 
     private(set) var recentPeople: [RecentPersonSummary] = []
+    private(set) var recentEncounterTimeline: [RecentEncounterSummary] = []
     private(set) var circleSummaries: [CircleSummary] = []
     private(set) var availableCircles: [Circle] = []
     private(set) var personDetails: [UUID: PersonDetailSnapshot] = [:]
@@ -133,17 +144,48 @@ final class PeopleOrganizationViewModel {
     }
 
     func refresh() throws {
-        let contacts = try store.fetchRecentContacts(limit: 20)
+        let allContacts = try store.fetchContacts()
+        let recentContacts = allContacts
+            .sorted(by: Self.recencySort)
+            .prefix(20)
+            .map { $0 }
         let circles = try store.fetchCircles()
         entitlementSummary = try store.fetchEntitlementSnapshot().projectionSummary
 
         availableCircles = circles
-        recentPeople = contacts.map(makeRecentSummary)
+        recentPeople = recentContacts.map(makeRecentSummary)
         circleSummaries = try store.fetchCircleSummaries()
-        personDetails = Dictionary(uniqueKeysWithValues: contacts.map { contact in
+        personDetails = Dictionary(uniqueKeysWithValues: allContacts.map { contact in
             (contact.id, makeDetail(for: contact, circles: circles))
         })
+        recentEncounterTimeline = buildEncounterTimeline(from: allContacts, limit: 100)
         try refreshRecallState()
+    }
+
+    private static func recencySort(_ lhs: Contact, _ rhs: Contact) -> Bool {
+        let lDate = lhs.encounters.compactMap(\.occurredAt).max() ?? lhs.updatedAt
+        let rDate = rhs.encounters.compactMap(\.occurredAt).max() ?? rhs.updatedAt
+        return lDate > rDate
+    }
+
+    private func buildEncounterTimeline(from contacts: [Contact], limit: Int) -> [RecentEncounterSummary] {
+        contacts
+            .flatMap { contact in
+                contact.encounters.map { (contact, $0) }
+            }
+            .sorted { lhs, rhs in encounterSort(lhs: lhs.1, rhs: rhs.1) }
+            .prefix(limit)
+            .map { contact, encounter in
+                RecentEncounterSummary(
+                    id: encounter.id,
+                    contactID: contact.id,
+                    contactName: contact.fullName,
+                    locationName: encounter.locationName,
+                    eventName: encounter.eventName,
+                    occurredAt: encounter.occurredAt,
+                    noteSnippet: encounter.notes
+                )
+            }
     }
 
     func updateRecallQuery(_ query: String) throws {

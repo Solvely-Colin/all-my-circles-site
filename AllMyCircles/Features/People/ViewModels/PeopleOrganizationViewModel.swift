@@ -109,19 +109,36 @@ final class PeopleOrganizationViewModel {
         recallQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
     }
 
+    var allContactsSortedByName: [Contact] {
+        personDetails.values
+            .map(\.contact)
+            .sorted { lhs, rhs in
+                let l = lhs.familyName.isEmpty ? lhs.fullName : lhs.familyName
+                let r = rhs.familyName.isEmpty ? rhs.fullName : rhs.familyName
+                let cmp = l.localizedCaseInsensitiveCompare(r)
+                if cmp != .orderedSame { return cmp == .orderedAscending }
+                return lhs.givenName.localizedCaseInsensitiveCompare(rhs.givenName) == .orderedAscending
+            }
+    }
+
     init(store: RelationshipMemoryStore) {
         self.store = store
     }
 
     func refresh() throws {
-        let contacts = try store.fetchRecentContacts(limit: 20)
+        let allContacts = try store.fetchContacts()
         let circles = try store.fetchCircles()
         entitlementSummary = try store.fetchEntitlementSnapshot().projectionSummary
 
         availableCircles = circles
-        recentPeople = contacts.map(makeRecentSummary)
+        let recent = allContacts
+            .sorted { lhs, rhs in
+                (lhs.mostRecentEncounterAt ?? lhs.updatedAt) > (rhs.mostRecentEncounterAt ?? rhs.updatedAt)
+            }
+            .prefix(20)
+        recentPeople = recent.map(makeRecentSummary)
         circleSummaries = try store.fetchCircleSummaries()
-        personDetails = Dictionary(uniqueKeysWithValues: contacts.map { contact in
+        personDetails = Dictionary(uniqueKeysWithValues: allContacts.map { contact in
             (contact.id, makeDetail(for: contact, circles: circles))
         })
         try refreshRecallState()

@@ -1,0 +1,123 @@
+name: AllMyCircles
+options:
+  bundleIdPrefix: com.allmycircles
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+configs:
+  Debug: debug
+  Release: release
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 0.1.0
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: 1
+    PRODUCT_NAME: "$(TARGET_NAME)"
+    INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+    INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone:
+      - UIInterfaceOrientationPortrait
+    SWIFT_STRICT_CONCURRENCY: complete
+
+packages: {}
+
+targets:
+  AllMyCircles:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: AllMyCircles
+        excludes:
+          - Resources/Fixtures
+    resources:
+      - path: AllMyCircles/Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.allmycircles.ios
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: AllMyCircles
+        INFOPLIST_KEY_CFBundleName: AllMyCircles
+        INFOPLIST_KEY_UIApplicationSupportsMultipleScenes: NO
+        INFOPLIST_KEY_LSRequiresIPhoneOS: YES
+        INFOPLIST_KEY_UIRequiresFullScreen: NO
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Import a fixture image for deterministic capture-flow testing.
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Save local capture references for offline relationship drafts.
+        INFOPLIST_KEY_NSCameraUsageDescription: Capture business cards and badges into offline relationship drafts.
+        PRODUCT_BUNDLE_IDENTIFIER[sdk=iphonesimulator*]: com.allmycircles.ios
+    dependencies: []
+
+  AllMyCirclesTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: AllMyCirclesTests
+      - path: AllMyCircles
+        excludes:
+          - Resources/Fixtures
+    resources:
+      - path: AllMyCircles/Resources/Fixtures
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.allmycircles.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/AllMyCircles.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AllMyCircles"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: AllMyCircles
+
+  AllMyCirclesUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: AllMyCirclesUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.allmycircles.ios.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: AllMyCircles
+    dependencies:
+      - target: AllMyCircles
+
+schemes:
+  AllMyCircles:
+    build:
+      targets:
+        AllMyCircles: all
+        AllMyCirclesTests: [test]
+        AllMyCirclesUITests: [test]
+    run:
+      config: Debug
+      environmentVariables:
+        AMC_FIXTURE_MODE: "0"
+      commandLineArguments:
+        "-AMCResetPersistentStores": false
+        "-AMCUseFixtureCaptureData": false
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - name: AllMyCirclesTests
+          parallelizable: false
+          randomExecutionOrder: false
+          commandLineArguments:
+            "-AMCResetPersistentStores": true
+            "-AMCUseFixtureCaptureData": true
+        - name: AllMyCirclesUITests
+          parallelizable: false
+          randomExecutionOrder: false
+          commandLineArguments:
+            "-AMCResetPersistentStores": true
+            "-AMCUseFixtureCaptureData": true
+            "-AMCUITestMode": true

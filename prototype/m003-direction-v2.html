@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>All My Circles — M003 Direction v2</title>
+    <meta
+      name="description"
+      content="Refined M003 UI direction for All My Circles: Bento workspace, restrained liquid glass, follow-up surfaces, entitlement chrome, and implementation-ready primitives."
+    />
+    <link rel="stylesheet" href="./m003-direction-v2.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar glass-bar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>
+            <strong>All My Circles</strong>
+            <span>M003 direction v2 — less overlap, more product reality</span>
+          </span>
+        </div>
+        <nav class="nav-row" aria-label="Sections">
+          <a href="#workspace" class="chip-glass">Workspace</a>
+          <a href="#ios" class="chip-glass">iPhone</a>
+          <a href="#flows" class="chip-glass">M003 flows</a>
+          <a href="#kit" class="chip-soft">Implementation kit</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <article class="card">
+          <span class="eyebrow">Refined direction</span>
+          <h1>Keep the Bento. Use glass more surgically.</h1>
+          <p class="lead">
+            This version pushes the visual quality harder, ties the surfaces to actual M003 workflows, and starts to look like implementation rather than a floating concept board. The rule stays the same: content is solid, chrome is liquid.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#workspace" class="button primary">See M003 workspace</a>
+            <a href="#ios" class="button secondary">See iPhone shell</a>
+          </div>
+
+          <div class="metric-row">
+            <article class="metric">
+              <strong>1. Push the aesthetic</strong>
+              <span>Stronger premium feel through spacing, hierarchy, and better material use rather than more noise.</span>
+            </article>
+            <article class="metric">
+              <strong>2. Make it product-real</strong>
+              <span>Workspace, follow-up, export, and entitlement states are now part of the direction instead of implied later.</span>
+            </article>
+            <article class="metric">
+              <strong>3. Start implementing</strong>
+              <span>Below the mockup is the first pass at actual reusable primitives we can carry into M003.</span>
+            </article>
+          </div>
+        </article>
+
+        <section id="workspace" class="canvas" aria-label="Desktop workspace mockup">
+          <div class="canvas-top">
+            <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="chip-soft">Desktop shell / workspace reality</span>
+          </div>
+
+          <div class="workspace">
+            <aside class="rail" aria-label="Navigation rail">
+              <div class="rail-slot active">◉</div>
+              <div class="rail-slot">◎</div>
+              <div class="rail-slot">✦</div>
+              <div class="rail-slot">↗</div>
+              <div class="rail-slot">⟲</div>
+              <div class="rail-slot">⌘</div>
+              <div></div>
+              <div class="rail-slot">☺</div>
+            </aside>
+
+            <section class="main">
+              <div class="toolbar">
+                <div class="toolbar-group" style="flex:1;">
+                  <div class="search">
+                    <strong>⌘K</strong>
+                    <span>Search people, reminders, circles, encounters</span>
+                  </div>
+                  <span class="chip-glass">Needs follow-up</span>
+                  <span class="chip-glass">This week</span>
+                </div>
+                <div class="toolbar-group">
+                  <span class="chip-soft">18 selected</span>
+                  <span class="chip-glass">Export</span>
+                </div>
+              </div>
+
+              <div class="split-top">
+                <article class="surface hero-surface">
+                  <span class="eyebrow">Today’s relationship memory</span>
+                  <h3>Jordan, Morgan, and three warm leads need a next move.</h3>
+                  <p>
+                    The desktop shell should feel like a serious operating surface: overview at the top, dense work below, and glass only where it helps action state feel lighter.
+                  </p>
+                  <div class="stat-grid">
+                    <div class="stat"><strong>6</strong><span>Warm follow-ups</span></div>
+                    <div class="stat"><strong>14</strong><span>Recent encounters</span></div>
+                    <div class="stat"><strong>1</strong><span>Sync attention item</span></div>
+                  </div>
+                </article>
+
+                <article class="surface">
+                  <div class="nav-row" style="justify-content:space-between; margin-bottom:8px;">
+                    <h4>Priority queue</h4>
+                    <span class="tag blue">Glass tray</span>
+                  </div>
+                  <div class="stack">
+                    <div class="row">
+                      <span class="tag warm">Now</span>
+                      <div>
+                        <strong>Jordan Lee</strong>
+                        <span>Climate Breakfast → intro requested</span>
+                      </div>
+                      <span class="tag green">Builders</span>
+                    </div>
+                    <div class="row">
+                      <span class="tag warm">Soon</span>
+                      <div>
+                        <strong>Morgan Diaz</strong>
+                        <span>Founder Dinner → send investor deck</span>
+                      </div>
+                      <span class="tag green">Climate</span>
+                    </div>
+                    <div class="row">
+                      <span class="tag blue">Quiet</span>
+                      <div>
+                        <strong>Anika Patel</strong>
+                        <span>Operator brunch → check in next week</span>
+                      </div>
+                      <span class="tag blue">Recent</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+
+              <div class="split-bottom">
+                <article class="surface">
+                  <div class="nav-row" style="justify-content:space-between; margin-bottom:8px;">
+                    <h4>People workspace</h4>
+                    <span class="tag blue">Bulk-ready</span>
+                  </div>
+                  <div class="stack">
+                    <div class="row">
+                      <div class="avatar">JL</div>
+                      <div>
+                        <strong>Jordan Lee</strong>
+                        <span>Studio North • Climate Breakfast • Last seen 2d ago</span>
+                      </div>
+                      <span class="tag green">Follow up</span>
+                    </div>
+                    <div class="row">
+                      <div class="avatar">MD</div>
+                      <div>
+                        <strong>Morgan Diaz</strong>
+                        <span>River Labs • Founder Dinner • intro pending</span>
+                      </div>
+                      <span class="tag warm">Warm</span>
+                    </div>
+                    <div class="row">
+                      <div class="avatar">RW</div>
+                      <div>
+                        <strong>Riley Wong</strong>
+                        <span>Design Systems circle • referred by Jordan</span>
+                      </div>
+                      <span class="tag blue">Circle</span>
+                    </div>
+                    <div class="row">
+                      <div class="avatar">AP</div>
+                      <div>
+                        <strong>Anika Patel</strong>
+                        <span>Beacon Collective • met twice • reminder next Tue</span>
+                      </div>
+                      <span class="tag blue">Reminder</span>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="surface">
+                  <div class="nav-row" style="justify-content:space-between; margin-bottom:8px;">
+                    <h4>Follow-up timeline</h4>
+                    <span class="tag red">Attention</span>
+                  </div>
+                  <div class="stack">
+                    <div class="timeline-item">
+                      <strong>Reminder due today</strong>
+                      <span>Jordan asked for two introductions after the breakfast follow-up.</span>
+                    </div>
+                    <div class="timeline-item">
+                      <strong>Encounter added yesterday</strong>
+                      <span>Riley mentioned a hiring need relevant to Builders circle members.</span>
+                    </div>
+                    <div class="timeline-item">
+                      <strong>Sync attention</strong>
+                      <span>One exported record still needs conflict review before bulk sync completes.</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <aside class="inspector">
+              <div class="inspector-hero">
+                <span class="eyebrow">Selected person</span>
+                <h3>Jordan Lee</h3>
+                <p class="lead" style="font-size:14px; margin-top:8px; max-width:none;">Studio North • Last synced 3:06 PM • Climate + Builders</p>
+              </div>
+
+              <div class="toolbar">
+                <div class="toolbar-group">
+                  <span class="chip-glass">Add reminder</span>
+                  <span class="chip-glass">Share note</span>
+                </div>
+                <span class="chip-soft">Inspector chrome</span>
+              </div>
+
+              <article class="surface" style="padding:14px;">
+                <div class="nav-row" style="justify-content:space-between; margin-bottom:8px;">
+                  <h4>Circles</h4>
+                  <span class="tag blue">2 active</span>
+                </div>
+                <div class="nav-row">
+                  <span class="tag green">Builders</span>
+                  <span class="tag green">Climate</span>
+                  <span class="tag blue">Warm intro</span>
+                </div>
+              </article>
+
+              <article class="surface" style="padding:14px;">
+                <div class="nav-row" style="justify-content:space-between; margin-bottom:8px;">
+                  <h4>Context</h4>
+                  <span class="tag warm">Why now</span>
+                </div>
+                <div class="stack">
+                  <div class="note">
+                    <strong>Climate Breakfast</strong>
+                    <span>Asked for two introductions and offered a small roundtable next month.</span>
+                  </div>
+                  <div class="note">
+                    <strong>M003 fit</strong>
+                    <span>This detail surface should connect directly into reminder creation, export, and workspace action state.</span>
+                  </div>
+                </div>
+              </article>
+            </aside>
+          </div>
+        </section>
+      </section>
+
+      <section class="sections">
+        <section id="ios" class="showcase">
+          <div class="showcase-grid">
+            <div>
+              <h2 class="section-title">iPhone shell should feel more native, not more experimental.</h2>
+              <p class="section-copy">
+                This direction keeps the warm Bento cards from M002 but gives iOS its own chrome language: glass header, glass action tray, stronger hero hierarchy, and calmer transitions. It should feel expensive and obvious.
+              </p>
+              <div class="flow-grid" style="margin-top:18px;">
+                <article class="kit-card">
+                  <h3>Glass top bar</h3>
+                  <p>Search, segmented filters, and quick actions live here. It feels light without compromising readability.</p>
+                </article>
+                <article class="kit-card">
+                  <h3>Solid memory cards</h3>
+                  <p>Review, detail, diagnostics, and provenance stay on solid paper surfaces with stronger contrast.</p>
+                </article>
+                <article class="kit-card">
+                  <h3>Bottom action tray</h3>
+                  <p>Use liquid glass for the action bar so reminder, export, and follow-up state feel premium and tactile.</p>
+                </article>
+              </div>
+            </div>
+
+            <div class="phone">
+              <div class="phone-inner">
+                <div class="phone-status">
+                  <span>9:41</span>
+                  <span>◎ ◎ ◎</span>
+                </div>
+
+                <div class="phone-toolbar">
+                  <span class="chip-soft" style="background:rgba(255,255,255,0.46);">Recall</span>
+                  <span class="chip-glass">Filter • 3</span>
+                </div>
+
+                <div class="phone-screen">
+                  <article class="phone-hero-card">
+                    <span class="eyebrow">Today’s memory</span>
+                    <h3 class="phone-title">Jordan needs a real follow-up, not another saved contact.</h3>
+                    <p class="section-copy" style="margin-top:10px; font-size:14px;">The content card stays solid. The chrome above and below does the glass work.</p>
+                  </article>
+
+                  <div class="phone-grid">
+                    <article class="phone-card">
+                      <strong>Warm</strong>
+                      <span>6 people need movement this week.</span>
+                    </article>
+                    <article class="phone-card">
+                      <strong>Circles</strong>
+                      <span>Builders and Climate drive most recall.</span>
+                    </article>
+                    <article class="phone-card full">
+                      <strong>Why Jordan matters</strong>
+                      <span>Climate Breakfast at Mission Cafe. Requested intros. Strong fit for follow-up workflow and future workspace export.</span>
+                    </article>
+                  </div>
+
+                  <article class="phone-card">
+                    <strong>Timeline</strong>
+                    <span>Founder Dinner • Pier 48 • Jan 5 — first meeting with investor overlap and product chemistry.</span>
+                  </article>
+                  <article class="phone-card">
+                    <strong>Follow-up cue</strong>
+                    <span>Send intro pack by Friday. This should be one tap from action, not buried behind generic tabs.</span>
+                  </article>
+                </div>
+
+                <div class="phone-tabs">
+                  <div class="phone-tab">Home</div>
+                  <div class="phone-tab active">People</div>
+                  <div class="phone-tab">Capture</div>
+                  <div class="phone-tab">Sync</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="flows" class="showcase">
+          <h2 class="section-title">Actual M003 flows this changes</h2>
+          <p class="section-copy">This isn’t just a prettier shell. If we follow this direction, M003 changes shape a bit: it starts with UI system work and then builds workspace, follow-up, and entitlement flows on top of it.</p>
+          <div class="flow-grid" style="margin-top:18px;">
+            <article class="kit-card">
+              <h3>Workspace / bulk ops</h3>
+              <p>Web becomes a real split-view operating surface with selection state, bulk export, side inspector, and stronger search/filter composition.</p>
+            </article>
+            <article class="kit-card">
+              <h3>Follow-up inbox</h3>
+              <p>Reminders become a first-class triage surface instead of a future list page. Timeline, urgency, and next action need good UI early.</p>
+            </article>
+            <article class="kit-card">
+              <h3>Entitlements</h3>
+              <p>Billing and plan state should show up through premium but calm access surfaces, not random locked buttons and banner spam.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="kit" class="kit">
+          <h2 class="section-title">Implementation primitives for M003</h2>
+          <p class="section-copy">If we like this direction, these are the first components to build instead of hand-designing every screen later.</p>
+          <div class="kit-grid">
+            <article class="kit-card">
+              <h3>WorkspaceShell</h3>
+              <p>Navigation rail, command/search bar, content panes, and inspector framing.</p>
+            </article>
+            <article class="kit-card">
+              <h3>GlassToolbar</h3>
+              <p>Shared chrome for search, filters, sort, bulk actions, and segmented state.</p>
+            </article>
+            <article class="kit-card">
+              <h3>InspectorPanel</h3>
+              <p>Selected person, follow-up state, context, circles, and export/share controls.</p>
+            </article>
+            <article class="kit-card">
+              <h3>SelectionBar</h3>
+              <p>Bulk action tray for export, tags, reminders, and archive behaviors.</p>
+            </article>
+            <article class="kit-card">
+              <h3>PhoneHeroCard</h3>
+              <p>Stronger mobile summary surface for recall, review, sync, and follow-up states.</p>
+            </article>
+            <article class="kit-card">
+              <h3>GlassActionTray</h3>
+              <p>iPhone bottom tray for reminder creation, quick share, and follow-up action.</p>
+            </article>
+            <article class="kit-card">
+              <h3>SectionCard</h3>
+              <p>Shared solid content container for trust-heavy data: notes, timeline, provenance, diagnostics.</p>
+            </article>
+            <article class="kit-card">
+              <h3>Token + material layer</h3>
+              <p>Spacing, elevation, blur, stroke, and typography rules shared across SwiftUI and web.</p>
+            </article>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

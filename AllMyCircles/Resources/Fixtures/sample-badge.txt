@@ -1,0 +1,18 @@
+fullName: Jordan Lee
+givenName: Jordan
+familyName: Lee
+organizationName: BuildBetter
+roleTitle: Staff Product Designer
+emailAddress: jordan@buildbetter.app
+eventName: SaaS Design Week
+locationName: Pier 48
+encounterNotes: Wants follow-up on onboarding teardown.
+fullNameConfidence: 0.94
+givenNameConfidence: 0.91
+familyNameConfidence: 0.90
+organizationConfidence: 0.88
+roleTitleConfidence: 0.84
+emailConfidence: 0.80
+eventConfidence: 0.86
+locationConfidence: 0.72
+encounterNotesConfidence: 0.69

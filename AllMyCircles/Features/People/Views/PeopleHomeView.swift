@@ -1,9 +1,34 @@
 import SwiftUI
 
+private extension ContactRecallMatchDimension {
+    var sectionTitle: String {
+        switch self {
+        case .event: return "Event Connections"
+        case .interest: return "Shared Interests"
+        case .circle: return "Circle Members"
+        case .company: return "Company"
+        case .location: return "Location"
+        case .notes: return "Notes"
+        }
+    }
+
+    var sectionIcon: String {
+        switch self {
+        case .event: return "calendar"
+        case .interest: return "star"
+        case .circle: return "person.3"
+        case .company: return "building.2"
+        case .location: return "mappin"
+        case .notes: return "note.text"
+        }
+    }
+}
+
 struct PeopleHomeView: View {
     @Bindable var viewModel: CaptureFlowViewModel
     @Bindable var organizationViewModel: PeopleOrganizationViewModel
     @Bindable var entitlementStatusViewModel: EntitlementStatusViewModel
+    @FocusState private var isSearchFocused: Bool
 
     var body: some View {
         List {
@@ -52,11 +77,17 @@ struct PeopleHomeView: View {
 
             recallSection
 
+            if isSearchFocused
+                && organizationViewModel.recallQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && !organizationViewModel.recentSearches.isEmpty {
+                recentSearchesSection
+            }
+
             switch organizationViewModel.visiblePeopleSection {
             case .recent:
                 recentPeopleSection
             case .results:
-                recallResultsSection
+                recallResultsGroupedSections
             case .empty:
                 recallEmptySection
             }
@@ -166,6 +197,10 @@ struct PeopleHomeView: View {
                 .autocorrectionDisabled()
                 .accessibilityIdentifier("peopleRecallQueryField")
                 .bentoFieldBackground(tone: .support)
+                .focused($isSearchFocused)
+                .onSubmit {
+                    organizationViewModel.saveRecentSearch(organizationViewModel.recallQuery)
+                }
 
                 if !organizationViewModel.availableCircles.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -220,9 +255,17 @@ struct PeopleHomeView: View {
         }
     }
 
-    private var recallResultsSection: some View {
+    @ViewBuilder
+    private var recallResultsGroupedSections: some View {
+        ForEach(organizationViewModel.recallResultsByDimension) { group in
+            recallDimensionSection(group)
+        }
+    }
+
+    @ViewBuilder
+    private func recallDimensionSection(_ group: RecallDimensionGroup) -> some View {
         Section {
-            ForEach(organizationViewModel.recallResults) { result in
+            ForEach(group.results) { result in
                 NavigationLink {
                     PersonDetailView(
                         detail: result.personDetailSnapshot,
@@ -251,8 +294,41 @@ struct PeopleHomeView: View {
                 .accessibilityIdentifier("peopleRecallResultRow_\(result.fullName)")
             }
         } header: {
-            Text("Recall Results")
-                .accessibilityIdentifier("peopleRecallResultsHeader")
+            Label(group.dimension.sectionTitle, systemImage: group.dimension.sectionIcon)
+                .accessibilityIdentifier("recallDimensionSection_\(group.dimension.rawValue)")
+        }
+    }
+
+    private var recentSearchesSection: some View {
+        Section {
+            ForEach(organizationViewModel.recentSearches, id: \.self) { query in
+                Button {
+                    try? organizationViewModel.updateRecallQuery(query)
+                    isSearchFocused = false
+                } label: {
+                    HStack {
+                        Image(systemName: "clock")
+                            .foregroundStyle(BentoTheme.secondaryText)
+                        Text(query)
+                            .font(.subheadline)
+                            .foregroundStyle(BentoTheme.primaryText)
+                        Spacer()
+                        Image(systemName: "arrow.up.left")
+                            .font(.caption)
+                            .foregroundStyle(BentoTheme.tertiaryText)
+                    }
+                }
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    Button(role: .destructive) {
+                        organizationViewModel.removeRecentSearch(query)
+                    } label: {
+                        Label("Remove", systemImage: "xmark")
+                    }
+                }
+                .accessibilityIdentifier("recentSearch_\(slug(query))")
+            }
+        } header: {
+            Text("Recent Searches")
         }
     }
 

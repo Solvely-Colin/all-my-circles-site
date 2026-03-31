@@ -75,6 +75,12 @@ struct RecallResultSummary: Equatable, Identifiable {
     let personDetailSnapshot: PersonDetailSnapshot
 }
 
+struct RecallDimensionGroup: Identifiable {
+    let dimension: ContactRecallMatchDimension
+    let results: [RecallResultSummary]
+    var id: ContactRecallMatchDimension { dimension }
+}
+
 struct EmptyRecallState: Equatable {
     let title: String
     let message: String
@@ -85,6 +91,8 @@ struct EmptyRecallState: Equatable {
 @MainActor
 final class PeopleOrganizationViewModel {
     private let store: RelationshipMemoryStore
+    private static let recentSearchesKey = "recentRecallSearches"
+    private static let maxRecentSearches = 8
 
     private(set) var recentPeople: [RecentPersonSummary] = []
     private(set) var circleSummaries: [CircleSummary] = []
@@ -96,6 +104,16 @@ final class PeopleOrganizationViewModel {
     private(set) var visiblePeopleSection: VisiblePeopleSection = .recent
     private(set) var emptyRecallState: EmptyRecallState?
     private(set) var entitlementSummary: EntitlementProjectionSummary?
+    private(set) var recentSearches: [String] = []
+
+    var recallResultsByDimension: [RecallDimensionGroup] {
+        let orderedDimensions = ContactRecallMatchDimension.allCases.sorted { $0.priority < $1.priority }
+        return orderedDimensions.compactMap { dimension in
+            let matching = recallResults.filter { $0.matchReasons.first?.dimension == dimension }
+            guard !matching.isEmpty else { return nil }
+            return RecallDimensionGroup(dimension: dimension, results: matching)
+        }
+    }
 
     var contactUsageSummary: ContactUsageSummary? {
         entitlementSummary?.contactUsageSummary
@@ -111,6 +129,7 @@ final class PeopleOrganizationViewModel {
 
     init(store: RelationshipMemoryStore) {
         self.store = store
+        self.recentSearches = UserDefaults.standard.stringArray(forKey: Self.recentSearchesKey) ?? []
     }
 
     func refresh() throws {
@@ -130,6 +149,20 @@ final class PeopleOrganizationViewModel {
     func updateRecallQuery(_ query: String) throws {
         recallQuery = query
         try refreshRecallState()
+    }
+
+    func saveRecentSearch(_ query: String) {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        var searches = recentSearches.filter { $0.lowercased() != trimmed.lowercased() }
+        searches.insert(trimmed, at: 0)
+        recentSearches = Array(searches.prefix(Self.maxRecentSearches))
+        UserDefaults.standard.set(recentSearches, forKey: Self.recentSearchesKey)
+    }
+
+    func removeRecentSearch(_ query: String) {
+        recentSearches = recentSearches.filter { $0 != query }
+        UserDefaults.standard.set(recentSearches, forKey: Self.recentSearchesKey)
     }
 
     func setRecallFilters(_ filters: [ContactRecallFilter]) throws {

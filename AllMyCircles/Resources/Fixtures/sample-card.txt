@@ -1,0 +1,22 @@
+fullName: Maya Patel
+givenName: Maya
+familyName: Patel
+organizationName: Northstar Ventures
+roleTitle: Partner
+emailAddress: maya@northstar.vc
+phoneNumber: +1 555 0101
+linkedInURL: https://linkedin.com/in/mayapatel
+eventName: New York Tech Summit
+locationName: Main Expo Hall
+encounterNotes: Asked about founder intros.
+fullNameConfidence: 0.97
+givenNameConfidence: 0.95
+familyNameConfidence: 0.95
+organizationConfidence: 0.92
+roleTitleConfidence: 0.89
+emailConfidence: 0.96
+phoneConfidence: 0.82
+linkedInConfidence: 0.78
+eventConfidence: 0.73
+locationConfidence: 0.70
+encounterNotesConfidence: 0.68

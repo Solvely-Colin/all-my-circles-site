@@ -14,9 +14,8 @@ struct PersonDetailView: View {
                 Section {
                 BentoCard(tone: .accent, prominence: 22) {
                     BentoSectionHeader(
-                        eyebrow: "Relationship memory",
-                        title: detail.contact.fullName,
-                        detail: "Identity stays paired with role, organization, and saved context so recall does not collapse into a flat contact card."
+                        eyebrow: "Contact",
+                        title: detail.contact.fullName
                     )
                     detailRow("Full name", value: detail.contact.fullName, identifier: "personDetailName")
                     detailRow("Organization", value: detail.contact.organizationName)

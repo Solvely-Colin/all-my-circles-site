@@ -77,8 +77,7 @@ struct EntitlementStatusView: View {
         BentoCard(tone: .neutral) {
             BentoSectionHeader(
                 eyebrow: "Details",
-                title: "Plan diagnostics",
-                detail: "Plan truth, usage, and refresh recency stay inspectable without opening provider dashboards."
+                title: "Plan diagnostics"
             )
 
             detailRow(title: "Account", value: viewModel.status.accountLabel, identifier: id("AccountLabel"))
@@ -98,9 +97,9 @@ struct EntitlementStatusView: View {
     private var blockedCreateSection: some View {
         BentoCard(tone: .warning) {
             BentoSectionHeader(
-                eyebrow: "Blocked create",
-                title: "New finalized contacts are blocked",
-                detail: "The app explains the free-tier limit while leaving existing people, circles, and recall surfaces usable."
+                eyebrow: "Blocked",
+                title: "New contacts are blocked",
+                detail: "Existing people, circles, and recall remain usable."
             )
 
             if let code = viewModel.status.blockedCreateReasonCode {
@@ -122,8 +121,7 @@ struct EntitlementStatusView: View {
         BentoCard(tone: .danger) {
             BentoSectionHeader(
                 eyebrow: "Attention needed",
-                title: "Entitlement diagnostics stay explicit",
-                detail: "Stale, unavailable, or reconciliation-pending backend truth remains visible with stable codes and timestamps."
+                title: "Plan status requires action"
             )
 
             if let code = viewModel.status.attentionCode {

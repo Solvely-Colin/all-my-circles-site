@@ -11,21 +11,15 @@ struct CaptureHomeView: View {
                     BentoSectionHeader(
                         eyebrow: "Capture",
                         title: "Turn fleeting meetings into durable memory",
-                        detail: "Capture stays local-first, review stays conservative, and every path preserves the context that makes the relationship matter."
+                        detail: "Every capture goes through review before it becomes a saved contact."
                     )
-                    HStack(spacing: 10) {
-                        BentoPill(text: "iPhone-led", tone: .accent)
-                        BentoPill(text: "Offline first", tone: .support)
-                        BentoPill(text: "Trust before save", tone: .warm)
-                    }
                 }
                 .accessibilityIdentifier("captureHomeHeroCard")
 
                 BentoCard(tone: .neutral) {
                     BentoSectionHeader(
                         eyebrow: "Start capture",
-                        title: "Choose the fastest entry point",
-                        detail: "Each path lands in the same draft-first review flow so source confidence and encounter context stay visible."
+                        title: "Choose the fastest entry point"
                     )
 
                     VStack(spacing: 12) {
@@ -53,9 +47,8 @@ struct CaptureHomeView: View {
                 if let draft = viewModel.currentDraft {
                     BentoCard(tone: draft.processingState == .blocked ? .warning : .support) {
                         BentoSectionHeader(
-                            eyebrow: "Draft status",
-                            title: "Current draft stays recoverable",
-                            detail: "The draft remains local until required identity and encounter context are present."
+                            eyebrow: "Draft in progress",
+                            title: "Continue where you left off"
                         )
 
                         NavigationLink {

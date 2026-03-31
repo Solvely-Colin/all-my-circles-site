@@ -22,7 +22,7 @@ struct PhoneContactImportView: View {
 
             if let inlineErrorMessage {
                 Text(inlineErrorMessage)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(BentoTheme.danger)
             }
         }
         .navigationTitle("Phone Contacts")
@@ -41,7 +41,7 @@ struct PhoneContactImportView: View {
             switch permissionState {
             case .authorized:
                 Label("Contacts access ready", systemImage: "checkmark.circle")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(BentoTheme.success)
                     .accessibilityIdentifier("phoneContactPermissionStatus")
                 Text("Imports stay conservative. Sparse contact cards still go through review before save.")
                     .font(.footnote)

@@ -33,25 +33,25 @@ enum BentoTheme {
     /// Page / screen background.
     static let canvas = Color.adaptive(
         light: Color(red: 245 / 255, green: 243 / 255, blue: 238 / 255),
-        dark:  Color(red:  13 / 255, green:  13 / 255, blue:  16 / 255)
+        dark:  Color(red:  14 / 255, green:  18 / 255, blue:  17 / 255)
     )
 
     /// Card / surface above canvas.
     static let elevated = Color.adaptive(
         light: Color(red: 255 / 255, green: 252 / 255, blue: 248 / 255),
-        dark:  Color(red:  23 / 255, green:  23 / 255, blue:  27 / 255)
+        dark:  Color(red:  20 / 255, green:  26 / 255, blue:  24 / 255)
     )
 
     /// Slightly-elevated fill used for hover states, chips, tags.
     static let subtle = Color.adaptive(
         light: Color(red: 236 / 255, green: 232 / 255, blue: 225 / 255),
-        dark:  Color(red:  31 / 255, green:  31 / 255, blue:  36 / 255)
+        dark:  Color(red:  27 / 255, green:  35 / 255, blue:  32 / 255)
     )
 
     /// Dividers and card strokes.
     static let border = Color.adaptive(
         light: Color(red: 216 / 255, green: 210 / 255, blue: 200 / 255),
-        dark:  Color(red:  42 / 255, green:  42 / 255, blue:  48 / 255)
+        dark:  Color(red:  40 / 255, green:  49 / 255, blue:  45 / 255)
     )
 
     // -----------------------------------------------------------------------
@@ -60,17 +60,17 @@ enum BentoTheme {
 
     static let primaryText = Color.adaptive(
         light: Color(red:  17 / 255, green:  21 / 255, blue:  19 / 255),
-        dark:  Color(red: 238 / 255, green: 238 / 255, blue: 239 / 255)
+        dark:  Color(red: 244 / 255, green: 246 / 255, blue: 244 / 255)
     )
 
     static let secondaryText = Color.adaptive(
         light: Color(red: 102 / 255, green: 112 / 255, blue: 107 / 255),
-        dark:  Color(red: 138 / 255, green: 138 / 255, blue: 151 / 255)
+        dark:  Color(red: 164 / 255, green: 176 / 255, blue: 170 / 255)
     )
 
     static let tertiaryText = Color.adaptive(
         light: Color(red: 138 / 255, green: 147 / 255, blue: 142 / 255),
-        dark:  Color(red:  94 / 255, green:  94 / 255, blue: 106 / 255)
+        dark:  Color(red: 124 / 255, green: 135 / 255, blue: 130 / 255)
     )
 
     // -----------------------------------------------------------------------
@@ -79,12 +79,12 @@ enum BentoTheme {
 
     static let accent = Color.adaptive(
         light: Color(red:  30 / 255, green: 106 / 255, blue:  87 / 255),
-        dark:  Color(red:  40 / 255, green: 149 / 255, blue: 122 / 255)   // brightened for dark contrast
+        dark:  Color(red:  88 / 255, green: 181 / 255, blue: 151 / 255)
     )
 
     static let accentSoft = Color.adaptive(
         light: Color(red: 220 / 255, green: 238 / 255, blue: 231 / 255),
-        dark:  Color(red:  13 / 255, green:  40 / 255, blue:  32 / 255)
+        dark:  Color(red:  22 / 255, green:  53 / 255, blue:  44 / 255)
     )
 
     // -----------------------------------------------------------------------
@@ -93,12 +93,12 @@ enum BentoTheme {
 
     static let support = Color.adaptive(
         light: Color(red: 107 / 255, green: 124 / 255, blue: 149 / 255),
-        dark:  Color(red: 130 / 255, green: 152 / 255, blue: 186 / 255)
+        dark:  Color(red: 145 / 255, green: 169 / 255, blue: 201 / 255)
     )
 
     static let supportSoft = Color.adaptive(
         light: Color(red: 226 / 255, green: 232 / 255, blue: 240 / 255),
-        dark:  Color(red:  28 / 255, green:  34 / 255, blue:  54 / 255)
+        dark:  Color(red:  32 / 255, green:  43 / 255, blue:  56 / 255)
     )
 
     // -----------------------------------------------------------------------
@@ -107,12 +107,12 @@ enum BentoTheme {
 
     static let warm = Color.adaptive(
         light: Color(red: 169 / 255, green: 120 / 255, blue:  45 / 255),
-        dark:  Color(red: 201 / 255, green: 150 / 255, blue:  78 / 255)
+        dark:  Color(red: 209 / 255, green: 161 / 255, blue:  90 / 255)
     )
 
     static let warmSoft = Color.adaptive(
         light: Color(red: 243 / 255, green: 231 / 255, blue: 211 / 255),
-        dark:  Color(red:  44 / 255, green:  30 / 255, blue:   8 / 255)
+        dark:  Color(red:  51 / 255, green:  39 / 255, blue:  23 / 255)
     )
 
     // -----------------------------------------------------------------------
@@ -121,17 +121,17 @@ enum BentoTheme {
 
     static let success = Color.adaptive(
         light: Color(red:  46 / 255, green: 125 / 255, blue:  91 / 255),
-        dark:  Color(red:  51 / 255, green: 186 / 255, blue: 120 / 255)
+        dark:  Color(red:  98 / 255, green: 196 / 255, blue: 158 / 255)
     )
 
     static let warning = Color.adaptive(
         light: Color(red: 179 / 255, green: 122 / 255, blue:  31 / 255),
-        dark:  Color(red: 207 / 255, green: 160 / 255, blue:  50 / 255)
+        dark:  Color(red: 216 / 255, green: 163 / 255, blue:  79 / 255)
     )
 
     static let danger = Color.adaptive(
         light: Color(red: 180 / 255, green:  80 / 255, blue:  77 / 255),
-        dark:  Color(red: 223 / 255, green:  98 / 255, blue:  98 / 255)
+        dark:  Color(red: 217 / 255, green: 122 / 255, blue: 119 / 255)
     )
 
     // -----------------------------------------------------------------------

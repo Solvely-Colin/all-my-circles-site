@@ -37,13 +37,8 @@ struct PeopleHomeView: View {
                     BentoSectionHeader(
                         eyebrow: "People",
                         title: "Recall the relationships that matter",
-                        detail: "Recent people, circle filters, and saved detail should feel calm and searchable without flattening the context you captured."
+                        detail: "Search by company, event, location, or shared interest."
                     )
-                    HStack(spacing: 10) {
-                        BentoPill(text: "Recent memory", tone: .accent)
-                        BentoPill(text: "Circle filters", tone: .support)
-                        BentoPill(text: "Contextual recall", tone: .warm)
-                    }
                 }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)

@@ -491,7 +491,7 @@ struct DraftReviewView: View {
             if draft.matchReviewState == .needsDecision && viewModel.selectedMatchDecision == .undecided {
                 Text(DraftValidationFailure.ambiguousMatchDecisionRequired.description)
                     .font(.footnote)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(BentoTheme.warning)
                     .accessibilityIdentifier("draftMatchAmbiguousMessage")
             }
         }
@@ -514,7 +514,7 @@ struct DraftReviewView: View {
                     ForEach(failures, id: \.rawValue) { failure in
                         Label(failure.description, systemImage: "exclamationmark.circle")
                             .font(.footnote)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(BentoTheme.warning)
                     }
                 }
             }
@@ -537,7 +537,7 @@ struct DraftReviewView: View {
             if let inlineError {
                 Text(inlineError)
                     .font(.footnote)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(BentoTheme.danger)
             }
         }
     }
@@ -687,9 +687,9 @@ struct DraftReviewView: View {
 
     private func matchConfidenceColor(_ band: DraftMatchConfidenceBand) -> Color {
         switch band {
-        case .high: return .green
-        case .medium: return .orange
-        case .low, .none: return .secondary
+        case .high: return BentoTheme.success
+        case .medium: return BentoTheme.warning
+        case .low, .none: return BentoTheme.tertiaryText
         }
     }
 
@@ -722,9 +722,9 @@ struct DraftReviewView: View {
 
     private func importConfidenceColor(_ confidence: Double) -> Color {
         switch confidence {
-        case 0.85...: return .green
-        case 0.6..<0.85: return .orange
-        default: return .red
+        case 0.85...: return BentoTheme.success
+        case 0.6..<0.85: return BentoTheme.warning
+        default: return BentoTheme.danger
         }
     }
 }

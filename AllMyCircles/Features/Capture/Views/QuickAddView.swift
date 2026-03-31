@@ -93,7 +93,7 @@ struct QuickAddView: View {
         .bentoScreenBackground()
         .tint(BentoTheme.accent)
         .navigationDestination(isPresented: $shouldNavigateToReview) {
-            DraftReviewView(viewModel: viewModel)
+            DraftReviewView(viewModel: viewModel, startStep: 1)
         }
     }
 

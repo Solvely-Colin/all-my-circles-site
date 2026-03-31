@@ -3,7 +3,7 @@ import SwiftUI
 struct DraftReviewView: View {
     @Bindable var viewModel: CaptureFlowViewModel
 
-    @State private var currentStep = 0
+    @State private var currentStep: Int
     @State private var fullName = ""
     @State private var givenName = ""
     @State private var familyName = ""
@@ -21,6 +21,11 @@ struct DraftReviewView: View {
     @State private var inlineError: String?
 
     private let stepTitles = ["Who is this?", "When & where?", "Ready to save?"]
+
+    init(viewModel: CaptureFlowViewModel, startStep: Int = 0) {
+        self.viewModel = viewModel
+        self._currentStep = State(initialValue: max(0, min(startStep, 2)))
+    }
 
     var body: some View {
         Group {
@@ -122,8 +127,8 @@ struct DraftReviewView: View {
                 )
             }
 
-            if draft.importProvenance != nil || !draft.importRawSourceReference.isEmpty || !draft.importDiagnostics.isEmpty || draft.sourceCaptures.first != nil {
-                BentoCard(tone: .support) {
+            if draft.importProvenance != nil || !draft.importDiagnostics.isEmpty {
+                BentoCard(tone: draft.importDiagnostics.isEmpty ? .support : .warning) {
                     sourceSection(draft: draft)
                 }
             }
@@ -401,16 +406,6 @@ struct DraftReviewView: View {
                 .accessibilityIdentifier("draftImportDiagnosticsCard")
             }
 
-            if let source = draft.sourceCaptures.first, !source.extractedText.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(source.originalFilename.isEmpty ? "Scanned text" : source.originalFilename)
-                        .font(.subheadline.weight(.medium))
-                    Text(source.extractedText)
-                        .font(.caption)
-                        .foregroundStyle(BentoTheme.secondaryText)
-                        .lineLimit(4)
-                }
-            }
         }
     }
 

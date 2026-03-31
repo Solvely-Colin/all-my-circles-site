@@ -21,6 +21,7 @@
 		19CD3D5DC5FB7D6BBAE2473F /* SyncStatusViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85A7B0CDAFAE41FBE88E0C43 /* SyncStatusViewModelTests.swift */; };
 		1B2A7FD34D6DC3611DC1D097 /* AllMyCirclesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB60A3D0ED9BC1B4AEC71D17 /* AllMyCirclesApp.swift */; };
 		1B5B239FFAF88AD97C9690D1 /* RelationshipMemoryWorkspaceActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D4D1ED082C99D41EC990228 /* RelationshipMemoryWorkspaceActionTests.swift */; };
+		21481F0722ADF1D2825159C7 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F1CC49DC6C4237DDC6313C7 /* HomeView.swift */; };
 		21B4C7986932346CF1968F0D /* CaptureHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE1E293CBA4552BA2836D0A /* CaptureHomeView.swift */; };
 		22344960DB7717F16214AD80 /* AuthSessionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A629DCE8B70423E137A40FDA /* AuthSessionClient.swift */; };
 		299E67BB94231C62FAF8C98C /* AdditionalIngestionSourcesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4538520A2BAE88FBA22FB415 /* AdditionalIngestionSourcesUITests.swift */; };
@@ -51,6 +52,7 @@
 		59BE9548BE51B87DF0EDEF43 /* SyncCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9936AB216E6589499B2C0E49 /* SyncCoordinatorTests.swift */; };
 		59DAE67F368BF63D7F61159D /* CircleCreateEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FAAF09330B3ACDEE790AD85 /* CircleCreateEditView.swift */; };
 		5C7DA067E5B17BA8A0772FEA /* PeopleOrganizationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73CC5BADD4240D9D7A8E316E /* PeopleOrganizationViewModel.swift */; };
+		5CBDA4160E1C5BF75C21B7C8 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A4B8C3D2C97546542CC124 /* AppTheme.swift */; };
 		60A361FD3BC5F40AEFBB982D /* ScanCameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D3037521FAC8B448280193 /* ScanCameraView.swift */; };
 		61246D89B4DB8F692BE85072 /* PersonDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E4C1E4769CC0E7CE6D4303 /* PersonDetailView.swift */; };
 		6183F00BBACC7900BEE220EB /* DraftFinalizeValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1948E35E409BB33FDB33473E /* DraftFinalizeValidator.swift */; };
@@ -93,6 +95,7 @@
 		9E5C9E3964F8088DB772FCF1 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D98AFA8821664F164D8768 /* RootView.swift */; };
 		A4A31CC570F4DD8F6D756653 /* SyncModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B994525B3189FEE0D4AD06 /* SyncModels.swift */; };
 		A4DFEDC6BF7B84FE9FEEFBD1 /* Contact.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223D2715D0354E80167260D3 /* Contact.swift */; };
+		A5F4615AEBF6FBD01B206CF7 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F1CC49DC6C4237DDC6313C7 /* HomeView.swift */; };
 		A9638541F6A90D635F8F40E2 /* WorkspaceSyncContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BAECEB91DC223E1F83555B2 /* WorkspaceSyncContractTests.swift */; };
 		AD4D82C0D1FC1F131DDC1A02 /* AllMyCirclesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB60A3D0ED9BC1B4AEC71D17 /* AllMyCirclesApp.swift */; };
 		AE4A686B04A567B75EF828CC /* CircleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BF7F72D9F1BFDA5A79EF1B6 /* CircleDetailView.swift */; };
@@ -110,6 +113,7 @@
 		C1A1FC4BED2D9439DEE4F16B /* QuickAddView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD934C6515D226F335B0C809 /* QuickAddView.swift */; };
 		C6E337BA2EAAD14C284C36BF /* Contact.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223D2715D0354E80167260D3 /* Contact.swift */; };
 		C75C74AF4DD583500786F242 /* BentoTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 916658BA161F9CD6655E9496 /* BentoTheme.swift */; };
+		C9E9B3B4C9D9A1FC6F6F9336 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A4B8C3D2C97546542CC124 /* AppTheme.swift */; };
 		CE119993AB6B232DEEA7C54D /* DraftReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E55A2930FE462E73077FCDC /* DraftReviewView.swift */; };
 		CE31511B766EC210D4A7CFE5 /* TestSourceAssetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DF57C05C5E1181D3DD9828B /* TestSourceAssetStore.swift */; };
 		D135FE724DCDD27E97DA1D22 /* ContactDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357388530DAF85A8FB98D4C1 /* ContactDraft.swift */; };
@@ -223,7 +227,9 @@
 		9936AB216E6589499B2C0E49 /* SyncCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoordinatorTests.swift; sourceTree = "<group>"; };
 		99A777783EEB77F7F5A34158 /* EmailSignatureImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailSignatureImportService.swift; sourceTree = "<group>"; };
 		9AEBA26EC216EEABF2FD754D /* SourceCaptureDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceCaptureDraft.swift; sourceTree = "<group>"; };
+		9F1CC49DC6C4237DDC6313C7 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		9FC6A67CCD0A78902D002D2B /* AllMyCirclesTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AllMyCirclesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A4A4B8C3D2C97546542CC124 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		A605BC848442207CC36954B8 /* EntitlementStatusViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementStatusViewModel.swift; sourceTree = "<group>"; };
 		A629DCE8B70423E137A40FDA /* AuthSessionClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSessionClient.swift; sourceTree = "<group>"; };
 		A6DE5959C19BD2139C908941 /* SyncStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStatusView.swift; sourceTree = "<group>"; };
@@ -278,6 +284,7 @@
 		155A07E45AF004EFB1588DAA /* Design */ = {
 			isa = PBXGroup;
 			children = (
+				A4A4B8C3D2C97546542CC124 /* AppTheme.swift */,
 				916658BA161F9CD6655E9496 /* BentoTheme.swift */,
 			);
 			path = Design;
@@ -394,6 +401,7 @@
 				4BF7F72D9F1BFDA5A79EF1B6 /* CircleDetailView.swift */,
 				308AB48FEC1E827400429CE6 /* CirclesHomeView.swift */,
 				5F6CF92E4FBBB6402923EA51 /* EncounterCreateView.swift */,
+				9F1CC49DC6C4237DDC6313C7 /* HomeView.swift */,
 				EB63E825A55C2CB94031740C /* PeopleHomeView.swift */,
 				06E4C1E4769CC0E7CE6D4303 /* PersonDetailView.swift */,
 			);
@@ -809,6 +817,7 @@
 			files = (
 				1B2A7FD34D6DC3611DC1D097 /* AllMyCirclesApp.swift in Sources */,
 				2D179B1242E55749646DE026 /* AppLaunchConfiguration.swift in Sources */,
+				C9E9B3B4C9D9A1FC6F6F9336 /* AppTheme.swift in Sources */,
 				22344960DB7717F16214AD80 /* AuthSessionClient.swift in Sources */,
 				C75C74AF4DD583500786F242 /* BentoTheme.swift in Sources */,
 				67F0A52D6B3798CA1C7C2029 /* CaptureFlowViewModel.swift in Sources */,
@@ -833,6 +842,7 @@
 				EEBD6E6D39E0ED5448FBD44D /* EntitlementStatusViewModel.swift in Sources */,
 				9E081013390D627292A91E27 /* Event.swift in Sources */,
 				4CEE30FCDBDAECCF15E545D3 /* FixtureTextExtractionService.swift in Sources */,
+				21481F0722ADF1D2825159C7 /* HomeView.swift in Sources */,
 				3E0A0AF71F02CC3F7408F890 /* ImportedSourceModels.swift in Sources */,
 				7DF50324AE3B50AD94A6E431 /* LinkedInImportService.swift in Sources */,
 				952BE71F412CDAD2B2C24478 /* LinkedInImportView.swift in Sources */,
@@ -868,6 +878,7 @@
 			files = (
 				AD4D82C0D1FC1F131DDC1A02 /* AllMyCirclesApp.swift in Sources */,
 				4C1427D3D7D345129795E1B7 /* AppLaunchConfiguration.swift in Sources */,
+				5CBDA4160E1C5BF75C21B7C8 /* AppTheme.swift in Sources */,
 				4FD429FF860437841CEE9A74 /* AuthSessionClient.swift in Sources */,
 				B519C4850DE8366AC8627497 /* BentoTheme.swift in Sources */,
 				98153108066C34F319C67355 /* CaptureFlowAdditionalSourcesTests.swift in Sources */,
@@ -900,6 +911,7 @@
 				674B55998A1A61018EEAB634 /* EntitlementUITestSeederTests.swift in Sources */,
 				0C516D4A091BC9B3E7BF2C07 /* Event.swift in Sources */,
 				3A8BA82C0EF7067A58579C67 /* FixtureTextExtractionService.swift in Sources */,
+				A5F4615AEBF6FBD01B206CF7 /* HomeView.swift in Sources */,
 				BCE2900B00415F7E135975DC /* ImportNormalizationTests.swift in Sources */,
 				408327EE53A7F65CB29AD0F2 /* ImportedSourceModels.swift in Sources */,
 				DDEDA4FB485E1CEF0F470689 /* ImportedSourcePersistenceTests.swift in Sources */,

@@ -11,45 +11,49 @@ enum BentoTone {
 }
 
 enum BentoTheme {
-    static let canvas = Color(red: 245 / 255, green: 243 / 255, blue: 238 / 255)
-    static let elevated = Color(red: 255 / 255, green: 252 / 255, blue: 248 / 255)
-    static let subtle = Color(red: 236 / 255, green: 232 / 255, blue: 225 / 255)
-    static let border = Color(red: 216 / 255, green: 210 / 255, blue: 200 / 255)
-    static let primaryText = Color(red: 17 / 255, green: 21 / 255, blue: 19 / 255)
-    static let secondaryText = Color(red: 102 / 255, green: 112 / 255, blue: 107 / 255)
-    static let tertiaryText = Color(red: 138 / 255, green: 147 / 255, blue: 142 / 255)
+    // Backgrounds — system grouped surfaces (light/dark adaptive)
+    static let canvas = Color(.systemGroupedBackground)
+    static let elevated = Color(.secondarySystemGroupedBackground)
+    static let subtle = Color(.tertiarySystemGroupedBackground)
+    static let border = Color(.separator)
 
-    static let accent = Color(red: 30 / 255, green: 106 / 255, blue: 87 / 255)
-    static let accentSoft = Color(red: 220 / 255, green: 238 / 255, blue: 231 / 255)
-    static let support = Color(red: 107 / 255, green: 124 / 255, blue: 149 / 255)
-    static let supportSoft = Color(red: 226 / 255, green: 232 / 255, blue: 240 / 255)
-    static let warm = Color(red: 169 / 255, green: 120 / 255, blue: 45 / 255)
-    static let warmSoft = Color(red: 243 / 255, green: 231 / 255, blue: 211 / 255)
-    static let success = Color(red: 46 / 255, green: 125 / 255, blue: 91 / 255)
-    static let warning = Color(red: 179 / 255, green: 122 / 255, blue: 31 / 255)
-    static let danger = Color(red: 180 / 255, green: 80 / 255, blue: 77 / 255)
+    // Text — system semantic colors
+    static let primaryText = Color(.label)
+    static let secondaryText = Color(.secondaryLabel)
+    static let tertiaryText = Color(.tertiaryLabel)
+
+    // Semantic colors
+    static let accent = Color.accentColor
+    static let accentSoft = Color.accentColor.opacity(0.1)
+    static let support = Color(.secondaryLabel)
+    static let supportSoft = Color(.systemBlue).opacity(0.08)
+    static let warm = Color.orange
+    static let warmSoft = Color.orange.opacity(0.1)
+    static let success = Color.green
+    static let warning = Color.orange
+    static let danger = Color.red
 
     static func toneColor(_ tone: BentoTone) -> Color {
         switch tone {
-        case .neutral: return primaryText
-        case .accent: return accent
-        case .support: return support
-        case .warm: return warm
-        case .success: return success
-        case .warning: return warning
-        case .danger: return danger
+        case .neutral: return Color(.label)
+        case .accent: return .accentColor
+        case .support: return Color(.secondaryLabel)
+        case .warm: return .orange
+        case .success: return .green
+        case .warning: return .orange
+        case .danger: return .red
         }
     }
 
     static func toneFill(_ tone: BentoTone) -> Color {
         switch tone {
-        case .neutral: return subtle
-        case .accent: return accentSoft
-        case .support: return supportSoft
-        case .warm: return warmSoft
-        case .success: return success.opacity(0.14)
-        case .warning: return warning.opacity(0.14)
-        case .danger: return danger.opacity(0.14)
+        case .neutral: return Color(.tertiarySystemGroupedBackground)
+        case .accent: return Color.accentColor.opacity(0.08)
+        case .support: return Color(.systemBlue).opacity(0.06)
+        case .warm: return Color.orange.opacity(0.1)
+        case .success: return Color.green.opacity(0.1)
+        case .warning: return Color.orange.opacity(0.1)
+        case .danger: return Color.red.opacity(0.1)
         }
     }
 
@@ -136,7 +140,6 @@ struct BentoSectionHeader: View {
             }
             Text(title)
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(BentoTheme.primaryText)
             if let detail, detail.isEmpty == false {
                 Text(detail)
                     .font(.subheadline)
@@ -152,9 +155,9 @@ struct BentoPrimaryButtonStyle: ButtonStyle {
             .font(.headline.weight(.semibold))
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            .background(BentoTheme.accent.opacity(configuration.isPressed ? 0.9 : 1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(.tint.opacity(configuration.isPressed ? 0.9 : 1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .foregroundStyle(Color.white)
-            .shadow(color: BentoTheme.accent.opacity(0.18), radius: 12, x: 0, y: 8)
+            .shadow(color: Color.accentColor.opacity(0.18), radius: 12, x: 0, y: 8)
             .scaleEffect(configuration.isPressed ? 0.99 : 1)
     }
 }

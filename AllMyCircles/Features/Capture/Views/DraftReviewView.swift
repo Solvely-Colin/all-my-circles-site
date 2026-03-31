@@ -52,10 +52,6 @@ struct DraftReviewView: View {
                             encounterSection(draft: draft)
                         }
 
-                        BentoCard(tone: .support) {
-                            diagnosticsSection
-                        }
-
                         BentoCard(tone: draft.matchReviewState == .needsDecision ? .warning : .accent) {
                             finalizeSection(draft: draft)
                         }
@@ -95,14 +91,8 @@ struct DraftReviewView: View {
                 .foregroundStyle(BentoTheme.primaryText)
                 .accessibilityIdentifier("draftReviewTitle")
 
-            HStack(spacing: 10) {
-                BentoPill(text: "\(draft.captureEntryPoint.rawValue)", tone: .accent)
-                Text("State: \(draft.processingState.rawValue)")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(BentoTheme.secondaryText)
-                    .accessibilityIdentifier("draftReviewProcessingState")
-                    .accessibilityLabel("State: \(draft.processingState.rawValue)")
-                if let confidence = draft.confidenceScore {
+            if let confidence = draft.confidenceScore {
+                HStack(spacing: 10) {
                     Text("Confidence: \(confidence.formatted(.percent.precision(.fractionLength(0))))")
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(BentoTheme.secondaryText)
@@ -431,10 +421,6 @@ struct DraftReviewView: View {
                 .font(.footnote)
                 .foregroundStyle(BentoTheme.secondaryText)
                 .accessibilityIdentifier("draftMatchGuidanceText")
-            Text("Review state: \(draft.matchReviewState.rawValue)")
-                .font(.caption.monospaced())
-                .foregroundStyle(BentoTheme.secondaryText)
-                .accessibilityIdentifier("draftMatchReviewStateValue")
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -443,17 +429,6 @@ struct DraftReviewView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(matchAttentionColor(draft.matchAttentionState).opacity(0.28), lineWidth: 1)
         )
-    }
-
-    private var diagnosticsSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Diagnostics")
-                .font(.headline)
-            Text(viewModel.diagnostics.phases.joined(separator: " → "))
-                .font(.caption.monospaced())
-                .foregroundStyle(BentoTheme.secondaryText)
-                .accessibilityIdentifier("draftReviewDiagnosticsPhases")
-        }
     }
 
     private func finalizeSection(draft: ContactDraft) -> some View {

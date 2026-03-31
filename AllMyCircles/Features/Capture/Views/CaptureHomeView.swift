@@ -41,7 +41,7 @@ struct CaptureHomeView: View {
                         captureLink(title: "Phone Contacts", subtitle: "Backfill known people without flattening encounter context", identifier: "phoneContactsEntryLink") {
                             PhoneContactImportView(viewModel: viewModel, launchConfiguration: launchConfiguration)
                         }
-                        captureLink(title: "Business Card", subtitle: "Scan a card into the shared fixture-backed review pipeline", identifier: "businessCardEntryLink") {
+                        captureLink(title: "Business Card", subtitle: "Scan a business card and review the draft before saving", identifier: "businessCardEntryLink") {
                             ScanImportView(viewModel: viewModel, entryPoint: .businessCard)
                         }
                         captureLink(title: "Event Badge", subtitle: "Keep event context first-class from the first capture", identifier: "eventBadgeEntryLink") {
@@ -84,18 +84,6 @@ struct CaptureHomeView: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("reviewCurrentDraftLink")
 
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(spacing: 8) {
-                                BentoPill(text: "State: \(draft.processingState.rawValue)", tone: draft.processingState == .blocked ? .warning : .support)
-                                if let confidence = draft.confidenceScore {
-                                    BentoPill(text: confidence.formatted(.percent.precision(.fractionLength(0))), tone: .accent)
-                                }
-                            }
-                            Text("Validation blockers: \(viewModel.diagnostics.validationFailures.map(\.rawValue).joined(separator: ", "))")
-                                .font(.footnote)
-                                .foregroundStyle(BentoTheme.secondaryText)
-                                .accessibilityIdentifier("captureValidationBlockers")
-                        }
                     }
                 }
             }

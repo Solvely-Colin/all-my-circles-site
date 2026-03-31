@@ -98,7 +98,7 @@ struct ScanImportView: View {
                     }
                 } label: {
                     HStack(spacing: 12) {
-                        Image(systemName: useFixtures ? "doc.badge.arrow.up" : "camera")
+                        Image(systemName: "camera")
                             .font(.headline)
                         Text(scanButtonTitle)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -186,13 +186,6 @@ struct ScanImportView: View {
     }
 
     private var scanButtonTitle: String {
-        if useFixtures {
-            switch entryPoint {
-            case .businessCard: return "Import Business Card Fixture"
-            case .eventBadge: return "Import Event Badge Fixture"
-            case .quickAdd, .emailSignature, .linkedInURL, .phoneContact: return "Import Fixture"
-            }
-        }
         switch entryPoint {
         case .businessCard: return "Scan Business Card"
         case .eventBadge: return "Scan Event Badge"

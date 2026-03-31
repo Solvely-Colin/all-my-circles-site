@@ -3,6 +3,7 @@ import SwiftUI
 struct DraftReviewView: View {
     @Bindable var viewModel: CaptureFlowViewModel
 
+    @State private var currentStep = 0
     @State private var fullName = ""
     @State private var givenName = ""
     @State private var familyName = ""
@@ -19,99 +20,185 @@ struct DraftReviewView: View {
     @State private var usesOccurredAt = false
     @State private var inlineError: String?
 
+    private let stepTitles = ["Who is this?", "When & where?", "Ready to save?"]
+
     var body: some View {
         Group {
             if let draft = viewModel.currentDraft {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        header(for: draft)
+                VStack(spacing: 0) {
+                    stepIndicator
+                        .padding(.horizontal, 20)
+                        .padding(.top, 12)
+                        .padding(.bottom, 8)
 
+                    ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
-                            ValidationStatusCard(
-                                processingState: draft.processingState,
-                                validationResult: viewModel.draftValidationResult ?? DraftValidationResult(failures: []),
-                                lastProcessingErrorCode: draft.lastProcessingErrorCode,
-                                lastProcessingErrorMessage: draft.lastProcessingErrorMessage,
-                                lastProcessingErrorAt: draft.lastProcessingErrorAt
-                            )
-                            BentoCard(tone: .support) {
-                                sourceSection(draft: draft)
+                            personHeader(for: draft)
+
+                            switch currentStep {
+                            case 0:
+                                identityStep(draft: draft)
+                            case 1:
+                                encounterStep(draft: draft)
+                            default:
+                                saveStep(draft: draft)
                             }
-                            BentoCard(tone: draft.matchReviewState == .needsDecision ? .warning : .accent) {
-                                matchSection(draft: draft)
-                            }
-                        }
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("draftReviewTrustStack")
 
-                        BentoCard(tone: .neutral) {
-                            identitySection(draft: draft)
+                            stepNavigation(draft: draft)
                         }
-
-                        BentoCard(tone: .support) {
-                            encounterSection(draft: draft)
-                        }
-
-                        BentoCard(tone: .support) {
-                            diagnosticsSection
-                        }
-
-                        BentoCard(tone: draft.matchReviewState == .needsDecision ? .warning : .accent) {
-                            finalizeSection(draft: draft)
-                        }
-                        .accessibilityIdentifier("draftFinalizeCard")
+                        .padding(20)
                     }
-                    .padding(20)
                 }
                 .background(BentoTheme.canvas)
                 .bentoScreenBackground()
                 .tint(BentoTheme.accent)
-                .navigationTitle("Review Draft")
+                .navigationTitle(stepTitles[currentStep])
                 .navigationBarTitleDisplayMode(.inline)
                 .onAppear { loadForm(from: draft) }
                 .onChange(of: draft.updatedAt) { _, _ in loadForm(from: draft) }
             } else {
-                ContentUnavailableView("No draft to review", systemImage: "square.and.pencil", description: Text("Start a capture or recover an unfinished draft."))
-                    .navigationTitle("Review Draft")
+                ContentUnavailableView(
+                    "No draft to review",
+                    systemImage: "square.and.pencil",
+                    description: Text("Start a capture or recover an unfinished draft.")
+                )
+                .navigationTitle("Review Draft")
             }
         }
     }
 
-    private func header(for draft: ContactDraft) -> some View {
-        BentoCard(tone: .accent, prominence: 24) {
-            BentoSectionHeader(
-                eyebrow: "Review draft",
-                title: displayName(for: draft),
-                detail: "Edit identity, preserve source trust cues, and keep merge decisions visible before anything is saved."
-            )
+    // MARK: - Step indicator
 
-            Text(displayName(for: draft))
-                .font(.headline)
-                .hidden()
-                .accessibilityIdentifier("draftReviewResolvedName")
+    private var stepIndicator: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<3) { index in
+                Capsule()
+                    .fill(index == currentStep ? BentoTheme.accent : BentoTheme.border)
+                    .frame(height: 4)
+                    .frame(maxWidth: index == currentStep ? .infinity : 28)
+                    .animation(.easeInOut(duration: 0.25), value: currentStep)
+            }
+        }
+    }
 
-            Text(displayName(for: draft))
-                .font(.title2.bold())
-                .foregroundStyle(BentoTheme.primaryText)
-                .accessibilityIdentifier("draftReviewTitle")
+    // MARK: - Person header (shared across steps)
 
-            HStack(spacing: 10) {
-                BentoPill(text: "\(draft.captureEntryPoint.rawValue)", tone: .accent)
-                Text("State: \(draft.processingState.rawValue)")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(BentoTheme.secondaryText)
-                    .accessibilityIdentifier("draftReviewProcessingState")
-                    .accessibilityLabel("State: \(draft.processingState.rawValue)")
-                if let confidence = draft.confidenceScore {
-                    Text("Confidence: \(confidence.formatted(.percent.precision(.fractionLength(0))))")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(BentoTheme.secondaryText)
-                        .accessibilityIdentifier("draftReviewOverallConfidence")
+    private func personHeader(for draft: ContactDraft) -> some View {
+        BentoCard(tone: .accent, prominence: 20) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(displayName(for: draft))
+                        .font(.title3.bold())
+                        .foregroundStyle(BentoTheme.primaryText)
+                        .accessibilityIdentifier("draftReviewTitle")
+
+                    HStack(spacing: 8) {
+                        BentoPill(text: entryPointLabel(for: draft), tone: .accent)
+                        if let confidence = draft.confidenceScore, confidence > 0 {
+                            BentoPill(
+                                text: "\(confidence.formatted(.percent.precision(.fractionLength(0)))) confidence",
+                                tone: confidence >= 0.75 ? .success : .warm
+                            )
+                        }
+                    }
                 }
+                Spacer()
             }
         }
         .accessibilityIdentifier("draftReviewHeroCard")
     }
+
+    // MARK: - Step 0: Identity
+
+    private func identityStep(draft: ContactDraft) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if draft.processingState == .processing || draft.processingState == .blocked || draft.processingState == .failed {
+                ValidationStatusCard(
+                    processingState: draft.processingState,
+                    validationResult: viewModel.draftValidationResult ?? DraftValidationResult(failures: []),
+                    lastProcessingErrorCode: draft.lastProcessingErrorCode,
+                    lastProcessingErrorMessage: draft.lastProcessingErrorMessage,
+                    lastProcessingErrorAt: draft.lastProcessingErrorAt
+                )
+            }
+
+            if draft.importProvenance != nil || !draft.importRawSourceReference.isEmpty || !draft.importDiagnostics.isEmpty || draft.sourceCaptures.first != nil {
+                BentoCard(tone: .support) {
+                    sourceSection(draft: draft)
+                }
+            }
+
+            BentoCard(tone: .neutral) {
+                identitySection(draft: draft)
+            }
+        }
+    }
+
+    // MARK: - Step 1: Encounter context
+
+    private func encounterStep(draft: ContactDraft) -> some View {
+        BentoCard(tone: .support) {
+            encounterSection(draft: draft)
+        }
+    }
+
+    // MARK: - Step 2: Save
+
+    private func saveStep(draft: ContactDraft) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if !viewModel.matchCandidates.isEmpty || draft.matchReviewState == .needsDecision {
+                BentoCard(tone: draft.matchReviewState == .needsDecision ? .warning : .accent) {
+                    matchSection(draft: draft)
+                }
+            }
+
+            BentoCard(tone: draft.matchReviewState == .needsDecision ? .warning : .accent) {
+                finalizeSection(draft: draft)
+            }
+            .accessibilityIdentifier("draftFinalizeCard")
+        }
+    }
+
+    // MARK: - Step navigation buttons
+
+    private func stepNavigation(draft: ContactDraft) -> some View {
+        HStack(spacing: 12) {
+            if currentStep > 0 {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        currentStep -= 1
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "chevron.left")
+                            .font(.subheadline.weight(.semibold))
+                        Text("Back")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(BentoSecondaryButtonStyle(tone: .support))
+            }
+
+            if currentStep < 2 {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        currentStep += 1
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(currentStep == 1 ? "Review & Save" : "Next")
+                        Image(systemName: "chevron.right")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(BentoPrimaryButtonStyle())
+            }
+        }
+        .padding(.top, 4)
+    }
+
+    // MARK: - Identity section content
 
     private func identitySection(draft: ContactDraft) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -211,16 +298,22 @@ struct DraftReviewView: View {
         }
     }
 
+    // MARK: - Encounter section content
+
     private func encounterSection(draft: ContactDraft) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Encounter context")
                 .font(.headline)
 
+            Text("Every save requires at least one context detail — where, when, what event, or a note.")
+                .font(.footnote)
+                .foregroundStyle(BentoTheme.secondaryText)
+
             ConfidenceFieldRow(
                 title: "Event",
                 text: $eventName,
                 confidence: draft.encounterDrafts.first?.confidenceScore,
-                prompt: "Where did you meet?",
+                prompt: "Conference, meetup, or occasion",
                 accessibilityIdentifier: "draftEventField"
             )
             .onChange(of: eventName) { _, _ in saveEncounter() }
@@ -235,10 +328,10 @@ struct DraftReviewView: View {
             .onChange(of: locationName) { _, _ in saveEncounter() }
 
             ConfidenceFieldRow(
-                title: "Encounter notes",
+                title: "Notes",
                 text: $encounterNotes,
                 confidence: draft.encounterDrafts.first?.confidenceScore,
-                prompt: "Why this matters",
+                prompt: "Why this person matters",
                 axis: .vertical,
                 accessibilityIdentifier: "draftEncounterNotesField"
             )
@@ -258,6 +351,8 @@ struct DraftReviewView: View {
             }
         }
     }
+
+    // MARK: - Source section content
 
     private func sourceSection(draft: ContactDraft) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -293,20 +388,9 @@ struct DraftReviewView: View {
                 )
             }
 
-            if !draft.importRawSourceReference.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Source reference")
-                        .font(.subheadline.weight(.semibold))
-                    Text(draft.importRawSourceReference)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(BentoTheme.secondaryText)
-                        .accessibilityIdentifier("draftSourceReferenceValue")
-                }
-            }
-
             if !draft.importDiagnostics.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Import diagnostics")
+                    Text("Flagged gaps")
                         .font(.subheadline.weight(.semibold))
                     ForEach(draft.importDiagnostics, id: \.rawValue) { diagnostic in
                         Label(importDiagnosticMessage(for: diagnostic), systemImage: "exclamationmark.triangle")
@@ -317,25 +401,20 @@ struct DraftReviewView: View {
                 .accessibilityIdentifier("draftImportDiagnosticsCard")
             }
 
-            if let source = draft.sourceCaptures.first {
+            if let source = draft.sourceCaptures.first, !source.extractedText.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(source.originalFilename.isEmpty ? source.captureKind.rawValue : source.originalFilename)
+                    Text(source.originalFilename.isEmpty ? "Scanned text" : source.originalFilename)
                         .font(.subheadline.weight(.medium))
-                    if !source.assetReference.isEmpty {
-                        Text(source.assetReference)
-                            .font(.caption.monospaced())
-                            .foregroundStyle(BentoTheme.secondaryText)
-                    }
-                    if !source.extractedText.isEmpty {
-                        Text(source.extractedText)
-                            .font(.caption)
-                            .foregroundStyle(BentoTheme.secondaryText)
-                            .lineLimit(4)
-                    }
+                    Text(source.extractedText)
+                        .font(.caption)
+                        .foregroundStyle(BentoTheme.secondaryText)
+                        .lineLimit(4)
                 }
             }
         }
     }
+
+    // MARK: - Match section content
 
     private func matchSection(draft: ContactDraft) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -343,7 +422,10 @@ struct DraftReviewView: View {
                 .font(.headline)
                 .accessibilityIdentifier("draftMatchSectionTitle")
 
-            matchTrustCard(draft: draft)
+            Text(matchGuidance(for: draft))
+                .font(.footnote)
+                .foregroundStyle(BentoTheme.secondaryText)
+                .accessibilityIdentifier("draftMatchGuidanceText")
 
             if viewModel.matchCandidates.isEmpty {
                 Text("No existing people look close enough to merge automatically.")
@@ -379,20 +461,18 @@ struct DraftReviewView: View {
                             }
                         }
 
-                        VStack(alignment: .leading, spacing: 8) {
-                            matchDecisionButton(
-                                title: candidate.autoMergeEligible ? "Merge with this person" : "Choose this merge",
-                                isSelected: isMergeDecisionSelected(candidate.contactID),
-                                identifier: "draftMatchMergeAction_\(index)",
-                                action: { selectMatchDecision(.mergeIntoExisting(contactID: candidate.contactID)) }
-                            )
+                        matchDecisionButton(
+                            title: candidate.autoMergeEligible ? "Merge with this person" : "Choose this merge",
+                            isSelected: isMergeDecisionSelected(candidate.contactID),
+                            identifier: "draftMatchMergeAction_\(index)",
+                            action: { selectMatchDecision(.mergeIntoExisting(contactID: candidate.contactID)) }
+                        )
 
-                            if candidate.autoMergeEligible {
-                                Text("High-confidence match. Save will append this encounter to the existing person unless you keep it separate.")
-                                    .font(.caption)
-                                    .foregroundStyle(BentoTheme.secondaryText)
-                                    .accessibilityIdentifier("draftMatchAutoMergeMessage_\(index)")
-                            }
+                        if candidate.autoMergeEligible {
+                            Text("High-confidence match. Save will append this encounter to the existing person unless you keep it separate.")
+                                .font(.caption)
+                                .foregroundStyle(BentoTheme.secondaryText)
+                                .accessibilityIdentifier("draftMatchAutoMergeMessage_\(index)")
                         }
                     }
                     .padding()
@@ -422,39 +502,7 @@ struct DraftReviewView: View {
         }
     }
 
-    private func matchTrustCard(draft: ContactDraft) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Matching confidence")
-                .font(.subheadline.weight(.semibold))
-                .accessibilityIdentifier("draftMatchTrustTitle")
-            Text(matchGuidance(for: draft))
-                .font(.footnote)
-                .foregroundStyle(BentoTheme.secondaryText)
-                .accessibilityIdentifier("draftMatchGuidanceText")
-            Text("Review state: \(draft.matchReviewState.rawValue)")
-                .font(.caption.monospaced())
-                .foregroundStyle(BentoTheme.secondaryText)
-                .accessibilityIdentifier("draftMatchReviewStateValue")
-        }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BentoTheme.elevated, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(matchAttentionColor(draft.matchAttentionState).opacity(0.28), lineWidth: 1)
-        )
-    }
-
-    private var diagnosticsSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Diagnostics")
-                .font(.headline)
-            Text(viewModel.diagnostics.phases.joined(separator: " → "))
-                .font(.caption.monospaced())
-                .foregroundStyle(BentoTheme.secondaryText)
-                .accessibilityIdentifier("draftReviewDiagnosticsPhases")
-        }
-    }
+    // MARK: - Finalize section content
 
     private func finalizeSection(draft: ContactDraft) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -464,6 +512,16 @@ struct DraftReviewView: View {
                     .font(.footnote)
                     .foregroundStyle(BentoTheme.secondaryText)
                     .accessibilityIdentifier("draftFinalizeAutoMergeNotice")
+            }
+
+            if let failures = viewModel.draftValidationResult?.failures, !failures.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(failures, id: \.rawValue) { failure in
+                        Label(failure.description, systemImage: "exclamationmark.circle")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                    }
+                }
             }
 
             Button {
@@ -486,14 +544,10 @@ struct DraftReviewView: View {
                     .font(.footnote)
                     .foregroundStyle(.red)
             }
-
-            if draft.processingState == .blocked {
-                Text("This draft stays local until the missing requirements are filled in.")
-                    .font(.footnote)
-                    .foregroundStyle(BentoTheme.secondaryText)
-            }
         }
     }
+
+    // MARK: - Form state
 
     private func loadForm(from draft: ContactDraft) {
         guard fullName != draft.fullName || givenName != draft.givenName || familyName != draft.familyName || organizationName != draft.organizationName || roleTitle != draft.roleTitle || emailAddress != draft.emailAddress || phoneNumber != draft.phoneNumber || linkedInURL != draft.linkedInURL || personNotes != draft.notes || eventName != draft.encounterDrafts.first?.eventName ?? "" || locationName != draft.encounterDrafts.first?.locationName ?? "" || encounterNotes != draft.encounterDrafts.first?.notes ?? "" || usesOccurredAt != (draft.encounterDrafts.first?.occurredAt != nil) else {
@@ -559,6 +613,8 @@ struct DraftReviewView: View {
         }
     }
 
+    // MARK: - Button helpers
+
     private func matchDecisionButton(title: String, isSelected: Bool, identifier: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
@@ -579,29 +635,49 @@ struct DraftReviewView: View {
         return false
     }
 
+    // MARK: - Display helpers
+
     private func finalizeButtonTitle(for draft: ContactDraft) -> String {
         if draft.matchReviewState == .autoMergeEligible,
            case .mergeIntoExisting = viewModel.selectedMatchDecision,
            viewModel.draftValidationResult?.isValid == true {
-            return "Merge and Save Person"
+            return "Merge and Save"
         }
-
         if viewModel.selectedMatchDecision == .keepSeparate,
            viewModel.draftValidationResult?.isValid == true {
             return "Save as New Person"
         }
+        return viewModel.draftValidationResult?.isValid == true ? "Save Person" : "Fill in required fields above"
+    }
 
-        return viewModel.draftValidationResult?.isValid == true ? "Save Person" : "Complete required fields to save"
+    private func displayName(for draft: ContactDraft) -> String {
+        if !draft.trimmedFullName.isEmpty { return draft.trimmedFullName }
+        if !draft.trimmedGivenName.isEmpty || !draft.trimmedFamilyName.isEmpty {
+            return [draft.trimmedGivenName, draft.trimmedFamilyName].filter { !$0.isEmpty }.joined(separator: " ")
+        }
+        if !draft.trimmedOrganizationName.isEmpty { return draft.trimmedOrganizationName }
+        return "New Contact"
+    }
+
+    private func entryPointLabel(for draft: ContactDraft) -> String {
+        switch draft.captureEntryPoint {
+        case .businessCard: return "Business Card"
+        case .eventBadge: return "Event Badge"
+        case .quickAdd: return "Quick Add"
+        case .emailSignature: return "Email Signature"
+        case .linkedInURL: return "LinkedIn"
+        case .phoneContact: return "Phone Contact"
+        }
     }
 
     private func matchGuidance(for draft: ContactDraft) -> String {
         switch draft.matchReviewState {
         case .noCandidates:
-            return "Match review is separate from import confidence. No existing contact is strong enough to suggest a merge."
+            return "No existing contact is close enough to suggest a merge."
         case .autoMergeEligible:
-            return "A single high-confidence match was found. Review the candidate before saving, or keep this as a new person."
+            return "A high-confidence match was found. Review before saving, or keep as new."
         case .needsDecision:
-            return "Several plausible matches were found. Review match cues separately from import trust and choose merge or keep separate before saving."
+            return "Multiple matches found — choose to merge or keep separate before saving."
         }
     }
 
@@ -622,65 +698,38 @@ struct DraftReviewView: View {
         }
     }
 
-    private func matchAttentionColor(_ attention: DraftMatchAttentionState) -> Color {
-        switch attention {
-        case .none: return .secondary
-        case .autoMergeReady: return .green
-        case .ambiguousCandidates: return .orange
-        }
-    }
-
-    private func displayName(for draft: ContactDraft) -> String {
-        if !draft.trimmedFullName.isEmpty { return draft.trimmedFullName }
-        if !draft.trimmedGivenName.isEmpty || !draft.trimmedFamilyName.isEmpty {
-            return [draft.trimmedGivenName, draft.trimmedFamilyName].filter { !$0.isEmpty }.joined(separator: " ")
-        }
-        if !draft.trimmedOrganizationName.isEmpty { return draft.trimmedOrganizationName }
-        return "Draft Review"
-    }
-
     private func importProvenanceLabel(for provenance: ImportedSourceProvenanceKind) -> String {
         switch provenance {
-        case .emailSignature:
-            return "Email Signature"
-        case .linkedInURL:
-            return "LinkedIn URL"
-        case .phoneContact:
-            return "Phone Contact"
+        case .emailSignature: return "Email Signature"
+        case .linkedInURL: return "LinkedIn URL"
+        case .phoneContact: return "Phone Contact"
         }
     }
 
     private func importGuidance(for draft: ContactDraft) -> String {
         if let errorCode = draft.importErrorCode, errorCode == "unsupported_linkedin_url" {
-            return "Only LinkedIn profile URLs under /in/ can auto-fill a draft. You can still correct the URL or complete details manually before saving."
+            return "Only LinkedIn profile URLs under /in/ can auto-fill a draft. You can correct the URL or complete details manually."
         }
         if draft.importDiagnostics.isEmpty {
-            return "Imported fields stay editable here, but encounter context is still required before save."
+            return "Imported fields stay editable. Encounter context is required before save."
         }
-        return "This import was kept conservative. Review the flagged gaps below, then add encounter context before saving."
+        return "This import was conservative. Review the flagged gaps, then add encounter context before saving."
     }
 
     private func importDiagnosticMessage(for diagnostic: ImportDiagnostic) -> String {
         switch diagnostic {
-        case .missingFullName:
-            return "The import could not confirm a full name."
-        case .missingCompanyOrRole:
-            return "The import could not confirm a company or role."
-        case .missingDirectContactMethod:
-            return "The import did not include a direct contact method."
-        case .unsupportedLinkedInPath:
-            return "Use a LinkedIn profile URL under /in/."
+        case .missingFullName: return "Could not confirm a full name."
+        case .missingCompanyOrRole: return "Could not confirm a company or role."
+        case .missingDirectContactMethod: return "No direct contact method included."
+        case .unsupportedLinkedInPath: return "Use a LinkedIn profile URL under /in/."
         }
     }
 
     private func importConfidenceColor(_ confidence: Double) -> Color {
         switch confidence {
-        case 0.85...:
-            return .green
-        case 0.6..<0.85:
-            return .orange
-        default:
-            return .red
+        case 0.85...: return .green
+        case 0.6..<0.85: return .orange
+        default: return .red
         }
     }
 }

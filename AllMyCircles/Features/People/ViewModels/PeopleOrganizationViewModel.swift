@@ -137,6 +137,28 @@ final class PeopleOrganizationViewModel {
         try refreshRecallState()
     }
 
+    func createCircle(name: String, emoji: String) throws {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let circle = Circle(name: name.trimmingCharacters(in: .whitespacesAndNewlines), emoji: emoji)
+        try store.save(circle: circle)
+        try refresh()
+    }
+
+    func seedSmartCirclesIfNeeded() throws {
+        let existing = try store.fetchCircles()
+        guard existing.isEmpty else { return }
+        let seeds: [(name: String, emoji: String, metadata: [String: Any])] = [
+            ("SXSW 2026", "🎪", ["event": "SXSW 2026", "source": "event"]),
+            ("AI Interested", "🤖", ["interests": ["ai", "machine learning"], "interest": "ai"]),
+            ("Austin Contacts", "🤠", ["source": "Austin"]),
+        ]
+        for seed in seeds {
+            let circle = Circle(name: seed.name, emoji: seed.emoji, smartRuleSeedMetadata: seed.metadata)
+            try store.save(circle: circle)
+        }
+        try refresh()
+    }
+
     func toggleMembership(contactID: UUID, circleID: UUID) throws {
         try store.setMembership(contactID: contactID, circleID: circleID, isMember: !(personDetails[contactID]?.membershipOptions.first(where: { $0.id == circleID })?.isMember ?? false))
         try refresh()
